@@ -1,0 +1,942 @@
+[
+  {
+    "code_hash": "003abe1370be547787b4ab6ead93d0d660a3fc7b8dc1788817e067a6836094dc",
+    "work_no": "作品056",
+    "role": "member"
+  },
+  {
+    "code_hash": "02482d412d45af10a99a87bbdac5cced5c08f5223e094fc7c84e201910c0fa60",
+    "work_no": "作品068",
+    "role": "captain"
+  },
+  {
+    "code_hash": "029e01eed8527143051e770f3b6d2fc185ae84236d7310090461413a42db076e",
+    "work_no": "作品029",
+    "role": "captain"
+  },
+  {
+    "code_hash": "05ecd4048fbd2eee733cb01fadac37f9ff97c4dd8bdeadf4664717a026a01e71",
+    "work_no": "作品065",
+    "role": "captain"
+  },
+  {
+    "code_hash": "069d6fb57afd891a8b9dd6db9cb1b1248dbd5e9c78e1f50f97a1fe356805ec42",
+    "work_no": "作品068",
+    "role": "member"
+  },
+  {
+    "code_hash": "09900351c82a123914429f9da0e2b83f96fb43dbf544e6c03b206bbdf582fb9b",
+    "work_no": "作品012",
+    "role": "captain"
+  },
+  {
+    "code_hash": "0a649fa4f04adc12e497f723c54c1992d1df7ea583f5de95555462fc2ac590b5",
+    "work_no": "作品052",
+    "role": "member"
+  },
+  {
+    "code_hash": "0be05a285fe3d02a8de24571aaa4032ad3a35cab353d3a73378555879b5e0b13",
+    "work_no": "作品010",
+    "role": "member"
+  },
+  {
+    "code_hash": "0cffa5bdadcb11a3efae04b65ea792758d7fe6a9767079afc5410ccd507c7bbb",
+    "work_no": "作品047",
+    "role": "member"
+  },
+  {
+    "code_hash": "0e643b1ddf466c7b920ead84de5b530501a1856c0d41c9b3b017f629e3a0472e",
+    "work_no": "作品076",
+    "role": "member"
+  },
+  {
+    "code_hash": "0ed174429aaf57373f807e33bdf746f88affd63ae39d6a58c46d6921dace02c9",
+    "work_no": "作品035",
+    "role": "member"
+  },
+  {
+    "code_hash": "15cb64ff6e4c7e0f19c7638ce81e77773016f7ddce6e32828652cc195f77dcfc",
+    "work_no": "作品071",
+    "role": "member"
+  },
+  {
+    "code_hash": "161203cb95d13fda6e6529aaa87b329efbf93373150ca14e66e1d0952ee9347b",
+    "work_no": "作品005",
+    "role": "member"
+  },
+  {
+    "code_hash": "17c06c2d2b80da5ce07bc1d6e5fbc60009e4c46891271ee20b736c9d974a4956",
+    "work_no": "作品044",
+    "role": "captain"
+  },
+  {
+    "code_hash": "18215c35747d43141d0d3edd5f081e278ed17581b0b7bebcbff4ee42aff3bf19",
+    "work_no": "作品015",
+    "role": "captain"
+  },
+  {
+    "code_hash": "1adf77c4384489821faf4dcd449c87ac64ee5c69fa4d6496f809b44a66fc1c75",
+    "work_no": "作品008",
+    "role": "member"
+  },
+  {
+    "code_hash": "1b565cd4142025dec577c12b9b7f93c623e8d7670ed8c6c8e405aa79e4149bb0",
+    "work_no": "作品048",
+    "role": "member"
+  },
+  {
+    "code_hash": "1d2ead8bef5ab94b1e5db9c24c0f6bf15e28bf8bdd50c35ff0c44b4d7fef6d5c",
+    "work_no": "作品072",
+    "role": "member"
+  },
+  {
+    "code_hash": "1dffb8adfcc43e100ab075566ea48d934cd01f006291d69b38f1c00f101da8b7",
+    "work_no": "作品003",
+    "role": "captain"
+  },
+  {
+    "code_hash": "1f21e2bc942ae90f1b10faab4b1d37eb157716a615dbde280dcb30c6a1c0d151",
+    "work_no": "作品007",
+    "role": "captain"
+  },
+  {
+    "code_hash": "1f82be58ece94a9243870a917e2a534eeeccdcc2951763224e70350f70c776f2",
+    "work_no": "作品068",
+    "role": "member"
+  },
+  {
+    "code_hash": "1fb264bf0c0a3d46a9bd1149fc6ad1c010721080de3489c3570dc6e1297cf466",
+    "work_no": "作品008",
+    "role": "captain"
+  },
+  {
+    "code_hash": "20e3e21464e83ffd61a23097d3f5053336ac6e5fdb6bf63c0502fc9c616e651a",
+    "work_no": "作品063",
+    "role": "member"
+  },
+  {
+    "code_hash": "23d28737e1342fceae6952e357569a2b7dddbb630e37a648d006fc597791cc67",
+    "work_no": "作品047",
+    "role": "captain"
+  },
+  {
+    "code_hash": "255504932e268764168ed3010d2ca8c034f95a1ec51659981579d8d0d72450d2",
+    "work_no": "作品065",
+    "role": "member"
+  },
+  {
+    "code_hash": "278b3a7fa2506c0c1ef25279dd4fe3764837b18c56ec878dfc33adf7b4fc2837",
+    "work_no": "作品077",
+    "role": "captain"
+  },
+  {
+    "code_hash": "278d00e83098695cd74234303cae54c5893e4ccaa89c45db13b96dd3d429c97b",
+    "work_no": "作品024",
+    "role": "member"
+  },
+  {
+    "code_hash": "2820e109a9339a09ab6e7366939ff1c9e32e459adec08178f88ae1742afbdbb9",
+    "work_no": "作品018",
+    "role": "member"
+  },
+  {
+    "code_hash": "284e9a3519af678f2c79c53751cde31988564b449d492a9e50e7ee6429349c92",
+    "work_no": "作品056",
+    "role": "member"
+  },
+  {
+    "code_hash": "29d6c576804f8435941d2e858e191998cdbda485842c283d7ce0ada0db33c0c2",
+    "work_no": "作品023",
+    "role": "member"
+  },
+  {
+    "code_hash": "2aadede371783d159b62b7ba94a8df2ffa68413d3ea80a5a0dbf55e5fb90ebbf",
+    "work_no": "作品049",
+    "role": "captain"
+  },
+  {
+    "code_hash": "2ab8166f13e539d8c5955bfdf940c28af24a4a15e862f4bd3263311168256f19",
+    "work_no": "作品043",
+    "role": "member"
+  },
+  {
+    "code_hash": "2b360118ad29b4435287e43abb28016295f8267e239d75d764e156e619a11a8c",
+    "work_no": "作品048",
+    "role": "member"
+  },
+  {
+    "code_hash": "2b3bb639370370c01e8baffc0ba09e822c51ace2f403926a1ef8918655af107d",
+    "work_no": "作品046",
+    "role": "captain"
+  },
+  {
+    "code_hash": "2b6eb4b5ea86101588340fd5d954971a7ece6adca4e83930290eeb257eb75544",
+    "work_no": "作品045",
+    "role": "member"
+  },
+  {
+    "code_hash": "2dc68f8bf943919a4de9f2bfb1b825169b5a765a5f87bc35c9a29376e0228045",
+    "work_no": "作品017",
+    "role": "member"
+  },
+  {
+    "code_hash": "2eefe70b1f28092b04393cac6822fbb56e339e79d87d98c78e085d5d32e3766a",
+    "work_no": "作品029",
+    "role": "member"
+  },
+  {
+    "code_hash": "30060adc8b0f9d7ae2edf4f4653761cb59db0893a2405220342fd20475074cf7",
+    "work_no": "作品052",
+    "role": "member"
+  },
+  {
+    "code_hash": "3190b53c5735e94483455a913bb64d17779cc1abe89d27c759e87aba10c64f75",
+    "work_no": "作品031",
+    "role": "captain"
+  },
+  {
+    "code_hash": "322d02e7ff263305eda352cdc277e02f19eb3551b3a81fe1d5a1574374e12670",
+    "work_no": "作品064",
+    "role": "captain"
+  },
+  {
+    "code_hash": "3272b01c56c5bd5ed50fbff485b40f9673d9492b6ea2a4c360343e05a9cae273",
+    "work_no": "作品008",
+    "role": "member"
+  },
+  {
+    "code_hash": "35aae899a339df4dd38869f95a3b447e3629eee23b2346151cd81cba517839aa",
+    "work_no": "作品044",
+    "role": "member"
+  },
+  {
+    "code_hash": "35fb0588104dbd6e6cf09c24d6636ec959612b030c2d08d689e8ae834b42156e",
+    "work_no": "作品013",
+    "role": "captain"
+  },
+  {
+    "code_hash": "37a9038d54e4093c5f34acdb5a5c06e9227798e36f407385894ccbc10a082369",
+    "work_no": "作品055",
+    "role": "member"
+  },
+  {
+    "code_hash": "422754ef423880d958e13a42ac51b9697a48d9d4f2c91c0d0e6eb5217ca10773",
+    "work_no": "作品023",
+    "role": "member"
+  },
+  {
+    "code_hash": "432e23097e6a79684ec5a3b9048d68898a82e59381596b38c1459283516b0a5c",
+    "work_no": "作品054",
+    "role": "captain"
+  },
+  {
+    "code_hash": "432efb61b1aaf0a15684a6438dc0fb660d7a65140ee63100146fc79ca23cd2f7",
+    "work_no": "作品056",
+    "role": "member"
+  },
+  {
+    "code_hash": "43b6d12373ffdb65fa2226e79ba50c44f34f9f462eb362bd05cee5eeedaf72c1",
+    "work_no": "作品073",
+    "role": "captain"
+  },
+  {
+    "code_hash": "453d45454196c0605d8b1c4ec8412ebf31d66eb972ae2ceed9881e926fc349e7",
+    "work_no": "作品057",
+    "role": "captain"
+  },
+  {
+    "code_hash": "4572981935ba62d57826e42f2eb412bc6b0fe4e7cc7ff46ad3383c24ca8f57f6",
+    "work_no": "作品036",
+    "role": "captain"
+  },
+  {
+    "code_hash": "45b906a7141c2f6cf48be60b0346eee9167647fe0d53e90654c554bd2dfa1e54",
+    "work_no": "作品030",
+    "role": "member"
+  },
+  {
+    "code_hash": "4716ea53b3514f426a21cf32693e54769d1c09e42ced7c2c600a4255f83075e7",
+    "work_no": "作品043",
+    "role": "member"
+  },
+  {
+    "code_hash": "47869c20d5ad72a1620bbea224cbb7c37734256de9ff0e6aeba06f8bf67e137f",
+    "work_no": "作品067",
+    "role": "member"
+  },
+  {
+    "code_hash": "49fe6801ac6b10b50a3eda1c0c39c8689088189ff4a51d1d937f5b928b698975",
+    "work_no": "作品004",
+    "role": "captain"
+  },
+  {
+    "code_hash": "4a79b30c7346ba4648ddeb5bcc9abb43992a4dfc5e204b0ebd082ae2ac59e5a2",
+    "work_no": "作品040",
+    "role": "member"
+  },
+  {
+    "code_hash": "4ebcbd5bdce3a48ce1c60c46de1172d5da76f99c6aa21c3841aa13898689ce01",
+    "work_no": "作品078",
+    "role": "member"
+  },
+  {
+    "code_hash": "4f52c30be4d013e6f569204484fed048953668dbe5efb54686eb4e53a13495bc",
+    "work_no": "作品015",
+    "role": "member"
+  },
+  {
+    "code_hash": "50758ae09f27ea3f8dc02c3a2a2571f113d8ba732ae5b1b8e2935114ad5fd606",
+    "work_no": "作品071",
+    "role": "captain"
+  },
+  {
+    "code_hash": "55c3efc2299749682d1cb43760a310b109150e8d93b64401422e4a22639757e2",
+    "work_no": "作品025",
+    "role": "member"
+  },
+  {
+    "code_hash": "57aed7632778a286ee1d35fe7dd2695448f59392a4c6ee0e133354d75cafd522",
+    "work_no": "作品005",
+    "role": "captain"
+  },
+  {
+    "code_hash": "586c32a6be0864d5456d4ddb16bada833078d60878af00db95fe6bb80b17b97d",
+    "work_no": "作品017",
+    "role": "member"
+  },
+  {
+    "code_hash": "5c15db32cb9a46d0101680a3b9619998960c2f8f3eb5fe3677ed1b49e7c3b918",
+    "work_no": "作品066",
+    "role": "member"
+  },
+  {
+    "code_hash": "5c353596ba0681297bb0643ec3e62734842bbee38925317ce05fd070464b2f73",
+    "work_no": "作品053",
+    "role": "captain"
+  },
+  {
+    "code_hash": "5c7c5432ba663c5a991d5d792e6b58662841b17d4c9d965a95cc2539a7718b6b",
+    "work_no": "作品022",
+    "role": "captain"
+  },
+  {
+    "code_hash": "5d8c08eae84a082f574c759d02c4c06f74e67d1e61160c7adabd8e30c1f49532",
+    "work_no": "作品019",
+    "role": "captain"
+  },
+  {
+    "code_hash": "603d09adb6f7b141873b5614362f8dc21e356a850d36ced82c5f1f82d765e0be",
+    "work_no": "作品037",
+    "role": "member"
+  },
+  {
+    "code_hash": "62165efed54e3e3a141c406f4485cde7e96a2c90ab8f16bc9e60a58cb86eee26",
+    "work_no": "作品009",
+    "role": "member"
+  },
+  {
+    "code_hash": "63104dfd7f67c92ea334b5e0aebd4428737f9a7f8e6d9519b8b65c1009855c17",
+    "work_no": "作品077",
+    "role": "member"
+  },
+  {
+    "code_hash": "643dbcaa4fec0fbce74889e2e964dbcaac671f2784d62c6862e39f45f5376bc1",
+    "work_no": "作品042",
+    "role": "member"
+  },
+  {
+    "code_hash": "6773d870624597a7d454154faecd48c1b41d678728bb6ee9240bef147a060d6b",
+    "work_no": "作品045",
+    "role": "captain"
+  },
+  {
+    "code_hash": "686382f1efe211eb5abfccfad385eeabbf2af419f0faafd94c733da22daf3e19",
+    "work_no": "作品047",
+    "role": "member"
+  },
+  {
+    "code_hash": "68a8423248b4913e55460a422e8c3007706d4b3340851d2736c182ea79850ffc",
+    "work_no": "作品020",
+    "role": "captain"
+  },
+  {
+    "code_hash": "6908954f74ab4719cdad05e33c771b9998cb493ea03c54e3d13ae4589824a7cf",
+    "work_no": "作品032",
+    "role": "member"
+  },
+  {
+    "code_hash": "694101f6f669451215b32e1548ecf99981cb186a4964e1f5350fafdeaa0fab30",
+    "work_no": "作品008",
+    "role": "member"
+  },
+  {
+    "code_hash": "6a8a43b3e9ac91639b631d3efbcf7e82f4cc897b1690e90c8cc147a935dbbb86",
+    "work_no": "作品017",
+    "role": "captain"
+  },
+  {
+    "code_hash": "6cea4395f169e168dd05f04279acf0d7e6e5cdf4465ea505bb4bb89dea6d591c",
+    "work_no": "作品010",
+    "role": "captain"
+  },
+  {
+    "code_hash": "7027c90b0a8b736aa5394b94f644a6868bbe047515ebbf7dc09385daf7a89d8d",
+    "work_no": "作品041",
+    "role": "member"
+  },
+  {
+    "code_hash": "707e4e1f0a70ea4711873ca4824dead7580d34a9fd3bbacbb22d736fc1b6e0ef",
+    "work_no": "作品009",
+    "role": "captain"
+  },
+  {
+    "code_hash": "71153c089e18e6e5946770483c7bd0189f1900f9882288f50773685f55e9e3b7",
+    "work_no": "作品012",
+    "role": "member"
+  },
+  {
+    "code_hash": "716ead9d3bff2fa42f6aca6362da7a6705951b9222a8349eecd84a5c58a30ffc",
+    "work_no": "作品048",
+    "role": "member"
+  },
+  {
+    "code_hash": "719091db63e1e3cc2ae2b11caea4a070b024d77e2ad07a4a7d79fe000f7e96b5",
+    "work_no": "作品015",
+    "role": "member"
+  },
+  {
+    "code_hash": "72cc76cee5c4889300fc59e94bc2b1af2356c17c10f7eb426504228d374df875",
+    "work_no": "作品014",
+    "role": "captain"
+  },
+  {
+    "code_hash": "7360c52e5fd77413b69896f8eaa960ccebc4f2f5f87b1864ba96930cf1a1cb90",
+    "work_no": "作品026",
+    "role": "captain"
+  },
+  {
+    "code_hash": "740915997281a46494fb93e5c020b172aa797c266665c465706ab9ab44c7ac1b",
+    "work_no": "作品055",
+    "role": "member"
+  },
+  {
+    "code_hash": "765e71c9d6dfacb1f9fac8e0be0e58bdc12b93149fd591083bf02a7b447ac93a",
+    "work_no": "作品021",
+    "role": "member"
+  },
+  {
+    "code_hash": "76e8c87a3e0e9b6717460710c799a12647a4fd368434f72de8f37f2a403b528f",
+    "work_no": "作品034",
+    "role": "captain"
+  },
+  {
+    "code_hash": "77660a83a1b4ff2a03681b020c868e4ba8248fe8c8e5f2cf4c006c10cb385eae",
+    "work_no": "作品074",
+    "role": "captain"
+  },
+  {
+    "code_hash": "789e05df46735575830b730e90f3d16a68d2a87ec9877dc50e9ddedbede6bdb5",
+    "work_no": "作品072",
+    "role": "member"
+  },
+  {
+    "code_hash": "792176c4e19f5ca2681dc4572c4bfafc256925897578462c77c4f1a30018f8ff",
+    "work_no": "作品018",
+    "role": "member"
+  },
+  {
+    "code_hash": "794dbf035ed00b56a0b6f05ff055ea9e7748bbd4e98656ee364b8ee78c5f12e8",
+    "work_no": "作品024",
+    "role": "member"
+  },
+  {
+    "code_hash": "79c45ef1550cc3d410caaf8785ccb6071a339145e1d1af176e46ae792d46de13",
+    "work_no": "作品053",
+    "role": "member"
+  },
+  {
+    "code_hash": "7ba228f46701fb93262101de50c5e76f086f570e0ae47169d7e1ac2c422a78e5",
+    "work_no": "作品030",
+    "role": "captain"
+  },
+  {
+    "code_hash": "7c49b239e932bc257ba80c1e200bf5167e96bfe705c637535ad22e73f7ba3441",
+    "work_no": "作品007",
+    "role": "member"
+  },
+  {
+    "code_hash": "7c91a1f4008493320cffaab377cf0cfa040d744a9641b7889c02710ee7c4d8a1",
+    "work_no": "作品068",
+    "role": "member"
+  },
+  {
+    "code_hash": "7cbffa73218d8741f9db536c59d688cd249409f2564127ef5241c3bc23785b7a",
+    "work_no": "作品005",
+    "role": "member"
+  },
+  {
+    "code_hash": "80b63bc0c0bb6a86b178a81ece35eecfd43c9536b2e02ba450c3e911be109371",
+    "work_no": "作品019",
+    "role": "member"
+  },
+  {
+    "code_hash": "81da3f602c13d1cbf1fccfb1208463c4cec2860938e7481751dc3f202f475801",
+    "work_no": "作品060",
+    "role": "captain"
+  },
+  {
+    "code_hash": "82804dbd0b30551ca5ba921fc39256742ef22c8972a98b324a7882952674ca34",
+    "work_no": "作品035",
+    "role": "member"
+  },
+  {
+    "code_hash": "84162f4e2a6660754983a47f091fd9ac175af7e5931b2c1e91485dc41f7dba55",
+    "work_no": "作品014",
+    "role": "member"
+  },
+  {
+    "code_hash": "84345d7a9fdb05590b72554e6fc9adf9d862cb158664e5dd5275bcf02d0023dd",
+    "work_no": "作品002",
+    "role": "captain"
+  },
+  {
+    "code_hash": "84bbdcaaf113f077f8c395d9716762a23a16bad2e96f3cf8d57db039098b02d6",
+    "work_no": "作品002",
+    "role": "member"
+  },
+  {
+    "code_hash": "8639dfa0345f5e1068fa8ff6969cd97db251253f886214ee75ae272021732f2d",
+    "work_no": "作品070",
+    "role": "captain"
+  },
+  {
+    "code_hash": "874a938f66e6b6583f07e719177e54e210cbff4ef36b315ab7cfb164acbb308c",
+    "work_no": "作品075",
+    "role": "captain"
+  },
+  {
+    "code_hash": "882b4e749986f36b8f78933d4800574db0e1b47371a76873159973061cde6e19",
+    "work_no": "作品065",
+    "role": "member"
+  },
+  {
+    "code_hash": "8a6c78a691e7003d12e0b33cf0d7231f8f356f220bf1e8432397e311b2b70888",
+    "work_no": "作品001",
+    "role": "member"
+  },
+  {
+    "code_hash": "8c28789b47e6ae9b83dae4ce64ec19bf5c86b1251f1cce1f56f4540a107be620",
+    "work_no": "作品009",
+    "role": "member"
+  },
+  {
+    "code_hash": "8f1671b7773aecb6e6b1f2e0cf71d6eb9850447fe1c6f4f09102a8fb1fc49179",
+    "work_no": "作品032",
+    "role": "captain"
+  },
+  {
+    "code_hash": "8f20ffefd1ac919532efdc8761570ca1f1978b407e8b737fe4f23ec8cd20d02f",
+    "work_no": "作品066",
+    "role": "captain"
+  },
+  {
+    "code_hash": "9051be39682da012504eeebf78072a55f69a43b2fbd5c86b1f2a9cc6c431fc04",
+    "work_no": "作品040",
+    "role": "member"
+  },
+  {
+    "code_hash": "916842e25db3d44a4664668b50f6bac14519a8feb28627a5630d6d226ee89654",
+    "work_no": "作品072",
+    "role": "member"
+  },
+  {
+    "code_hash": "92ab05042420fe6817a9fedc25279cef014e6d42fb323b78bc1ada73b0049f59",
+    "work_no": "作品010",
+    "role": "member"
+  },
+  {
+    "code_hash": "92af064d9453c1ae0b257ca392c72f45c518a1978aeb26d36ec845cde608ab7b",
+    "work_no": "作品023",
+    "role": "member"
+  },
+  {
+    "code_hash": "93696bf4127917c8851aa80328ed32ad058e0363a451f7dfd934dc597ae42754",
+    "work_no": "作品007",
+    "role": "member"
+  },
+  {
+    "code_hash": "93befca253f43cfa1b1b405f146714ae52c533eabd65121a6335df714c56a101",
+    "work_no": "作品018",
+    "role": "member"
+  },
+  {
+    "code_hash": "9567b40aad2256714da26aee1eb9d3768bd45164031996e7bd24ff678f971f3f",
+    "work_no": "作品024",
+    "role": "member"
+  },
+  {
+    "code_hash": "9636166f7b18f315f086b30428f3f24a2b7cd80f91bbf35530ebebdaeb167ecd",
+    "work_no": "作品057",
+    "role": "member"
+  },
+  {
+    "code_hash": "975c6f9b76b967d0f0428aea2c57be2d21d99e783c291178c309e699b30c766b",
+    "work_no": "作品006",
+    "role": "captain"
+  },
+  {
+    "code_hash": "9797d2a7394364aba5c446b737df060f450a794c1f57c452cbcbb2405d0fc2ec",
+    "work_no": "作品059",
+    "role": "captain"
+  },
+  {
+    "code_hash": "9d5632914b521b46ff71ef620807b6080ce03a1a32be238fdb93339123d681e6",
+    "work_no": "作品018",
+    "role": "captain"
+  },
+  {
+    "code_hash": "9f2de1a48a294f7073ac441ab9df38c665c9c8605b5dc103071f4a758015100d",
+    "work_no": "作品024",
+    "role": "captain"
+  },
+  {
+    "code_hash": "9fd9168895d4908b1fc0e234a9293f9861661d4599e3ad48f808f311f4a12b67",
+    "work_no": "作品028",
+    "role": "captain"
+  },
+  {
+    "code_hash": "a024f17c28ef13687b55bcebe131968df21455cb3d7bda71d16ef29c78ca7a16",
+    "work_no": "作品056",
+    "role": "member"
+  },
+  {
+    "code_hash": "a0747e8beaa6f21b0d8370df4d2cec34ee9da85a637ff4907e742033ac3beaa7",
+    "work_no": "作品078",
+    "role": "member"
+  },
+  {
+    "code_hash": "a25e2c2a5de776b065077e465dc456cb12b9b7267f56d0f47676243a75eaa410",
+    "work_no": "作品065",
+    "role": "member"
+  },
+  {
+    "code_hash": "a264ff3c18438bb951b1751f7cff49512ac2892cad5de3bd5672db3008c46795",
+    "work_no": "作品067",
+    "role": "captain"
+  },
+  {
+    "code_hash": "a2b3190c44842ae40551f80f431fb2c1ff8626b8f4c95eaaacd7fce5a9d75486",
+    "work_no": "作品039",
+    "role": "captain"
+  },
+  {
+    "code_hash": "a2e42a7bafdf164faa79c7a6292ed82d436cf0d0546d6f146c4fda20c2742655",
+    "work_no": "作品023",
+    "role": "captain"
+  },
+  {
+    "code_hash": "a37d044fdbca9c2b8ca787ac8535c5ca43ba1a7d1092ac23dcb9ffee2a26c3bc",
+    "work_no": "作品053",
+    "role": "member"
+  },
+  {
+    "code_hash": "a48b35f0cb62b94a3ca77814725abc3243e944fbe291358b766557d91daab5ae",
+    "work_no": "作品062",
+    "role": "member"
+  },
+  {
+    "code_hash": "a4c2df02560e6970d1ee7a8e07327295f025fca12e2b9254d48187b0f84d73eb",
+    "work_no": "作品002",
+    "role": "member"
+  },
+  {
+    "code_hash": "a72c3720ffd3e74b4b1829ecb713754e1aaec5bbb0d0b4991637b58dea8e3145",
+    "work_no": "作品021",
+    "role": "captain"
+  },
+  {
+    "code_hash": "a9f16fd1b59261893a1b7081b694ed4cff437f27f3200be3dd2312f50022bce8",
+    "work_no": "作品041",
+    "role": "captain"
+  },
+  {
+    "code_hash": "aa99b3921e0712fcbbbf156ac60b687f73d6bb0936136d8311f785f0f49e8c41",
+    "work_no": "作品007",
+    "role": "member"
+  },
+  {
+    "code_hash": "ae41676d0f07911149706e503e49ff3aa3257ea1ea24cd73e5feb799e20a7e34",
+    "work_no": "作品023",
+    "role": "member"
+  },
+  {
+    "code_hash": "b00e0d14c28b9dee662ab6d5953126e5d4ae4b06df636d03e3aee09674398e84",
+    "work_no": "作品037",
+    "role": "captain"
+  },
+  {
+    "code_hash": "b0874ee51daeded3a6e8acae92db085e68c919a35a81ac9b9c2bed09406dec4d",
+    "work_no": "作品053",
+    "role": "member"
+  },
+  {
+    "code_hash": "b08f0d4e44e4c6a903f3c541055b6b88d8f18b31a423cf17b87fdc3371055e21",
+    "work_no": "作品039",
+    "role": "member"
+  },
+  {
+    "code_hash": "b08f7802be45cccbee3bacd965804b3c44e50eca8d67107adcf7b3ef788b7979",
+    "work_no": "作品055",
+    "role": "captain"
+  },
+  {
+    "code_hash": "b352fecc6248bc57fd8de8a85c73c5a00189e4e44b8209a66e7d1fcb7ce4f314",
+    "work_no": "作品078",
+    "role": "member"
+  },
+  {
+    "code_hash": "b35e826871bee726d0fbe8cd917fcef92ec62648a60e4ee46fe7c9435a9ff684",
+    "work_no": "作品047",
+    "role": "member"
+  },
+  {
+    "code_hash": "b38fa6123356b6aa64bbc129594723715aff9ac7ebd5ac9ef9c11df69812cb18",
+    "work_no": "作品029",
+    "role": "member"
+  },
+  {
+    "code_hash": "b65086f0b0eee177cc51c29f3eb66b36cccb99dcbf070a182d2695fa15d1365a",
+    "work_no": "作品040",
+    "role": "captain"
+  },
+  {
+    "code_hash": "b78ac54e495e2ef5e47660fdb4ea65a2d8a6f4c180c1af230657e037bfc5c185",
+    "work_no": "作品050",
+    "role": "captain"
+  },
+  {
+    "code_hash": "bb7a4070c52c24a180b7978a2a09bc68356ce085f92faff2b4916fa90e4a58f0",
+    "work_no": "作品072",
+    "role": "member"
+  },
+  {
+    "code_hash": "bdb293003b7a1036eafed56ea6ecd6731057427a6ff17418d5a48b158dad0da8",
+    "work_no": "作品033",
+    "role": "captain"
+  },
+  {
+    "code_hash": "bf7efccdb9ce68fa98cab552666f75b77801c2a0f6d7b13b8af116d9c6d64f20",
+    "work_no": "作品058",
+    "role": "captain"
+  },
+  {
+    "code_hash": "bf9103d2c9a8f23a27000112c4c36c50aecc84b71bd6ad7330ae230088bbb2f1",
+    "work_no": "作品053",
+    "role": "member"
+  },
+  {
+    "code_hash": "c08b756380908a9df6896801ac2ae2a7bb368e142096c5e4dc115f535a5b513f",
+    "work_no": "作品079",
+    "role": "captain"
+  },
+  {
+    "code_hash": "c1764f61c3f1cdc3821fe0618363f318e6c26b98e823e85ea0794857ebd6f579",
+    "work_no": "作品043",
+    "role": "captain"
+  },
+  {
+    "code_hash": "c37035ebc5e2dd15deec24025fc9d5f3ffc668ba18b6c2b1d609a8f7778a3795",
+    "work_no": "作品016",
+    "role": "captain"
+  },
+  {
+    "code_hash": "c6a5781bf953ee0dd4f40aa97551a116c0716b0a53f5a9de0c5b13efbd13cd0d",
+    "work_no": "作品055",
+    "role": "member"
+  },
+  {
+    "code_hash": "c707c2d72ded11671f29823683abb3ab0286c3839c4835346f68cbc17f3cc636",
+    "work_no": "作品069",
+    "role": "captain"
+  },
+  {
+    "code_hash": "c77afc6faa8512b81389a7dbf5048a79e7b218ead2409a3ef5bc54eb4caea229",
+    "work_no": "作品002",
+    "role": "member"
+  },
+  {
+    "code_hash": "cb5636b3a4c768b58d1440b11651de9452d085a5574a818547832e06da411013",
+    "work_no": "作品072",
+    "role": "captain"
+  },
+  {
+    "code_hash": "cc4fb8eae7f3dd7d170a75b6aa4b06c726236440140ebf10b61d233eea534911",
+    "work_no": "作品046",
+    "role": "member"
+  },
+  {
+    "code_hash": "cd30d3294dee3a34a2ac314fd3e4894899193a7a9d795af2aaabdca7bc799227",
+    "work_no": "作品052",
+    "role": "captain"
+  },
+  {
+    "code_hash": "cdb6acbda7d2c60e79dee5673eaa526e6c6dcbd5180e747f08782d7d0732dc8c",
+    "work_no": "作品031",
+    "role": "member"
+  },
+  {
+    "code_hash": "cfda90ef52d5e1e84fbd78a35c542f255cc711c334b5d6e3e59bc7a651322a70",
+    "work_no": "作品018",
+    "role": "member"
+  },
+  {
+    "code_hash": "d43bd8ee33b714e8bdd3398dcb4f695952076dac6a26c56ab1cd619a2e770276",
+    "work_no": "作品051",
+    "role": "captain"
+  },
+  {
+    "code_hash": "d4941aaf427a85ece405877caa6cb51d3e214cf678f2c558d9e87dceea3f972d",
+    "work_no": "作品078",
+    "role": "captain"
+  },
+  {
+    "code_hash": "d844a49aec6ff481754c818ba87e9d7c220de97080faeb105c57c81e798c0166",
+    "work_no": "作品035",
+    "role": "captain"
+  },
+  {
+    "code_hash": "d9cd623bc0eab56050f7cf2cc5f2f34e5910fcbf6bf1f44c37355bde634092b3",
+    "work_no": "作品048",
+    "role": "captain"
+  },
+  {
+    "code_hash": "db43fc376846473168ef4dad2d324a84a0be0fab0dca6d5a56c015e9aba70051",
+    "work_no": "作品063",
+    "role": "captain"
+  },
+  {
+    "code_hash": "de3923daf660caf4c620756c03ca8b8cea606d72e93be2841f5bde108ea817b6",
+    "work_no": "作品035",
+    "role": "member"
+  },
+  {
+    "code_hash": "e140b5336fdf65ff93bc4d1ca33063c1553c0d4574d74f517c39a028f779554c",
+    "work_no": "作品077",
+    "role": "member"
+  },
+  {
+    "code_hash": "e3b809f95bed72eeef43500f7677a6ed86adb40c8054e653d171070d203180f1",
+    "work_no": "作品056",
+    "role": "captain"
+  },
+  {
+    "code_hash": "e4216d69a3cee908f07bfc7d11dcb442fa01a56a6e074b3ed930d4224003b73f",
+    "work_no": "作品077",
+    "role": "member"
+  },
+  {
+    "code_hash": "e58f15c059b2f2b3eaeeeff000724e650241b4dfe69665595d1e4bc062c4e7a6",
+    "work_no": "作品038",
+    "role": "captain"
+  },
+  {
+    "code_hash": "e8194c506ed873f4e6e7073aadb00b99e278f78aa2ed3daaaa396bdc3c6e897b",
+    "work_no": "作品027",
+    "role": "captain"
+  },
+  {
+    "code_hash": "e834b5751e7860baccbc4ca57afdb3f199e6fb1b904ecd55bb02817875cae28b",
+    "work_no": "作品076",
+    "role": "captain"
+  },
+  {
+    "code_hash": "eab9a802245649c4b0bf174a4d2ea860fdfa6a1afe1c1dafd8499c175cb7d40c",
+    "work_no": "作品020",
+    "role": "member"
+  },
+  {
+    "code_hash": "ec91f15c624879a80f48a2795db74452a2a34b81417d39f620d3196e23f0f095",
+    "work_no": "作品030",
+    "role": "member"
+  },
+  {
+    "code_hash": "ed2f1b2cee8fcb69c3519baafe8fced29263d43edf5cc4c1d99c56db3956e993",
+    "work_no": "作品062",
+    "role": "captain"
+  },
+  {
+    "code_hash": "ee7e5b3b090f28b6154be3341a4dc4340b9bded1014ecc01da9402473254b0dc",
+    "work_no": "作品055",
+    "role": "member"
+  },
+  {
+    "code_hash": "ef03fa8ab5a68fb9cc8587259bc374753a8b184b60b3da1a8c1deabc0b91376a",
+    "work_no": "作品001",
+    "role": "captain"
+  },
+  {
+    "code_hash": "f0522e42a7a3d9b8b23d12ec2c8a7bd0fe00a2b70111db9b93a640377c42b358",
+    "work_no": "作品061",
+    "role": "captain"
+  },
+  {
+    "code_hash": "f0f14c99f61f88c8282cc4a3a7fb389e29b96b3cc82266c7735265013dba5481",
+    "work_no": "作品025",
+    "role": "captain"
+  },
+  {
+    "code_hash": "f4c164cc2f25c1f5664cf26eeb4a47485b6e37595b2110234b3070beba0cb0b6",
+    "work_no": "作品019",
+    "role": "member"
+  },
+  {
+    "code_hash": "f68dcb5ef18f937bdc0f944a0e0215a55e2d944a6ff2c45858114eb7d437f1cf",
+    "work_no": "作品043",
+    "role": "member"
+  },
+  {
+    "code_hash": "f72532745f60e5a45821c2603af36de855b00661e44d07bbf9e199e3d2362c6e",
+    "work_no": "作品066",
+    "role": "member"
+  },
+  {
+    "code_hash": "f744d9b53409a64b5bb290aa264ec2b7f34558c68827c01a9058822e1d8d7ccb",
+    "work_no": "作品042",
+    "role": "captain"
+  },
+  {
+    "code_hash": "f80ce9efcfe1323eafb481e0a2838238f36548491589ed66a13e59532517f6b9",
+    "work_no": "作品068",
+    "role": "member"
+  },
+  {
+    "code_hash": "f84e0cae613cdf76329c4fac40cbc80426114d7298a83d67e5ad8f147272fef5",
+    "work_no": "作品011",
+    "role": "captain"
+  },
+  {
+    "code_hash": "f90e38a184538f8c8a2905d9ce70736064030bf340f7ab1a86c413ccc45b54ba",
+    "work_no": "作品051",
+    "role": "member"
+  },
+  {
+    "code_hash": "f984085390d4b238eb1dc54f89e7cf8e1407c641026221bdca857bb08dbb0fb9",
+    "work_no": "作品035",
+    "role": "member"
+  },
+  {
+    "code_hash": "fa1c90ca06d0eebf45afa23083a5e175866e9adb5a596ca0254826721016ad36",
+    "work_no": "作品044",
+    "role": "member"
+  },
+  {
+    "code_hash": "fe312aa3c4ad299e05f09b87b630804c0d9619e94e473393710ef87c48bc4b1c",
+    "work_no": "作品037",
+    "role": "member"
+  },
+  {
+    "code_hash": "ff977ad6bd836158b53ccb3176ee6100629192fa4b7131eee2de177e63a954ca",
+    "work_no": "作品007",
+    "role": "member"
+  }
+]

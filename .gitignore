@@ -1,0 +1,15 @@
+node_modules/
+uploads/
+*.log
+.DS_Store
+Thumbs.db
+.tmp-*
+tmp-*
+_audit*.mjs
+err*.log
+out*.log
+hall/index.dbg.html
+
+# 子代理的临时目录
+.*.tmpdir/
+*.tmpdir/

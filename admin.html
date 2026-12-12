@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>运营补录后台 · ABF 森林展厅</title>
+<style>
+  :root {
+    --bg: #f5f6f4; --card: #ffffff; --line: #dfe3de; --text: #1d241f; --muted: #66706a;
+    --accent: #2f6b46; --accent-ink: #ffffff; --warn: #a8471c; --warn-bg: #fdf1ea; --ok-bg: #eef6f0;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font: 15px/1.5 -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    padding: env(safe-area-inset-top) 0 calc(24px + env(safe-area-inset-bottom));
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 12px; }
+  h1 { font-size: 18px; margin: 14px 0 2px; }
+  h2 { font-size: 15px; margin: 0 0 10px; }
+  .sub { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+  .hidden { display: none !important; }
+
+  /* 顶部数字 */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; min-width: 0; }
+  .stat .k { color: var(--muted); font-size: 12px; }
+  .stat .v { font-size: 24px; font-weight: 600; line-height: 1.2; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .stat .v small { font-size: 13px; font-weight: 400; color: var(--muted); }
+  .stat.main { background: var(--ok-bg); border-color: #cfe3d5; }
+  .chips { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; color: var(--muted); }
+  .chip { border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; background: #fff; white-space: nowrap; }
+  .chip.bad { border-color: #eccbb9; background: var(--warn-bg); color: var(--warn); }
+
+  /* 表单控件 */
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  input, select, button { font: inherit; }
+  input[type=text], input[type=password], select {
+    width: 100%; padding: 9px 10px; font-size: 16px; /* 16px：手机浏览器不自动放大 */
+    border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--text);
+  }
+  input:focus, select:focus, button:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button {
+    padding: 9px 14px; border-radius: 6px; border: 1px solid var(--line); background: #fff;
+    color: var(--text); cursor: pointer; min-height: 38px;
+  }
+  button:hover { background: #f0f2ef; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  button.primary:hover { background: #285c3c; }
+  button.danger { color: var(--warn); border-color: #eccbb9; background: var(--warn-bg); }
+  button.danger:hover { background: #fbe6da; }
+  button.small { padding: 5px 10px; min-height: 32px; font-size: 13px; }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; }
+  .row > .grow { flex: 1 1 180px; min-width: 0; }
+  .row > .act { flex: 0 0 auto; }
+
+  /* 工具条 */
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; min-height: 36px; padding: 7px 12px; background: #fff; }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button.on { background: var(--accent); color: var(--accent-ink); }
+  .toolbar .sp { flex: 1 1 auto; }
+  .search { flex: 0 1 220px; min-width: 140px; }
+  .search input { font-size: 16px; padding: 7px 10px; }
+  .meta { color: var(--muted); font-size: 12px; }
+
+  /* 表格 */
+  .tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; white-space: nowrap; background: #fafbfa; position: sticky; top: 0; }
+  td.no { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  td.time { white-space: nowrap; color: var(--muted); font-variant-numeric: tabular-nums; }
+  td.act { white-space: nowrap; text-align: right; }
+  .title { max-width: 320px; }
+  .tag { display: inline-block; font-size: 11px; line-height: 1.6; padding: 0 6px; border-radius: 4px; border: 1px solid var(--line); color: var(--muted); margin-left: 4px; vertical-align: 1px; white-space: nowrap; }
+  .tag.manual { border-color: #e6d7a8; background: #fbf5e2; color: #7a5c10; }
+  .tag.lead { border-color: #cfe3d5; background: var(--ok-bg); color: var(--accent); }
+  .count { color: var(--muted); font-size: 12px; margin-left: 4px; }
+  .count.full { color: var(--warn); }
+  .empty { text-align: center; color: var(--muted); padding: 22px 8px; }
+  .pager { display: flex; gap: 8px; align-items: center; justify-content: center; margin-top: 10px; }
+
+  /* 提示 */
+  .toast {
+    position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+    max-width: calc(100vw - 24px); padding: 10px 14px; border-radius: 8px; color: #fff; background: #26302a;
+    font-size: 14px; z-index: 60; box-shadow: 0 6px 18px rgba(0,0,0,.18);
+  }
+  .toast.err { background: var(--warn); }
+  .msg { font-size: 13px; margin-top: 8px; min-height: 1.2em; }
+  .msg.err { color: var(--warn); }
+  .msg.ok { color: var(--accent); }
+
+  /* 确认框 */
+  .overlay { position: fixed; inset: 0; background: rgba(20,26,22,.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  .dialog { background: #fff; border-radius: 10px; max-width: 420px; width: 100%; padding: 16px; }
+  .dialog p { margin: 0 0 8px; }
+  .dialog .detail { color: var(--muted); font-size: 13px; }
+  .dialog .btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+
+  /* 手机：表格变卡片 */
+  @media (max-width: 640px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .stat .v { font-size: 21px; }
+    thead { display: none; }
+    table, tbody, tr, td { display: block; width: 100%; }
+    tr { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; margin-bottom: 8px; }
+    td { border: 0; padding: 3px 0; display: flex; gap: 10px; align-items: baseline; }
+    td::before { content: attr(data-label); flex: 0 0 64px; color: var(--muted); font-size: 12px; }
+    td.act { text-align: left; padding-top: 6px; }
+    td.act::before { content: ''; }
+    .title { max-width: none; }
+    .search { flex: 1 1 100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── 登录：先输 key ── -->
+<section id="login" class="wrap">
+  <h1>运营补录后台</h1>
+  <p class="sub">ABF 森林展厅 · 颁奖礼现场用。key 由技术给出（服务端启动日志里的「运营后台 key」）。</p>
+  <div class="card" style="max-width:460px">
+    <div style="margin-bottom:10px">
+      <label for="keyInput">后台 key</label>
+      <input id="keyInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="粘贴 key">
+    </div>
+    <div style="margin-bottom:12px">
+      <label for="baseInput">接口地址（一般不用改）</label>
+      <input id="baseInput" type="text" autocomplete="off" spellcheck="false">
+    </div>
+    <button id="loginBtn" class="primary" type="button">进入</button>
+    <div id="loginMsg" class="msg"></div>
+  </div>
+</section>
+
+<!-- ── 主界面 ── -->
+<main id="app" class="wrap hidden">
+  <h1>运营补录后台</h1>
+  <p class="sub">
+    <span id="updatedAt">—</span> ·
+    <label style="display:inline-flex;gap:4px;align-items:center;margin:0"><input id="autoRefresh" type="checkbox" checked> 自动刷新 10 秒</label> ·
+    <a href="#" id="logoutLink">退出 / 换 key</a>
+  </p>
+
+  <div class="stats">
+    <div class="stat main"><div class="k">已认领作品</div><div class="v"><span id="sClaimed">–</span> <small>/ <span id="sTotal">–</span></small></div></div>
+    <div class="stat"><div class="k">未认领作品</div><div class="v" id="sUnclaimed">–</div></div>
+    <div class="stat"><div class="k">认领人次</div><div class="v"><span id="sRows">–</span> <small>其中补录 <span id="sManual">–</span></small></div></div>
+    <div class="stat"><div class="k">失败次数</div><div class="v"><span id="sFail">–</span> <small>峰值 <span id="sPeak">–</span></small></div></div>
+  </div>
+  <div class="chips" id="failChips"></div>
+
+  <!-- 手动补录 -->
+  <div class="card" style="margin-top:12px">
+    <h2>手动补录</h2>
+    <form id="claimForm" autocomplete="off">
+      <div class="row">
+        <div class="grow" style="flex:3 1 260px">
+          <label for="workSelect">作品</label>
+          <select id="workSelect" required><option value="">加载中…</option></select>
+        </div>
+        <div class="grow" style="flex:1 1 120px">
+          <label for="nickInput">认领人昵称（≤12 字）</label>
+          <input id="nickInput" type="text" maxlength="12" placeholder="如：张三" required>
+        </div>
+        <div class="act" style="flex:0 1 110px">
+          <label for="roleSelect">身份</label>
+          <select id="roleSelect"><option value="member">队员</option><option value="captain">队长</option></select>
+        </div>
+        <div class="act"><button id="claimBtn" class="primary" type="submit">提交补录</button></div>
+      </div>
+      <div id="claimMsg" class="msg"></div>
+    </form>
+  </div>
+
+  <!-- 名单 -->
+  <div class="card">
+    <h2>名单</h2>
+    <div class="toolbar">
+      <div class="seg" id="filterSeg">
+        <button type="button" data-filter="all" class="on">已认领</button>
+        <button type="button" data-filter="unclaimed">未认领</button>
+        <button type="button" data-filter="manual">仅补录</button>
+      </div>
+      <div class="search"><input id="qInput" type="text" placeholder="搜作品编号 / 昵称 / 队名"></div>
+      <div class="sp"></div>
+      <button id="refreshBtn" type="button" class="small">刷新</button>
+      <button id="exportBtn" type="button" class="small">导出 CSV</button>
+    </div>
+
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th>作品编号</th><th>队名</th><th>作品名</th><th>认领人</th><th>时间</th><th></th></tr>
+        </thead>
+        <tbody id="tbody"><tr><td class="empty" colspan="6">加载中…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="pager">
+      <button id="prevBtn" type="button" class="small">上一页</button>
+      <span class="meta" id="pageInfo">—</span>
+      <button id="nextBtn" type="button" class="small">下一页</button>
+    </div>
+  </div>
+</main>
+
+<div id="confirmOverlay" class="overlay hidden" role="dialog" aria-modal="true">
+  <div class="dialog">
+    <p id="confirmTitle" style="font-weight:600"></p>
+    <p id="confirmDetail" class="detail"></p>
+    <div class="btns">
+      <button id="confirmNo" type="button">取消</button>
+      <button id="confirmYes" type="button" class="danger">确认撤销</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var SS_KEY = 'abf_admin_key';
+  var SS_BASE = 'abf_admin_base';
+  var DEFAULT_BASE = location.protocol === 'file:' ? 'http://127.0.0.1:8788' : location.origin;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var state = { key: '', base: '', filter: 'all', page: 1, pageSize: 50, pages: 1, q: '', stats: null, busy: false, pending: false, listSeq: 0, timer: null };
+
+  /* ── 小工具 ── */
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function fmtTime(ms) {
+    if (!ms) return '—';
+    var d = new Date(Number(ms));
+    return pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+  }
+  function toast(msg, isErr) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.className = 'toast' + (isErr ? ' err' : '');
+    clearTimeout(t._h);
+    t._h = setTimeout(function () { t.className = 'toast hidden'; }, 3200);
+  }
+  var CODE_TEXT = {
+    TREE_FULL: '这棵树已满 6 人，不能再补录',
+    NO_NAME: '请填认领人昵称',
+    NAME_TOO_LONG: '昵称最多 12 个字',
+    TREE_NOT_FOUND: '找不到这个作品',
+    BAD_KEY: 'key 不对，请重新输入',
+    BAD_REQUEST: '请求格式不对',
+    NOT_FOUND: '这条记录已经不存在了（可能已被撤销）',
+    DUPLICATE: '重复提交，请重试',
+    SERVER_ERROR: '服务端出错，看一下后台日志'
+  };
+
+  /* ── 请求：每次都带 ?key= ── */
+  function apiUrl(path) {
+    var u = new URL(path, state.base || DEFAULT_BASE);
+    u.searchParams.set('key', state.key);
+    return u.toString();
+  }
+  function api(path, opts) {
+    return fetch(apiUrl(path), Object.assign({ cache: 'no-store' }, opts || {})).then(function (r) {
+      return r.json().catch(function () { return { ok: false, code: 'SERVER_ERROR' }; }).then(function (j) {
+        if (r.status === 401) { logout('key 不对或已失效，请重新输入'); throw new Error('BAD_KEY'); }
+        if (!r.ok || j.ok === false) {
+          var err = new Error(j.code || 'SERVER_ERROR');
+          err.code = j.code || 'SERVER_ERROR';
+          err.detail = j.detail;
+          throw err;
+        }
+        return j;
+      });
+    });
+  }
+  function errText(e) { return CODE_TEXT[e && e.code] || (e && e.message) || '出错了'; }
+
+  /* ── 登录 / 退出 ── */
+  function showLogin(msg) {
+    $('app').classList.add('hidden');
+    $('login').classList.remove('hidden');
+    $('loginMsg').textContent = msg || '';
+    $('loginMsg').className = 'msg' + (msg ? ' err' : '');
+    $('keyInput').focus();
+  }
+  function logout(msg) {
+    stopTimer();
+    state.key = '';
+    try { sessionStorage.removeItem(SS_KEY); } catch (e) {}
+    showLogin(msg);
+  }
+  function enter() {
+    $('login').classList.add('hidden');
+    $('app').classList.remove('hidden');
+    refreshAll();
+    startTimer();
+  }
+  function tryLogin(key, base) {
+    state.key = key;
+    state.base = base || DEFAULT_BASE;
+    $('loginMsg').textContent = '验证中…';
+    $('loginMsg').className = 'msg';
+    $('loginBtn').disabled = true;
+    return api('/api/admin/stats').then(function () {
+      try {
+        sessionStorage.setItem(SS_KEY, state.key);
+        sessionStorage.setItem(SS_BASE, state.base);
+      } catch (e) {}
+      $('loginBtn').disabled = false;
+      enter();   /* enter() 里会再拉一次 stats + 列表 */
+    }).catch(function (e) {
+      $('loginBtn').disabled = false;
+      state.key = '';
+      if (e && e.message === 'BAD_KEY') return;      /* logout() 已经提示了 */
+      $('loginMsg').textContent = '连不上后台：' + (e && e.message || e);
+      $('loginMsg').className = 'msg err';
+    });
+  }
+
+  /* ── 顶部数字 ── */
+  function renderStats(j) {
+    $('sClaimed').textContent = j.claimed_works;
+    $('sTotal').textContent = j.total_works;
+    $('sUnclaimed').textContent = j.unclaimed_works;
+    $('sRows').textContent = j.claim_rows;
+    $('sManual').textContent = j.manual_claims;
+    $('sFail').textContent = j.fail.total;
+    $('sPeak').textContent = j.peak_concurrent;
+    $('updatedAt').textContent = '最后更新 ' + fmtTime(j.generated_at);
+
+    var chips = [];
+    Object.keys(j.fail.by_code || {}).forEach(function (code) {
+      chips.push('<span class="chip bad">' + esc(code) + ' × ' + j.fail.by_code[code] + '</span>');
+    });
+    chips.push('<span class="chip">访问 ' + j.pv + ' / 独立 ' + j.uv + '</span>');
+    chips.push('<span class="chip">加载失败 ' + j.load_fail + '</span>');
+    chips.push('<span class="chip">报错 ' + j.error + '</span>');
+    chips.push('<span class="chip">一棵树最多 ' + j.tree_max + ' 人</span>');
+    $('failChips').innerHTML = chips.join('');
+  }
+
+  /* ── 作品下拉：带当前人数，未认领的排前面 ── */
+  function fillWorks(j) {
+    var sel = $('workSelect');
+    var keep = sel.value;
+    var list = (j.per_work || []).slice().sort(function (a, b) {
+      var ua = a.claims === 0 ? 0 : 1, ub = b.claims === 0 ? 0 : 1;
+      if (ua !== ub) return ua - ub;
+      return a.work_no < b.work_no ? -1 : 1;
+    });
+    var html = ['<option value="">选一个作品…</option>'];
+    list.forEach(function (w) {
+      var full = w.claims >= j.tree_max;
+      html.push('<option value="' + esc(w.work_no) + '"' + (full ? ' disabled' : '') + '>' +
+        esc(w.work_no) + ' · ' + esc(w.group) + ' · ' + esc(String(w.title).slice(0, 22)) +
+        '（' + w.claims + '/' + j.tree_max + (w.claims === 0 ? ' 未认领' : '') + (full ? ' 已满' : '') + '）</option>');
+    });
+    sel.innerHTML = html.join('');
+    if (keep) sel.value = keep;
+  }
+
+  /* ── 列表 ── */
+  function loadList() {
+    var qs = '/api/admin/claims?filter=' + encodeURIComponent(state.filter) +
+      '&page=' + state.page + '&page_size=' + state.pageSize;
+    if (state.q) qs += '&q=' + encodeURIComponent(state.q);
+    /* 连续输入搜索词时，先回来的旧响应不能盖掉新结果 */
+    var seq = ++state.listSeq;
+    return api(qs).then(function (j) {
+      if (seq !== state.listSeq) return;
+      state.page = j.page;
+      state.pages = j.pages;
+      renderList(j);
+    }).catch(function (e) {
+      if (seq !== state.listSeq) return;
+      if (e && e.message === 'BAD_KEY') return;
+      $('tbody').innerHTML = '<tr><td class="empty" colspan="6">加载失败：' + esc(errText(e)) + '</td></tr>';
+    });
+  }
+
+  function renderList(j) {
+    var perWork = {};
+    (state.stats && state.stats.per_work || []).forEach(function (w) { perWork[w.work_no] = w; });
+    var max = (state.stats && state.stats.tree_max) || 6;
+
+    if (!j.items.length) {
+      $('tbody').innerHTML = '<tr><td class="empty" colspan="6">' +
+        (state.filter === 'unclaimed' ? '全部作品都有人认领了' : '没有记录') + '</td></tr>';
+    } else {
+      $('tbody').innerHTML = j.items.map(function (it) {
+        var w = perWork[it.work_no];
+        var cnt = w ? w.claims : null;
+        var cntHtml = cnt == null ? '' :
+          '<span class="count' + (cnt >= max ? ' full' : '') + '">' + cnt + '/' + max + '</span>';
+        var who, act;
+        if (it.id == null) {
+          who = '<span class="meta">未认领</span>';
+          act = '<button type="button" class="small" data-fill="' + esc(it.work_no) + '">补录</button>';
+        } else {
+          who = esc(it.nickname) +
+            (it.role === 'captain' ? '<span class="tag lead">队长</span>' : '') +
+            (it.manual ? '<span class="tag manual">补录</span>' : '');
+          act = '<button type="button" class="small danger" data-del="' + it.id + '"' +
+            (it.manual ? ' data-manual="1"' : '') + '>撤销</button>';
+        }
+        return '<tr>' +
+          '<td class="no" data-label="作品编号">' + esc(it.work_no) + cntHtml + '</td>' +
+          '<td data-label="队名">' + esc(it.group) + '</td>' +
+          '<td class="title" data-label="作品名">' + esc(it.title) + '</td>' +
+          '<td data-label="认领人">' + who + '</td>' +
+          '<td class="time" data-label="时间">' + fmtTime(it.created_at) + '</td>' +
+          '<td class="act" data-label="">' + act + '</td>' +
+          '</tr>';
+      }).join('');
+    }
+    $('pageInfo').textContent = '第 ' + j.page + ' / ' + j.pages + ' 页 · 共 ' + j.total + ' 条';
+    $('prevBtn').disabled = j.page <= 1;
+    $('nextBtn').disabled = j.page >= j.pages;
+  }
+
+  function refreshAll() {
+    /* 正在刷的时候又来一次（比如刚补录完，10 秒的定时刷新还在路上）：
+       记一笔，等这次回来再补一次，否则表里会留着旧数据。 */
+    if (state.busy) { state.pending = true; return Promise.resolve(); }
+    state.busy = true;
+    return api('/api/admin/stats').then(function (j) {
+      state.stats = j;
+      renderStats(j);
+      fillWorks(j);
+      return loadList();
+    }).catch(function (e) {
+      if (e && e.message === 'BAD_KEY') return;
+      toast('刷新失败：' + errText(e), true);
+    }).then(function () {
+      state.busy = false;
+      if (state.pending) { state.pending = false; return refreshAll(); }
+    });
+  }
+
+  function startTimer() {
+    stopTimer();
+    state.timer = setInterval(function () {
+      if (document.hidden || !$('autoRefresh').checked) return;
+      if (!$('confirmOverlay').classList.contains('hidden')) return;   /* 弹窗开着别刷 */
+      refreshAll();
+    }, 10000);
+  }
+  function stopTimer() { if (state.timer) { clearInterval(state.timer); state.timer = null; } }
+
+  /* ── 确认框 ── */
+  function confirmBox(title, detail) {
+    return new Promise(function (resolve) {
+      $('confirmTitle').textContent = title;
+      $('confirmDetail').textContent = detail || '';
+      $('confirmOverlay').classList.remove('hidden');
+      $('confirmNo').focus();
+      function done(v) {
+        $('confirmOverlay').classList.add('hidden');
+        $('confirmYes').onclick = $('confirmNo').onclick = null;
+        document.removeEventListener('keydown', onKey);
+        resolve(v);
+      }
+      function onKey(e) { if (e.key === 'Escape') done(false); }
+      $('confirmYes').onclick = function () { done(true); };
+      $('confirmNo').onclick = function () { done(false); };
+      document.addEventListener('keydown', onKey);
+    });
+  }
+
+  /* ── 事件 ── */
+  $('loginBtn').addEventListener('click', function () {
+    var key = $('keyInput').value.trim();
+    var base = $('baseInput').value.trim().replace(/\/+$/, '');
+    if (!key) { showLogin('先填 key'); return; }
+    tryLogin(key, base);
+  });
+  $('keyInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('loginBtn').click(); });
+  $('logoutLink').addEventListener('click', function (e) { e.preventDefault(); logout(''); });
+
+  $('filterSeg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-filter]');
+    if (!b) return;
+    state.filter = b.dataset.filter;
+    state.page = 1;
+    Array.prototype.forEach.call($('filterSeg').querySelectorAll('button'), function (x) { x.classList.toggle('on', x === b); });
+    loadList();
+  });
+
+  var qTimer = null;
+  $('qInput').addEventListener('input', function () {
+    clearTimeout(qTimer);
+    qTimer = setTimeout(function () {
+      state.q = $('qInput').value.trim();
+      state.page = 1;
+      loadList();
+    }, 300);
+  });
+
+  $('prevBtn').addEventListener('click', function () { if (state.page > 1) { state.page--; loadList(); } });
+  $('nextBtn').addEventListener('click', function () { if (state.page < state.pages) { state.page++; loadList(); } });
+  $('refreshBtn').addEventListener('click', function () { refreshAll(); });
+
+  $('tbody').addEventListener('click', function (e) {
+    var fill = e.target.closest('button[data-fill]');
+    if (fill) {
+      $('workSelect').value = fill.dataset.fill;
+      $('nickInput').focus();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    var del = e.target.closest('button[data-del]');
+    if (!del) return;
+    var id = Number(del.dataset.del);
+    var tr = del.closest('tr');
+    var cells = tr ? tr.querySelectorAll('td') : [];
+    var workNo = cells[0] ? cells[0].textContent.split(' ')[0] : '';
+    var who = cells[3] ? cells[3].textContent : '';
+    var when = cells[4] ? cells[4].textContent : '';
+    var isManual = !!del.dataset.manual;
+    confirmBox('撤销这条认领？',
+      workNo + ' · ' + who + ' · ' + when +
+      (isManual ? '。补录记录撤销后就没了。' : '。这是扫码认领的记录，撤销后那个暗号会释放，本人重新扫码还能再认领。')
+    ).then(function (yes) {
+      if (!yes) return;
+      del.disabled = true;
+      return api('/api/admin/claim/' + id, { method: 'DELETE' }).then(function (j) {
+        toast('已撤销：' + j.work_no + ' / ' + j.nickname);
+        refreshAll();
+      }).catch(function (e) {
+        del.disabled = false;
+        if (e && e.message === 'BAD_KEY') return;
+        toast('撤销失败：' + errText(e), true);
+        refreshAll();
+      });
+    });
+  });
+
+  $('claimForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var workNo = $('workSelect').value;
+    var nickname = $('nickInput').value.trim();
+    var role = $('roleSelect').value;
+    if (!workNo) { setClaimMsg('先选作品', true); return; }
+    if (!nickname) { setClaimMsg('填一下认领人昵称', true); return; }
+    $('claimBtn').disabled = true;
+    setClaimMsg('提交中…', false);
+    api('/api/admin/claim', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ work_no: workNo, nickname: nickname, role: role })
+    }).then(function (j) {
+      setClaimMsg('已补录：' + j.work_no + ' / ' + j.nickname + '（这棵树现在 ' + j.claimed_count + '/' + j.tree_max + '）', false);
+      $('nickInput').value = '';
+      toast('补录成功');
+      state.page = 1;
+      return refreshAll();
+    }).catch(function (e) {
+      setClaimMsg(errText(e), true);
+      if (e && e.message !== 'BAD_KEY') refreshAll();
+    }).then(function () { $('claimBtn').disabled = false; });
+  });
+
+  function setClaimMsg(msg, isErr) {
+    $('claimMsg').textContent = msg;
+    $('claimMsg').className = 'msg ' + (isErr ? 'err' : 'ok');
+  }
+
+  /* 导出：先 fetch（key 错了能提示），再触发下载 */
+  $('exportBtn').addEventListener('click', function () {
+    $('exportBtn').disabled = true;
+    fetch(apiUrl('/api/admin/export'), { cache: 'no-store' }).then(function (r) {
+      if (r.status === 401) { logout('key 不对或已失效，请重新输入'); throw new Error('BAD_KEY'); }
+      if (!r.ok) throw new Error('导出失败 ' + r.status);
+      var name = 'abf-claims.csv';
+      var cd = r.headers.get('Content-Disposition') || '';
+      var m = /filename="([^"]+)"/.exec(cd);
+      if (m) name = m[1];
+      return r.blob().then(function (blob) {
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        toast('已导出 ' + name);
+      });
+    }).catch(function (e) {
+      if (e && e.message !== 'BAD_KEY') toast('导出失败：' + (e.message || e), true);
+    }).then(function () { $('exportBtn').disabled = false; });
+  });
+
+  /* ── 启动：URL 带 ?key= 直接用；否则看 sessionStorage；都没有就问 ── */
+  (function boot() {
+    var urlKey = '';
+    try { urlKey = new URLSearchParams(location.search).get('key') || ''; } catch (e) {}
+    var savedKey = '', savedBase = '';
+    try { savedKey = sessionStorage.getItem(SS_KEY) || ''; savedBase = sessionStorage.getItem(SS_BASE) || ''; } catch (e) {}
+    $('baseInput').value = savedBase || DEFAULT_BASE;
+    var key = urlKey.trim() || savedKey.trim();
+    if (key) tryLogin(key, savedBase || DEFAULT_BASE);
+    else showLogin('');
+  })();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+[
+ {
+  "code_hash": "1dffb8adfcc43e100ab075566ea48d934cd01f006291d69b38f1c00f101da8b7",
+  "work_no": "作品003",
+  "role": "captain",
+  "team_size": 1,
+  "work_key": "w-79847b8b2fde3c"
+ },
+ {
+  "code_hash": "003abe1370be547787b4ab6ead93d0d660a3fc7b8dc1788817e067a6836094dc",
+  "work_no": "作品056",
+  "role": "member",
+  "team_size": 5,
+  "work_key": "w-mxfm1zbcp7bmpf"
+ },
+ {
+  "code_hash": "71153c089e18e6e5946770483c7bd0189f1900f9882288f50773685f55e9e3b7",
+  "work_no": "作品012",
+  "role": "member",
+  "team_size": 2,
+  "work_key": "w-79c16d4cb6d0b5"
+ }
+]
