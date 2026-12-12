@@ -18,3 +18,7 @@ hall/index.dbg.html
 hall/_*.mjs
 hall/_*.cjs
 hall/_*.js
+
+hall/_qa/
+qa/_*/
+*verify*.mjs
