@@ -22,3 +22,11 @@ hall/_*.js
 hall/_qa/
 qa/_*/
 *verify*.mjs
+
+qa-shots/
+_qa/
+_claim-modal-*
+*.png
+
+hall/models-new/
+hall/models-old/

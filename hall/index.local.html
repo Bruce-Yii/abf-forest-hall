@@ -618,6 +618,30 @@ body.cv-open .hud,body.cv-open .leaderCard,body.cv-open .ringFab,body.cv-open .s
 .claimRowItem{display:inline-flex;align-items:center;gap:4px}
 .claimAt{font-size:10px;color:#a08a5a;white-space:nowrap}
 .claimNote{margin:8px 0 0;font-size:11px;color:#8a6118;line-height:1.5}
+/* ---------- 独立认领弹窗（2026-12-13）----------
+   用户 12/13 05:38 原话：「你为什么就非得执着于认领框浮在底部，而不能是它加载进这个申请之后，
+   就弹出一个认领框呢？认领完成之后，再有后续啊。」
+   → 扫码进来镜头先推到树，详情页**不开**；镜头到位后弹这个框，树在背后一直看得见。
+   ⚠️ 贴底不居中：align-items:flex-end + 底部留 40px，上半屏留给树。
+   ⚠️ 背景比 .modal 的 .5 更淡（.28）且不加模糊 —— 认领全程要看得见背后的树和演出。
+   ⚠️ z-index 48 < 选树种 / 认领成功弹窗的 50：那两个必须盖在认领框上面。
+      claimModal 在 DOM 里排在 spModal 后面，同层级会把它盖住（选树种就点不到了）。
+   ⚠️ 遮罩不设 pointer-events:none：弹窗开着时点背后的树会误触，遮罩要吃掉这次点击。 */
+.claimModal{z-index:48;align-items:flex-end;justify-content:center;padding:20px 16px 40px;background:rgba(20,32,24,.28)}
+.claimModal .card{max-width:380px;max-height:calc(100vh - 60px);overflow-y:auto;box-shadow:0 18px 50px rgba(15,38,25,.32);animation:claimUp .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes claimUp{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
+.claimModal h3{margin:0 0 2px;font-size:17px}
+.claimModal .claimTreeName{margin:0 0 10px;font-size:12px;color:#6b8471;line-height:1.5;word-break:break-all}
+.claimModal label{display:block;font-size:12px;font-weight:600;color:#33503f;margin:10px 0 5px}
+/* ⚠️ 字号必须 ≥16px：iOS Safari 会把小于 16px 的输入框自动放大，整页被顶歪。 */
+.claimModal input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;line-height:1.4;padding:10px 12px;border:1px solid #cfe0c4;border-radius:10px;background:#fff;color:#1b2a21}
+.claimModal input:focus{outline:2px solid #2f7d4f;outline-offset:-1px}
+#claimCodeInput{text-transform:uppercase;letter-spacing:1.5px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.claimModal .claimHint{margin:10px 0 0;font-size:12px;color:#6b8471;line-height:1.5;min-height:18px}
+.claimModal .claimHint.err{color:#b3261e}
+.claimModal .claimBtns{display:flex;gap:8px;margin-top:12px}
+.claimModal .claimBtns .btn{flex:1;margin-top:0}
+.claimModal .claimBtns .btn[disabled]{opacity:.5;cursor:default}
 #loading{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#f3faee,#d8ebcb);color:#3e5c48;font-size:13px;letter-spacing:.5px;transition:opacity .5s}
 #loading.off{opacity:0;pointer-events:none}
 #loading .dot{width:6px;height:6px;border-radius:50%;background:#2f7d4f;margin-right:8px;animation:blink 1s infinite}
@@ -838,6 +862,23 @@ ${l.stack}`)}else c=o?.stack??"";let f=this.url.toString().length;return o?.name
     </div>
   </div>
 </div>
+<!-- 独立认领弹窗（2026-12-13）：扫码进来镜头推到树之后弹它，详情页此时**不开**，树在背后可见。
+     详情页里的认领框（claimBoxHTML）保留不动 —— 手动找树的人照旧用它。 -->
+<div class="modal claimModal" id="claimModal" hidden>
+  <div class="card">
+    <h3>认领这棵树</h3>
+    <p class="claimTreeName" id="claimTreeName"></p>
+    <label for="claimCodeInput">邀请函上的 12 位暗号</label>
+    <input id="claimCodeInput" maxlength="14" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <label for="claimNameInput">你的名字</label>
+    <input id="claimNameInput" maxlength="12" placeholder="会刻在树牌上" autocomplete="off">
+    <p class="claimHint" id="claimHint2"></p>
+    <div class="claimBtns">
+      <button class="btn ghost" id="claimCancel" type="button">先逛逛</button>
+      <button class="btn" id="claimSubmitBtn" type="button" disabled>认领</button>
+    </div>
+  </div>
+</div>
 <!-- 认领成功弹窗：PRD F2 要弹窗；文档第 5 节要「4 人以上组单独亮出他自己的名字」 -->
 <div class="modal okModal" id="okModal" hidden>
   <div class="card">
@@ -909,6 +950,17 @@ ${l.stack}`)}else c=o?.stack??"";let f=this.url.toString().length;return o?.name
 <script type="module">
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+/* 水面：three.js 官方 Water2（r160 原文件）。它内部 `from 'three'` / Reflector / Refractor
+   都和 GLTFLoader.js 一样走 importmap 的裸规格 'three'，不需要改路径。 */
+import { Water } from './vendor/three/examples/jsm/objects/Water2.js';
+/* 灯串 selective bloom：three.js 官方后处理（r160 原文件，走 importmap 裸规格）。
+   ⚠️ 文件放在 hall/vendor/three/examples/jsm/postprocessing/ 和 shaders/，
+   import 路径是相对路径（'./Pass.js' / '../shaders/CopyShader.js'），不用改。 */
+import { EffectComposer } from './vendor/three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from './vendor/three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from './vendor/three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from './vendor/three/examples/jsm/postprocessing/ShaderPass.js';
+import { OutputPass } from './vendor/three/examples/jsm/postprocessing/OutputPass.js';
 
 /* ================= 埋点上报（PRD F7：访问量 / 峰值 / 加载失败率）=================
    ⚠️ 只做「上报」这一件事，不参与任何业务逻辑。
@@ -2259,6 +2311,80 @@ scene.fog=new THREE.Fog(NIGHT.fog,FOG_NEAR,FOG_FAR);
 })();
 
 const camera=new THREE.PerspectiveCamera(42,vw/vh,0.1,220);
+/* ══════════════════════════════════════════════════════════════
+   灯串 selective bloom（2026-12-13 07:05）
+   three.js 官方 webgl_postprocessing_unreal_bloom_selective 的做法：
+   双 composer —— bloom 层单独渲染（其他物体临时换黑材质），再叠到完整场景上。
+
+   ⚠️ 性能：bloom 是全屏后处理，每帧多渲染一遍场景。
+   手机 / 低配机自动关掉，走原来的 renderer.render。
+   ══════════════════════════════════════════════════════════════ */
+const BLOOM=(function(){
+  /* 降级判断：手机或 CPU 核心少 → 关掉 */
+  const isPhoneNow=innerWidth<=760;
+  const cores=(navigator.hardwareConcurrency||4);
+  const on=!isPhoneNow&&cores>=6;
+  if(!on){
+    return {on:false,render:function(){renderer.render(scene,camera)},setSize:function(){}};
+  }
+  try{
+    /* ⚠️ 2026-12-13 07:30 调低：strength 1.1 → 0.55、radius 0.55 → 0.35。
+       原来光晕太大，12 个灯绕牌子一圈把牌面的字都糊掉了。 */
+    const bloomPass=new UnrealBloomPass(new THREE.Vector2(vw,vh),0.55,0.35,0.85);
+    bloomPass.threshold=0.85;   /* 只有 HDR 亮度的灯触发 */
+    bloomPass.strength=0.55;    /* 光晕强度 */
+    bloomPass.radius=0.35;      /* 光晕半径 —— 越大越糊 */
+
+    const bloomComposer=new EffectComposer(renderer);
+    bloomComposer.renderToScreen=false;
+    bloomComposer.addPass(new RenderPass(scene,camera));
+    bloomComposer.addPass(bloomPass);
+
+    const mixPass=new ShaderPass(new THREE.ShaderMaterial({
+      uniforms:{
+        baseTexture:{value:null},
+        bloomTexture:{value:bloomComposer.renderTarget2.texture}
+      },
+      vertexShader:'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+      fragmentShader:'uniform sampler2D baseTexture; uniform sampler2D bloomTexture; varying vec2 vUv; void main(){ gl_FragColor=texture2D(baseTexture,vUv)+texture2D(bloomTexture,vUv); }'
+    }),'baseTexture');
+    mixPass.needsSwap=true;
+
+    const finalComposer=new EffectComposer(renderer);
+    finalComposer.addPass(new RenderPass(scene,camera));
+    finalComposer.addPass(mixPass);
+    finalComposer.addPass(new OutputPass());
+
+    const darkMat=new THREE.MeshBasicMaterial({color:0x000000});
+    const saved={};
+    function darken(o){
+      if(o.isMesh&&bloomLayer.test(o.layers)===false){
+        saved[o.uuid]=o.material;
+        o.material=darkMat;
+      }
+    }
+    function restore(o){
+      if(saved[o.uuid]){o.material=saved[o.uuid];delete saved[o.uuid];}
+    }
+    return {
+      on:true,
+      render:function(){
+        scene.traverse(darken);
+        bloomComposer.render();
+        scene.traverse(restore);
+        finalComposer.render();
+      },
+      setSize:function(w,h){
+        bloomComposer.setSize(w,h);
+        finalComposer.setSize(w,h);
+      }
+    };
+  }catch(e){
+    console.warn('[bloom] 初始化失败，降级成普通渲染：'+String(e&&e.message||e));
+    return {on:false,render:function(){renderer.render(scene,camera)},setSize:function(){}};
+  }
+})();
+
 /* 俯角系数：全景偏正面（约45°），靠 z 方向拉开的空隙让后排树透出来；单树近景恢复低角度保留立体感
    tilt 再低水杉会挡住身后第一圈；再高就变成俯视平面、看不到树的正面 */
 const TILT_WIDE=1.0, TILT_NEAR=0.58;
@@ -2356,11 +2482,14 @@ float tVnoise(vec2 p){
   float a=tHash21(i), b=tHash21(i+vec2(1.0,0.0)), c=tHash21(i+vec2(0.0,1.0)), d=tHash21(i+vec2(1.0,1.0));
   return mix(mix(a,b,f.x), mix(c,d,f.x), f.y);
 }`;
+/* ⚠️ 2026-12-13 07:32 拉开对比：原来 #2f5a48 / #4f8068 太接近，
+   混出来是一片均匀的青绿，看不出地面有变化。
+   拉开明暗 + 提亮 —— 夜景下地面要「暗但看得出起伏和草色深浅」。 */
 const terrainU={
-  uGrassA:{value:new THREE.Color('#2f5a48')},
-  uGrassB:{value:new THREE.Color('#4f8068')},
-  uSandC:{value:new THREE.Color('#6b7f8a')},           /* 夜色沙滩，不是白天的黄 */
-  uRockC:{value:new THREE.Color('#4a5560')}
+  uGrassA:{value:new THREE.Color('#1f4a3a')},            /* 深草 */
+  uGrassB:{value:new THREE.Color('#6fa888')},            /* 亮草 */
+  uSandC:{value:new THREE.Color('#93a5b0')},           /* 夜色沙滩 */
+  uRockC:{value:new THREE.Color('#5a6878')}
 };
 const terrainMat=new THREE.MeshStandardMaterial({roughness:0.94,metalness:0});
 terrainMat.onBeforeCompile=function(sh){
@@ -2374,24 +2503,31 @@ terrainMat.onBeforeCompile=function(sh){
     {
       float tr=length(vWPos.xz);
       float th=vWPos.y;
-      float n1=tVnoise(vWPos.xz*0.14);
+      /* ⚠️ 2026-12-13 07:32：原来三层噪声频率太高（0.14/0.45/0.8），
+         混出来是细碎的颗粒，看不出「草色深浅的斑块」。
+         加一层大尺度（0.035，斑块直径约 28 个单位）做草色深浅，
+         中尺度做过渡，高频只留一点点颗粒感。 */
+      float n0=tVnoise(vWPos.xz*0.035);         /* 大斑块：草色深浅 */
+      float n1=tVnoise(vWPos.xz*0.11);          /* 中：过渡 */
       float n2=tVnoise(vWPos.xz*0.45);
-      float n3=tVnoise(vWPos.xz*0.8);
-      /* 沙滩：水线附近 + 水下（注意别写反 smoothstep 的两个边界） */
+      float n3=tVnoise(vWPos.xz*0.9);
+      /* 沙滩：水线附近 + 水下 */
       float sandW=1.0-smoothstep(-1.12,-0.42,th+(n2-0.5)*0.2);
       /* 坡上零星岩块 */
       float rockW=smoothstep(0.58,0.76,tVnoise(vWPos.xz*0.21+7.3))*smoothstep(26.5,33.0,tr)*(1.0-sandW);
       float grassW=max(0.0,1.0-sandW-rockW);
-      vec3 gc=mix(uGrassA,uGrassB,clamp(n1*0.8+n3*0.35,0.0,1.0));
+      /* 草色：先按大斑块定深浅，再叠中尺度和高频颗粒 */
+      float gt=clamp(n0*1.15+n1*0.4-0.25+(n3-0.5)*0.12,0.0,1.0);
+      vec3 gc=mix(uGrassA,uGrassB,gt);
       vec3 rc=uRockC*(0.82+0.4*n2);
       vec3 sc=uSandC*(0.94+0.1*n3);
       vec3 col=sandW*sc+grassW*gc+rockW*rc;
       /* 霜点：高频噪声 + step，格内抖动一下免得看出网格 */
-      vec2 fc=vWPos.xz*2.4, fi=floor(fc), ff=fract(fc)-0.5;
+      vec2 fc=vWPos.xz*3.2, fi=floor(fc), ff=fract(fc)-0.5;
       float fh=tHash21(fi);
-      vec2 fo=(vec2(tHash21(fi+3.1),tHash21(fi+9.7))-0.5)*0.5;
-      float frost=step(0.93,fh)*smoothstep(0.36,0.10,length(ff-fo))*(0.3+0.7*fract(fh*57.3));
-      col+=vec3(0.16,0.22,0.30)*frost*(1.0-0.7*sandW);
+      vec2 fo=(vec2(tHash21(fi+3.1),tHash21(fi+9.7))-0.5)*0.6;
+      float frost=step(0.94,fh)*smoothstep(0.22,0.04,length(ff-fo))*(0.3+0.7*fract(fh*57.3));
+      col+=vec3(0.12,0.17,0.24)*frost*(1.0-0.7*sandW);
       diffuseColor.rgb=col;
     }`);
 };
@@ -2407,6 +2543,95 @@ groundGeo.rotateX(-Math.PI/2);                         /* 旋转烘进几何：�
 const ground=new THREE.Mesh(groundGeo,terrainMat);
 ground.receiveShadow=true;
 scene.add(ground);
+
+/* ══════════════════════════════════════════════════════════════
+   地面云影（water-cloud）：大尺度噪声缓慢滚动 + smoothstep 提取云团，压暗地面
+   ══════════════════════════════════════════════════════════════
+   做法参考 cgr-ai/terrain_world_fable 的地面 shader 片段：
+     float cs = vnoise(vWPos.xz*0.008 + uTime*0.012*vec2(1.0, 0.35));
+     col *= 1.0 - uCloudShadow * smoothstep(0.55, 0.85, cs) * 0.33;
+
+   ⚠️ 不改 terrain2 的注入代码体：把它的 onBeforeCompile 原样包一层（链式调用），
+      它回头改地面不会把我的云影冲掉。
+   ⚠️ 自带 varying / 噪声函数（vCloudW / cVnoise），不依赖、也不和 terrain2 的 vWPos / tVnoise 重名。
+   ⚠️ 挂在 #include <opaque_fragment> 之前压 outgoingLight（最终受光颜色），不是 color_fragment ——
+      terrain2 在 color_fragment 里整体覆盖 diffuseColor.rgb，挂在那边会被它覆盖掉。
+   ⚠️ 噪声频率比参考片段多叠了一层中尺度：0.008 的格子有 125 个单位大，而展区直径只有 52，
+      只用那一层的话整座岛要么全黑要么全亮，看不出「云影在飘」。 */
+const cloudU={uCloudTime:{value:0},uCloudShadow:{value:1.0}};
+{
+  const terrainInject=terrainMat.onBeforeCompile;
+  terrainMat.onBeforeCompile=function(sh){
+    if(terrainInject)terrainInject.call(this,sh);
+    Object.assign(sh.uniforms,cloudU);
+    sh.vertexShader=sh.vertexShader
+      .replace('#include <common>','#include <common>\nvarying vec3 vCloudW;')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nvCloudW=(modelMatrix*vec4(transformed,1.0)).xyz;');
+    sh.fragmentShader=sh.fragmentShader
+      .replace('#include <common>',`#include <common>
+uniform float uCloudTime,uCloudShadow;
+varying vec3 vCloudW;
+float cHash21(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+float cVnoise(vec2 p){
+  vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
+  float a=cHash21(i), b=cHash21(i+vec2(1.0,0.0)), c=cHash21(i+vec2(0.0,1.0)), d=cHash21(i+vec2(1.0,1.0));
+  return mix(mix(a,b,f.x), mix(c,d,f.x), f.y);
+}`)
+      .replace('#include <opaque_fragment>',`{
+      float cs=cVnoise(vCloudW.xz*0.008+uCloudTime*0.012*vec2(1.0,0.35))*0.55
+              +cVnoise(vCloudW.xz*0.034-uCloudTime*0.016*vec2(0.8,1.0)+17.0)*0.45;
+      outgoingLight*=1.0-uCloudShadow*smoothstep(0.50,0.78,cs)*0.33;
+    }
+    #include <opaque_fragment>`);
+  };
+}
+
+/* ── 天上薄云（任务三）：y=55 一块大平面，vnoise 画云团、缓慢滚动，和地面云影共用 uCloudTime ──
+   ⚠️ 单面朝下（FrontSide）：相机升到云层上方时整块被背面剔除，不会糊在岛和树上面；
+      接近云层高度时再淡出一段，避免「咔」一下消失。
+   ⚠️ 边缘按半径淡出到 0：相机 far=220，平面铺到裁剪面会出现一条硬边。
+   ⚠️ 挂到 bloom 层（= BLOOM_LAYER，定义在后面，这里只能写字面量）：bloom 通道会把不在该层的
+      网格材质换成不透明黑色，云层挡在月亮 / 极光前面会把它们的辉光吃掉。 */
+const CLOUD_Y=55;
+const cloudMesh=new THREE.Mesh(
+  new THREE.PlaneGeometry(400,400),
+  new THREE.ShaderMaterial({
+    name:'SkyClouds',
+    uniforms:{uCloudTime:cloudU.uCloudTime,uCloudColor:{value:new THREE.Color('#6f819c')}},   /* 夜景深蓝灰 */
+    vertexShader:`varying vec3 vW;
+      void main(){
+        vec4 wp=modelMatrix*vec4(position,1.0);
+        vW=wp.xyz;
+        gl_Position=projectionMatrix*viewMatrix*wp;
+      }`,
+    fragmentShader:`uniform float uCloudTime;
+      uniform vec3 uCloudColor;
+      varying vec3 vW;
+      float sHash21(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+      float sVnoise(vec2 p){
+        vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
+        float a=sHash21(i), b=sHash21(i+vec2(1.0,0.0)), c=sHash21(i+vec2(0.0,1.0)), d=sHash21(i+vec2(1.0,1.0));
+        return mix(mix(a,b,f.x), mix(c,d,f.x), f.y);
+      }
+      void main(){
+        vec2 p=vW.xz;
+        float n=sVnoise(p*0.011+uCloudTime*0.012*vec2(1.0,0.35))*0.6
+               +sVnoise(p*0.029-uCloudTime*0.020*vec2(0.8,1.0)+17.0)*0.4;
+        float a=smoothstep(0.44,0.62,n)*mix(0.25,0.5,smoothstep(0.58,0.82,n));   /* 云团：不透明度 0.25~0.5 */
+        a*=1.0-smoothstep(110.0,185.0,length(p));
+        a*=1.0-smoothstep(${CLOUD_Y-10}.0,${CLOUD_Y}.0,cameraPosition.y);
+        gl_FragColor=vec4(uCloudColor,a);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+    transparent:true,depthWrite:false,fog:false,side:THREE.FrontSide
+  })
+);
+cloudMesh.name='cloudLayer';                           /* 倒影里保留（见水面 onBeforeRender 的 KEEP） */
+cloudMesh.rotation.x=Math.PI/2;                        /* 法线朝下：只有从下往上看得到 */
+cloudMesh.position.y=CLOUD_Y;
+cloudMesh.layers.enable(2);                             /* = BLOOM_LAYER */
+scene.add(cloudMesh);
 
 /* 远景林带 */
 (function backgroundForest(){
@@ -2474,65 +2699,117 @@ scene.add(ground);
   scene.add(inst);
 })();
 
-/* ── 水面：半透明平面躺在 y=-1.2，岸线由地形自然切出来 ──
-   波动用 vertex shader 里的正弦叠加（不依赖阴影贴图，也不占 CPU）。
-   ⚠️ 水面只在 tick 的 animating 期间才看得到变化 —— 静止 1.2s 后场景冻结重绘，
-   这时波纹停在最后一帧上，不影响画面正确性。 */
-const waterU={uTime:{value:0}};
-/* ⚠️ 变量名不能叫 water —— 模块里已经有 function water()（浇水动作），会撞名报
-   SyntaxError: Identifier 'water' has already been declared。 */
-const waterMesh=new THREE.Mesh(
-  new THREE.PlaneGeometry(260,260,60,60).rotateX(-Math.PI/2),
-  new THREE.MeshStandardMaterial({color:0x2c5d86,roughness:0.16,metalness:0.55,transparent:true,opacity:0.72,depthWrite:false})
-);
+/* ══════════════════════════════════════════════════════════════
+   水面：three.js 官方 Water2（r160 原文件，examples/jsm/objects/Water2.js）—— water-cloud
+   ══════════════════════════════════════════════════════════════
+   · 反射 + 折射各一张 256×256 RT，两张法线贴图按 flowDirection 滚动；岸线由地形自然切出来。
+   · ⚠️ 变量名不能叫 water —— 模块里已经有 function water()（浇水动作），会撞名报 SyntaxError。
+   · ⚠️ 拾取：水面不进任何拾取列表（不设 userData.workId），点不中、也不挡树。
+   · ⚠️ 预渲染两张 RT 之前临时藏掉树等重物（见下面的 onBeforeRender 包层），否则每帧多画两遍
+     79 棵树。想让某个物体出现在倒影里：给它 userData.waterKeep=true。
+   · ⚠️ r160 的 Water2 不读 time / distortionScale / fog 这几个选项（扭曲写死在 shader 里，
+     雾由材质固定开启），水流速度是 flowSpeed。 */
+const WATER_RT=256;                                   /* 帧率掉到 30fps 以下就降到 128 */
+const waterTexLoader=new THREE.TextureLoader();
+const waterMesh=new Water(new THREE.PlaneGeometry(400,400),{
+  color:0x0a2a3a,                                     /* 夜景深蓝绿 */
+  scale:4,
+  flowDirection:new THREE.Vector2(0.6,0.3),
+  flowSpeed:0.03,
+  reflectivity:0.5,
+  textureWidth:WATER_RT,
+  textureHeight:WATER_RT,
+  normalMap0:waterTexLoader.load('vendor/three/examples/textures/water/Water_1_M_Normal.jpg'),
+  normalMap1:waterTexLoader.load('vendor/three/examples/textures/water/Water_2_M_Normal.jpg')
+});
+/* ⚠️ Water2 的最终色 = color × mix(折射, 反射)。0x0a2a3a 的线性值只有 (0.003,0.023,0.042)，
+   直接乘出来是纯黑（实测：整片水死黑、看不出波纹）。色相不变、亮度 ×12 → 夜景深蓝绿。 */
+waterMesh.material.uniforms.color.value.multiplyScalar(12);
+/* ⚠️ 必须用 mesh 旋转，不能把旋转烘进几何 —— Reflector 靠 matrixWorld 里的 (0,0,1) 算水面法线 */
+waterMesh.rotation.x=-Math.PI/2;
 waterMesh.position.y=WATER_Y;
 waterMesh.receiveShadow=false;
-waterMesh.onBeforeRender=function(){waterU.uTime.value=performance.now()*0.001};
-waterMesh.material.onBeforeCompile=function(sh){
-  Object.assign(sh.uniforms,waterU);
-  sh.vertexShader=sh.vertexShader
-    .replace('#include <common>','#include <common>\nuniform float uTime;\nvarying vec3 vWPos;')
-    .replace('#include <begin_vertex>',`#include <begin_vertex>
-      {
-        vec4 wp=(modelMatrix*vec4(transformed,1.0));
-        transformed.y+=sin(wp.x*0.16+uTime*0.9)*0.045+sin(wp.z*0.21-uTime*0.7)*0.04+sin((wp.x+wp.z)*0.07+uTime*0.5)*0.05;
-        vWPos=(modelMatrix*vec4(transformed,1.0)).xyz;
-      }`);
-  sh.fragmentShader=sh.fragmentShader
-    .replace('#include <common>','#include <common>\nuniform float uTime;\nvarying vec3 vWPos;\n'+GLSL_VNOISE)
-    .replace('#include <color_fragment>',`#include <color_fragment>
-    {
-      float wn=tVnoise(vWPos.xz*0.5+vec2(uTime*0.25,-uTime*0.18));
-      float glint=smoothstep(0.80,0.97,tVnoise(vWPos.xz*1.9+vec2(uTime*0.5,uTime*0.3)));
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.55,0.74,0.92),(wn-0.5)*0.35)+vec3(0.30,0.40,0.52)*glint;
-    }`);
-};
-waterMesh.renderOrder=1;
+/* Water2 的材质写深度：透明队列里必须最先画，否则雪 / 灯串这类透明物会被水面盖掉 */
+waterMesh.renderOrder=-1;
+{
+  const before=waterMesh.onBeforeRender;
+  const waterMat=waterMesh.material;                    /* Water2 自己的 ShaderMaterial */
+  const hidden=[];
+  /* 倒影里要保留的东西：显式 userData.waterKeep，或名字以这些开头（月亮 / 极光 / 云层等天空物体）。
+     ⚠️ 灯不能藏：藏了灯光照状态会变（lights.state.version 变），主通道每个材质都要重新取一次
+     program，而且折射里看到的水下地形会变成纯黑。 */
+  const KEEP=/^(moon|sky|aurora|star|cloud|halo)/i;
+  waterMesh.onBeforeRender=function(r,s,c){
+    /* ⚠️ 2026-12-13 07:20：selective bloom 的 darken() 会把水面材质临时换成 MeshBasicMaterial
+       （它没有 uniforms）—— 这时再跑反射/折射预渲染，Water2 的 updateFlow 读
+       `scope.material.uniforms['config']` 必崩（terrain2 实测：点一下之后每帧 1309 条
+       "Cannot read properties of undefined (reading 'config')"，整帧画不出来）。
+       bloom 层里水面当一块黑板就行，直接跳过预渲染。 */
+    if(this.material!==waterMat)return;
+    const wasVisible=this.visible;
+    const shadowPending=r.shadowMap.needsUpdate;
+    hidden.length=0;
+    for(let i=0;i<s.children.length;i++){
+      const o=s.children[i];
+      if(o!==this&&o!==ground&&o.visible&&!o.isLight&&!o.userData.waterKeep&&!KEEP.test(o.name||'')){o.visible=false;hidden.push(o)}
+    }
+    try{before.call(this,r,s,c)}
+    catch(e){
+      /* 水面崩了不能把整帧带走 —— 记一次，静默跳过 */
+      if(!waterMesh.userData.errOnce){
+        waterMesh.userData.errOnce=true;
+        console.warn('[water] onBeforeRender 出错，已跳过：'+String(e&&e.message||e).slice(0,120));
+      }
+    }
+    finally{
+      for(let i=0;i<hidden.length;i++)hidden[i].visible=true;
+      this.visible=wasVisible;            /* Water2 中途抛错时不会把 visible 还原 */
+      /* 预渲染时树被藏起来了，阴影不能按这个状态算：把 needsUpdate 还回去，让主通道重算 */
+      if(shadowPending)r.shadowMap.needsUpdate=true;
+    }
+  };
+}
 scene.add(waterMesh);
 
 /* ── 石头：30~40 块低多边形石头，撒在展区里树与树之间的空地上 ──
    位置用 petalSlot(i) 推出来（和树同一套布局函数，但只读不改），
    离最近一棵树 > 1.2，且离其他石头 > 0.9 —— 树牌不会被埋。
    ⚠️ 展区 r<26 是平的，所以石头 y=0。 */
+/* 机构铭牌石的字牌组（2026-12-13 07:40）。模块严格模式下必须先声明。 */
+let ROCK_PLATES=null;
+
 (function rocks(){
+  /* ══════════════════════════════════════════════════════════════
+     石头（2026-12-13 07:40）：机构铭牌石
+     16 个机构，每个机构一块大石头，石面刻机构名，放在它那些树之间。
+     其余 20 块小石头做点缀，不刻字。
+
+     ⚠️ 机构名从 forest_works_79.json 的 payload.institution 读（79/79 有）。
+     ⚠️ 石头不进拾取列表（没有 userData.workId），点了不会打开树。
+     ══════════════════════════════════════════════════════════════ */
   const N=36;
-  /* 候选点：圈与圈之间（r 取两圈的中线）+ 角度随机 */
   const treePts=[];
-  for(let i=0;i<79;i++){                          /* 79 = 5 圈（8/14/21/27/9），和 applyRanking 同一套位置 */
+  /* 机构 → 它的树的位置（按 WORKS 的顺序，petalSlot(i) 跟 applyRanking 同一套） */
+  const instTrees={};
+  for(let i=0;i<79;i++){
     const s=petalSlot(i);
     treePts.push([s.wx,s.wz]);
-    /* 树牌也占位：牌在树旁 0.86/0.36，石头不能把牌埋掉（位置公式同 applyRanking） */
+    /* 树牌也占位 */
     treePts.push([s.wx+(Math.cos(s.angle)>=0?0.86:-0.86),s.wz+0.36]);
+    /* ⚠️ 机构名从内联的 WORKS79[i].institution 读（79/79 有，16 个不同机构）。
+       不要读 w.institution / w.payload.institution —— applyPayload 的字段白名单里没有它。 */
+    const inst=(typeof WORKS79!=='undefined'&&WORKS79[i]&&WORKS79[i].institution)||'';
+    if(inst)(instTrees[inst]=instTrees[inst]||[]).push([s.wx,s.wz]);
   }
-  const farFromTrees=function(x,z){
+  const farFromTrees=function(x,z,d){
     for(let i=0;i<treePts.length;i++){
       const dx=x-treePts[i][0],dz=z-treePts[i][1];
-      if(dx*dx+dz*dz<1.2*1.2)return false;
+      if(dx*dx+dz*dz<d*d)return false;
     }
     return true;
   };
   const placed=[];
-  const geo=new THREE.IcosahedronGeometry(1,0);       /* detail 0 = 20 面，够「石头」 */
+  const geo=new THREE.IcosahedronGeometry(1,0);
   const m=new THREE.Matrix4();
   const q=new THREE.Quaternion();
   const e=new THREE.Euler();
@@ -2541,33 +2818,109 @@ scene.add(waterMesh);
   const inst=new THREE.InstancedMesh(geo,new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.95,metalness:0,flatShading:true}),N);
   const col=new THREE.Color();
   let n=0,guard=0;
+
+  /* ── 前 16 块：机构铭牌石（放在该机构那几棵树的质心，避开树）── */
+  const instNames=Object.keys(instTrees);
+  const plateGroup=new THREE.Group();
+  for(let k=0;k<instNames.length&&n<N;k++){
+    const name=instNames[k];
+    const pts=instTrees[name];
+    if(!pts||!pts.length)continue;
+    /* 质心 */
+    let cx=0,cz=0;
+    pts.forEach(function(t){cx+=t[0];cz+=t[1]});
+    cx/=pts.length;cz/=pts.length;
+    /* 质心可能被树占着：往旁边找空位，最多试 24 个方向 */
+    let bx=cx,bz=cz,found=false;
+    for(let a=0;a<24&&!found;a++){
+      const ang=(a/24)*Math.PI*2;
+      const rr=0.6+Math.floor(a/8)*0.7;
+      const tx=cx+Math.cos(ang)*rr,tz=cz+Math.sin(ang)*rr;
+      if(Math.hypot(tx,tz)<3.2)continue;              /* 离中心水杉远点 */
+      if(farFromTrees(tx,tz,1.25)){
+        let ok=true;
+        for(let i=0;i<placed.length;i++){
+          const dx=tx-placed[i][0],dz=tz-placed[i][1];
+          if(dx*dx+dz*dz<1.6*1.6){ok=false;break}
+        }
+        if(ok){bx=tx;bz=tz;found=true}
+      }
+    }
+    if(!found)continue;
+    placed.push([bx,bz]);
+    /* 铭牌石：扁一点、宽一点，正面朝 +z（镜头方向） */
+    const wd=0.95,hy=0.5;
+    p.set(bx,hy*0.42,bz);
+    e.set((Math.random()-0.5)*0.12,(Math.random()-0.5)*0.5,(Math.random()-0.5)*0.12);
+    q.setFromEuler(e);
+    s.set(wd,hy,wd*0.6);
+    m.compose(p,q,s);
+    inst.setMatrixAt(n,m);
+    col.setHex(0x6a7888).multiplyScalar(0.9+Math.random()*0.3);
+    inst.setColorAt(n,col);
+    n++;
+
+    /* 刻字：一块贴地的扁平面片，写机构名。
+       ⚠️ 2026-12-13 07:48：第一版放在石头 +z 方向 0.42，被石头挡住一半。
+       改成放在石头「上方」—— 斜靠石头上沿，镜头从斜上方看不会被挡。 */
+    const cv=document.createElement('canvas');cv.width=512;cv.height=160;
+    const g=cv.getContext('2d');
+    g.clearRect(0,0,512,160);
+    /* 半透明深色底，保证字在任何光照下都读得清 */
+    g.fillStyle='rgba(16,28,40,0.72)';
+    const rr=26,W=512,H=160;
+    g.beginPath();
+    g.moveTo(rr,0);g.lineTo(W-rr,0);g.quadraticCurveTo(W,0,W,rr);
+    g.lineTo(W,H-rr);g.quadraticCurveTo(W,H,W-rr,H);
+    g.lineTo(rr,H);g.quadraticCurveTo(0,H,0,H-rr);
+    g.lineTo(0,rr);g.quadraticCurveTo(0,0,rr,0);
+    g.closePath();g.fill();
+    /* 字：自适应字号，最长机构名 9 字 */
+    let fs=68;
+    g.font='600 '+fs+'px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+    while(g.measureText(name).width>W-56&&fs>28){fs-=4;g.font='600 '+fs+'px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif'}
+    g.textAlign='center';g.textBaseline='middle';
+    g.fillStyle='rgba(240,248,255,0.98)';
+    g.fillText(name,W/2,H/2+2);
+    const tex=new THREE.CanvasTexture(cv);
+    tex.colorSpace=THREE.SRGBColorSpace;
+    tex.anisotropy=4;
+    const plate=new THREE.Mesh(
+      new THREE.PlaneGeometry(1.9,0.59),
+      new THREE.MeshBasicMaterial({map:tex,toneMapped:false,transparent:true,depthWrite:false,depthTest:false})
+    );
+    /* 立在石头上方（y=0.78），略微仰起对着镜头。
+       depthTest:false 保证字永远在石头前面，不会被挡。 */
+    plate.position.set(bx,0.78,bz+0.1);
+    plate.rotation.x=-0.35;
+    plate.renderOrder=6;
+    plateGroup.add(plate);
+  }
+
+  /* ── 剩余：小石头点缀，不刻字 ── */
   while(n<N&&guard++<4000){
-    const r=5+Math.random()*19;                       // r = 5..24
+    const r=5+Math.random()*19;
     const a=Math.random()*Math.PI*2;
     const x=Math.cos(a)*r,z=Math.sin(a)*r*0.92;
-    if(!farFromTrees(x,z))continue;
+    if(!farFromTrees(x,z,1.2))continue;
     let ok=true;
     for(let i=0;i<placed.length;i++){
       const dx=x-placed[i][0],dz=z-placed[i][1];
-      if(dx*dx+dz*dz<0.9*0.9){ok=false;break}
+      if(dx*dx+dz*dz<1.1*1.1){ok=false;break}
     }
     if(!ok)continue;
     placed.push([x,z]);
-    /* 大小：多数小、少数大；压扁一点更像卧在地上的石头 */
     const big=Math.random()<0.22;
     const wd=big?0.5+Math.random()*0.32:0.2+Math.random()*0.26;
     const hy=wd*(0.5+Math.random()*0.3);
-    p.set(x,hy*0.42,z);                               // 埋进地里一点，不悬空
+    p.set(x,hy*0.42,z);
     e.set((Math.random()-0.5)*0.5,(Math.random()-0.5)*0.7,(Math.random()-0.5)*0.5);
     q.setFromEuler(e);
     s.set(wd*(0.85+Math.random()*0.4),hy,wd*(0.85+Math.random()*0.4));
     m.compose(p,q,s);
     inst.setMatrixAt(n,m);
-    /* 冷灰 #5a6875 附近，随机明暗。setRGB 默认按线性空间解释，
-       所以要先转成线性 —— 否则 setColorAt 写进去的 sRGB 数值会被当成线性值再转一次，
-       石头会明显发白。 */
     const lum=0.72+Math.random()*0.5;
-    col.setHex(0x5a6875).convertSRGBToLinear();
+    col.setHex(0x5a6875);
     col.multiplyScalar(lum);
     inst.setColorAt(n,col);
     n++;
@@ -2579,6 +2932,8 @@ scene.add(waterMesh);
   inst.receiveShadow=true;
   inst.computeBoundingSphere();
   scene.add(inst);
+  scene.add(plateGroup);
+  ROCK_PLATES=plateGroup;
 })();
 
 /* ══════════════════════════════════════════════════════════════
@@ -2801,16 +3156,51 @@ signPostGeo.translate(0,0.5,0);
 const signBoardGeo=new THREE.BoxGeometry(1.12,0.5,0.05);
 const signPivotY=1.55;
 
-/* 树牌灯串（2026-12-13）：暖黄为主，偶尔红绿。emissive 小球，不带 PointLight。
-   ⚠️ 5 个材质循环用（暖黄 ×3 + 红 + 绿），79 块牌子共用，不重复创建。 */
-const signBulbGeo=new THREE.SphereGeometry(0.032,8,6);
-const signBulbMats=[
-  new THREE.MeshBasicMaterial({color:0xffd98a,toneMapped:false}),
-  new THREE.MeshBasicMaterial({color:0xffe7b0,toneMapped:false}),
-  new THREE.MeshBasicMaterial({color:0xff7a6b,toneMapped:false}),
-  new THREE.MeshBasicMaterial({color:0xffd98a,toneMapped:false}),
-  new THREE.MeshBasicMaterial({color:0x7fe0a0,toneMapped:false})
+/* ══════════════════════════════════════════════════════════════
+   树牌灯串（2026-12-13 07:00 重做）
+   ⚠️ 第一版是实心小球（0.032 半径），全景下投影只有 1-2 像素 —— 用户说「只能看到一个点」。
+   第二版想用 Sprite 光晕，被否（「太低级」）。
+
+   现在用 three.js 官方 selective bloom：
+   - 灯本体用 HDR 亮度的 MeshBasicMaterial（颜色分量 > 1）
+   - UnrealBloomPass 把它模糊成真实光晕，尺寸/强度由 radius/strength 控制
+   - 不发光的物体在 bloom 渲染时临时换成黑材质，所以只有灯发光
+
+   ⚠️ layer 1 已被拾取热区占用，bloom 用 layer 2。
+   ══════════════════════════════════════════════════════════════ */
+const BLOOM_LAYER=2;
+const bloomLayer=new THREE.Layers();bloomLayer.set(BLOOM_LAYER);
+
+/* HDR 颜色：分量 > 1 才会超过 bloom 阈值（0.85）。
+   未认领的灯用「暗」材质，颜色分量 < 0.85，不触发 bloom。 */
+/* ⚠️ 2026-12-13 07:30 调暗：原来 4.2 的 HDR 太亮，12 个灯绕牌子一圈把字都糊了。
+   阈值 0.85，所以分量要 > 1 才发光；1.6~2.0 够「看得出是灯」又不糊字。 */
+const BULB_HDR=[
+  new THREE.Color(1.9,1.45,0.62),   /* 暖黄 */
+  new THREE.Color(2.1,1.7,0.95),    /* 亮暖白 */
+  new THREE.Color(1.8,0.7,0.55),    /* 红 */
+  new THREE.Color(1.9,1.45,0.62),   /* 暖黄 */
+  new THREE.Color(0.75,1.8,1.05)    /* 绿 */
 ];
+const BULB_DIM=new THREE.Color(0.32,0.27,0.18);   /* 未认领：暗，不发光 */
+
+const signBulbGeo=new THREE.SphereGeometry(0.05,10,8);
+/* 已认领的灯：HDR 亮度 + 进 bloom 层 */
+const signBulbMats=BULB_HDR.map(function(c){
+  return new THREE.MeshBasicMaterial({color:c,toneMapped:false});
+});
+/* 未认领的灯：暗色，不进 bloom 层 */
+const signBulbDimMat=new THREE.MeshBasicMaterial({color:BULB_DIM,toneMapped:false});
+
+/* 每块牌子 12 个灯：上 5、下 5、左 1、右 1（绕牌子一圈，像真的灯串） */
+/* ⚠️ 2026-12-13 07:30：灯从 12 个减到 8 个（上下各 4），左右不装。
+   原来 12 个绕一圈太密，牌面 1.12×0.5 的面积被光晕糊掉。 */
+const BULB_POS=(function(){
+  const W=1.12,H=0.5,out=[];
+  for(let i=0;i<4;i++){const t=i/3;out.push([(t-0.5)*W*0.86,H/2+0.03,0.04]);}
+  for(let i=0;i<4;i++){const t=i/3;out.push([(t-0.5)*W*0.86,-H/2-0.03,0.04]);}
+  return out;
+})();
 
 /* 拆台账的 work_name。
    台账格式是「机构:题目」，例如「天津零萌公益:机构官网及内容发布」。
@@ -3050,23 +3440,22 @@ function makeSign(w){
   pivot.add(board);
   sign.add(pivot);
 
-  /* 树牌暖光（2026-12-13）：夜景下每块牌子上方挂一串小灯，
-     暖黄为主、偶尔红绿 —— 像灯串，不是圣诞树。
-     ⚠️ 灯是 emissive 小球，不参与光照计算（没有 PointLight，79 棵会炸性能）。
-     亮度靠 material.emissiveIntensity，不受场景主光影响。 */
+  /* 树牌灯串（2026-12-13 07:00）：绕牌子一圈 12 个灯。
+     ⚠️ 默认全部用「暗」材质（未认领）—— 认领后由 setSignLit(w,true) 点亮。
+     ⚠️ 灯不进拾取列表（没有 userData.workId），点了不会打开树。 */
   const bulbs=new THREE.Group();
-  const bulbGeo=signBulbGeo, nBulb=5;
-  for(let j=0;j<nBulb;j++){
-    const t=j/(nBulb-1);
-    const m=signBulbMats[j%signBulbMats.length];
-    const b=new THREE.Mesh(bulbGeo,m);
-    /* 沿牌子上沿排开，两端下垂成弧线 */
-    b.position.set((t-0.5)*1.0, 0.27+Math.sin(t*Math.PI)*0.05, 0.035);
+  BULB_POS.forEach(function(pos,j){
+    const b=new THREE.Mesh(signBulbGeo,signBulbDimMat);
+    b.position.set(pos[0],pos[1],pos[2]);
     b.userData.bulbIndex=j;
+    b.userData.phase=Math.random()*Math.PI*2;
     bulbs.add(b);
-  }
+  });
   pivot.add(bulbs);
   w.signBulbs=bulbs;
+  w.signLit=false;
+  w.signLitAt=0;
+  w.signBulbScale=0.55;   /* 未认领：灯小一点 */
 
   /* 种子态的木签：插在土里，写树种名。认领后淡出、换成官方牌。 */
   const tagMat=new THREE.MeshBasicMaterial({map:makeSeedTagTexture(w),toneMapped:false,transparent:true});
@@ -3364,6 +3753,16 @@ function prepProto(gltf){
         if(!m)return;
         m.side=THREE.DoubleSide;
         if(m.map)m.map.colorSpace=THREE.SRGBColorSpace;
+        /* ⚠️ 2026-12-13 06:58：ez-tree 的模型带贴图（叶片 billboard），
+           夜景光照把贴图压得很暗、树冠发黑。
+           叶片材质加一点自发光把贴图本身提亮 —— 只提 0.35，不改变颜色。
+           原来的纯色模型没有 map，不受影响（m.map 为空时跳过）。 */
+        if(m.map&&m.emissive&&!m.userData.lit){
+          m.userData.lit=true;
+          m.emissive=new THREE.Color(0xffffff);
+          m.emissiveMap=m.map;
+          m.emissiveIntensity=0.35;
+        }
       });
     }
   });
@@ -3640,10 +4039,13 @@ function pick(e){
   const hotspots=[]; /* 兜底：热区（点在缝隙里也能点中） */
   const solids=[];   /* 优先：树 / 种子 / 幼苗 / 树牌（看到谁就是谁） */
   WORKS.forEach(function(w){
-    if(w.hit&&w.visual.visible)hotspots.push(w.hit);
-    if(w.tree.visible)solids.push(w.tree);
-    if(w.seed.visible)solids.push(w.seed);
-    if(w.sprout.visible)solids.push(w.sprout);
+    /* ⚠️ 2026-12-13 08:10 判空：ez-tree 的模型改成按需加载后，
+       createTree 里模型没到会留 `w.tree=null`（进 PENDING_TREES 等 onProtoReady 补建）。
+       原来没防 null → 点任意位置都抛错，这次点击的树也打不开。 */
+    if(w.hit&&w.visual&&w.visual.visible)hotspots.push(w.hit);
+    if(w.tree&&w.tree.visible)solids.push(w.tree);
+    if(w.seed&&w.seed.visible)solids.push(w.seed);
+    if(w.sprout&&w.sprout.visible)solids.push(w.sprout);
     if(w.sign&&w.sign.visible)solids.push(w.sign);
   });
 
@@ -3933,6 +4335,15 @@ function tick(){
     needsRender=true;
   }
 
+  /* 水面 + 云影（water-cloud）：
+     · 水面：r160 的 Water2 没有 time uniform —— 波纹滚动由它内部的 Clock 在
+       onBeforeRender 里推（updateFlow），只要这一帧重绘就在动，不用外面给时间。
+     · 云影 / 薄云：uCloudTime 自己推（秒），shader 里乘 0.012 / 0.016 的漂移速度。 */
+  cloudU.uCloudTime.value+=dt;
+
+  /* 灯串：已认领的牌子要闪烁 + 认领瞬间的过渡动画 */
+  if(updateSignBulbs(now))needsRender=true;
+
   /* 树牌贴图按需生成：视锥外的牌面不占显存（79 棵时全量 15.7 MB）。
      只在相机动过之后跑，不每帧跑。 */
   if(camMoved||signTexDirty){
@@ -3948,7 +4359,9 @@ function tick(){
   }
 
   if(needsRender){
-    renderer.render(scene,camera);
+    /* ⚠️ bloom 开的时候走 composer（每帧多渲染一遍场景）。
+       关掉就直接 renderer.render（手机/低配机走这条）。 */
+    if(BLOOM.on){BLOOM.render();}else{renderer.render(scene,camera);}
     needsRender=false;
   }
 }
@@ -4178,6 +4591,9 @@ function openSheet(id){
   $('sheet').scrollTop=0;
   updateVoteTimer();
   if(typeof requestRender==='function')requestRender();
+  /* ⚠️ 2026-12-13：详情页和独立认领弹窗不能同时开着 —— 详情页里有自己的认领框，
+     两个框会叠在一起。详情页一开，认领弹窗就收掉（点树进来的人走 claimBoxHTML 那条路）。 */
+  if(typeof closeClaimModal==='function')closeClaimModal();
   /* 扫码进来的用户手动找到树后：把码预填进这棵树的认领框 */
   if(typeof onSheetOpenedForCode==='function')onSheetOpenedForCode();
 }
@@ -4216,10 +4632,16 @@ function hydrateSheetImages(w){
 }
 /* 点树/点搜索结果/点排行榜 → 镜头飞行与内容构建并行。
    原来写死 setTimeout(openSheet, 650~800) 等镜头飞完才开始建 DOM，
-   所以每次点击都有 650~800ms 的空等。改成：立即建 DOM，镜头动画同时跑。 */
-function flyAndOpen(id,w){
+   所以每次点击都有 650~800ms 的空等。改成：立即建 DOM，镜头动画同时跑。
+
+   ⚠️ 2026-12-13：第三参 openSheetAfter（默认 true）。
+   扫码进来时传 false —— 用户 12/13 05:38 原话：
+   「你为什么就非得执着于认领框浮在底部，而不能是它加载进这个申请之后，就弹出一个认领框呢？」
+   详情页一开就把树盖住了，用户看不到「我的树在哪」。所以扫码路径只推镜头，
+   镜头到位后再弹独立认领弹窗（openClaimModalAfterFly），树在背后一直看得见。 */
+function flyAndOpen(id,w,openSheetAfter){
   if(w)flyTo(w);
-  openSheet(id);
+  if(openSheetAfter!==false)openSheet(id);
   if(typeof markInteract==='function')markInteract();
 }
 function closeSheet(){
@@ -5613,6 +6035,7 @@ addEventListener('resize',function(){
   camera.aspect=vw/vh;
   if(!cvOpen){camera.fov=isPhone()?58:42;camera.updateProjectionMatrix()}
   renderer.setSize(vw,vh);
+  if(typeof BLOOM!=='undefined'&&BLOOM.setSize)BLOOM.setSize(vw,vh);
   if(!cvOpen){const t=panoramaTarget();cam.tx=t.tx;cam.ty=t.ty;cam.dist=t.dist;cam.tilt=t.tilt}
   applyCamera();
   if(typeof requestRender==='function')requestRender();
@@ -6130,6 +6553,75 @@ function refreshClaimSign(w){
     if(w.claimed&&!w.growing&&w.tree&&!w.tree.visible)startGrow(w);
     else if(typeof refresh==='function')refresh(w,false);
   }
+  /* ⚠️ 2026-12-13 07:10：灯串跟着认领状态点亮。
+     页面加载时（was=false → claimed=true）直接亮，不播过渡；
+     运行中刚认领（was=true 之前是 false）播 1.2 秒过渡 + 爆闪。 */
+  if(w.signBulbs){
+    const runtime=was===false&&w.claimed&&appStarted;
+    setSignLit(w,w.claimed,runtime);
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   灯串点亮（2026-12-13 07:10）
+   未认领：暗色材质、不进 bloom 层、灯小
+   已认领：HDR 亮色、进 bloom 层、灯大、闪烁
+   认领瞬间：1.2 秒过渡 + 一次爆闪（scale 冲到 1.8 再回落）
+   ══════════════════════════════════════════════════════════════ */
+function setSignLit(w,lit,animate){
+  if(!w||!w.signBulbs)return;
+  if(w.signLit===lit&&!animate)return;
+  w.signLit=lit;
+  const bulbs=w.signBulbs.children;
+  for(let i=0;i<bulbs.length;i++){
+    const b=bulbs[i];
+    if(lit){
+      b.material=signBulbMats[i%signBulbMats.length];
+      b.layers.enable(BLOOM_LAYER);
+    }else{
+      b.material=signBulbDimMat;
+      b.layers.disable(BLOOM_LAYER);
+    }
+  }
+  if(lit&&animate){
+    w.signLitAt=performance.now();
+    w.signLitAnim=true;
+  }else{
+    w.signLitAnim=false;
+    w.signBulbScale=lit?1:0.55;
+    for(let i=0;i<bulbs.length;i++)bulbs[i].scale.setScalar(w.signBulbScale);
+  }
+}
+
+/* 每帧：闪烁 + 认领过渡。返回 true 表示有变化要重绘 */
+function updateSignBulbs(now){
+  let dirty=false;
+  for(let i=0;i<WORKS.length;i++){
+    const w=WORKS[i];
+    if(!w.signBulbs)continue;
+    if(!w.signLit)continue;
+    const bulbs=w.signBulbs.children;
+    /* 认领过渡：1.2 秒，scale 0.55 → 1.8（爆闪）→ 1.0 */
+    if(w.signLitAnim){
+      const p=Math.min(1,(now-w.signLitAt)/1200);
+      /* 0~0.35 冲到 1.8，0.35~1 回落到 1.0 */
+      const s=p<0.35?(0.55+(1.8-0.55)*(p/0.35)):(1.8+(1.0-1.8)*((p-0.35)/0.65));
+      w.signBulbScale=s;
+      for(let j=0;j<bulbs.length;j++)bulbs[j].scale.setScalar(s);
+      if(p>=1)w.signLitAnim=false;
+      dirty=true;
+      continue;
+    }
+    /* 稳定后：缓慢呼吸（每块牌子一个相位），幅度很小 */
+    const ph=(w.wx||0)*0.7+(w.wz||0)*0.9;
+    const k=1+Math.sin(now*0.0016+ph)*0.08;
+    if(Math.abs(k-w.signBulbScale)>0.004){
+      w.signBulbScale=k;
+      for(let j=0;j<bulbs.length;j++)bulbs[j].scale.setScalar(k);
+      dirty=true;
+    }
+  }
+  return dirty;
 }
 
 /* ---------- 树详情页里的认领框 ---------- */
@@ -6202,8 +6694,9 @@ function spRenderGrid(){
       +'<b>'+SPECIES_INFO[k].name+'</b></button>';
   }).join('');
 }
-function openSpeciesPick(workId,code,name,hash){
-  spPending={workId:workId,code:code,name:name,hash:hash||null};
+function openSpeciesPick(workId,code,name,hash,from){
+  /* from==='modal'：认领框是独立弹窗（详情页没开），spConfirm 按这个决定提示写哪 */
+  spPending={workId:workId,code:code,name:name,hash:hash||null,from:from||'sheet'};
   spPick=null;
   spRenderGrid();
   const ok=$('spOk');
@@ -6211,45 +6704,72 @@ function openSpeciesPick(workId,code,name,hash){
   $('spModal').hidden=false;
 }
 function closeSpeciesPick(){
+  const fromModal=!!spPending&&spPending.from==='modal';
   spPending=null;
   spPick=null;
   $('spModal').hidden=true;
+  /* ⚠️ 2026-12-13：认领弹窗路径下，claimDo 里 claimSubmitting 一直保持 true
+     直到 spConfirm 结束。用户点「再想想」/ 点遮罩 / 按 Esc 关掉选树种时 spConfirm 不会跑，
+     不在这里复位的话弹窗里的「认领」按钮会永远置灰。详情页路径不受影响。 */
+  if(fromModal){
+    claimSubmitting=false;
+    const mb=$('claimSubmitBtn');
+    if(mb)mb.textContent='认领';
+    if(typeof claimModalSyncBtn==='function')claimModalSyncBtn();
+  }
 }
 /* 选完树种 → 真正提交。
    ⚠️ hash 从预检结果直接拿，不重算——重算会走到「本机已认领别的树」之类的分支，
-   而且预检已经把哈希查过表了。 */
+   而且预检已经把哈希查过表了。
+
+   ⚠️ 2026-12-13：认领框可能来自两个地方 —— 详情页里的认领框（默认），
+   或者独立认领弹窗（spPending.from==='modal'，此时详情页没开）。
+   校验 / 提交 / 返回码分支全部一样，只是提示写在哪、按钮是哪个不同。 */
 async function spConfirm(){
   if(!spPending||!spPick)return;
   const {workId,code,name,hash}=spPending;
+  const fromModal=spPending.from==='modal';
   const ok=$('spOk');
   if(ok){ok.disabled=true;ok.textContent='认领中…'}
   const r=await claimSubmitWithHash(workId,hash,name,spPick);
   closeSpeciesPick();
   const w=WORKS.find(function(x){return x.id===workId});
   if(!w)return;
-  const hint=document.getElementById('claimHint');
+  const hint=fromModal?$('claimHint2'):document.getElementById('claimHint');
   const showHint=function(txt){if(hint){hint.textContent=txt;hint.className='claimHint err'}};
+  /* 详情页开着才重画详情页里的认领框；弹窗路径下它没开，claimRerender 会找不到框直接返回 */
+  const rerender=function(){if(!fromModal||!$('sheet').hidden)claimRerender(w)};
   if(r.code===CLAIM_CODE.OK){
     /* 换树种：树模型换成用户选的那个 */
     swapSpecies(w,r.species||spPick);
     const hadOthers=claimsOf(w.id).length>1;
     refreshClaimSign(w);
-    claimRerender(w);
+    rerender();
     /* 预种的树已经是成树：只挂牌不播生长。
        没导入台账、这棵树还没种过：现场播 2 秒生长。 */
     if(w.planted){claimFx(w)}else{startGrow(w);claimFx(w)}
     clearPendingCode(code);
+    /* 弹窗路径：认领框收掉，把舞台让给演出（树在背后要看得见） */
+    if(fromModal)closeClaimModal();
     /* 首页分流：认领成功后主按钮换成「去看我的树」 */
     if(typeof entryAfterClaim==='function')entryAfterClaim(w);
-    /* PRD F2 要弹窗；4 人以上要单独亮出本人名字（文档第 5 节） */
-    if(typeof showClaimOk==='function')showClaimOk(w,name);
+    /* PRD F2 要弹窗；4 人以上要单独亮出本人名字（文档第 5 节）
+       ⚠️ 演出播完才弹（claimOkAfterFx）；弹窗路径下关窗时才开详情页 */
+    claimOkAfterFx(w,name,fromModal?'modal':'sheet');
     return;
   }
   /* 失败：按返回码走原来的出口 */
-  const btn=document.querySelector('#sheet [data-act="claimDo"]');
-  if(btn){btn.disabled=false;btn.textContent='认领'}
+  if(fromModal){
+    claimSubmitting=false;
+    claimModalSyncBtn();
+    const mb=$('claimSubmitBtn');
+    if(mb)mb.textContent='认领';
+  }else{
+    const btn=document.querySelector('#sheet [data-act="claimDo"]');
+    if(btn){btn.disabled=false;btn.textContent='认领'}
+  }
   if(r.code===CLAIM_CODE.ALREADY_CLAIMED||r.code===CLAIM_CODE.PENDING_UNKNOWN){
-    refreshClaimSign(w);claimRerender(w);toast(r.msg);
+    refreshClaimSign(w);rerender();showHint(r.msg);toast(r.msg);
   }else if(r.code===CLAIM_CODE.EMPTY){
     /* 按钮置灰，不提示 */
   }else if(r.code===CLAIM_CODE.SERVER_BUSY||r.code===CLAIM_CODE.OFFLINE){
@@ -6636,53 +7156,86 @@ async function myBoot(){
   btn.hidden=!me;
   btn.addEventListener('click',myOpen);
 }
-$('okClose').addEventListener('click',closeClaimOk);
-$('okModal').addEventListener('click',function(e){if(e.target===$('okModal'))closeClaimOk()});
+/* ⚠️ 2026-12-13：「去看看它」= 认领流程里**第一次**打开详情页（弹窗路径下）。
+   点遮罩空白处也走同一条路 —— 关掉成功窗后一样能进详情页。
+   claimOkClosed 在弹窗路径下才会 openSheet；详情页本来就开着的话什么都不做。 */
+$('okClose').addEventListener('click',function(){closeClaimOk();claimOkClosed()});
+$('okModal').addEventListener('click',function(e){if(e.target===$('okModal')){closeClaimOk();claimOkClosed()}});
 
 /* 认领提交：按返回码分支，不按文案匹配。
    四个出口：stay 留在输入框 / tree 跳转到树 / retry 重试 / manual 转人工。
    （close = 关闭，disabled = 按钮置灰，tree+retry = 跳转加重试）
 
-   首次认领要先选树种：码校验通过后弹树种选择，选完再写库。 */
-async function claimDo(){
-  const w=WORKS.find(function(x){return x.id===curT});
+   首次认领要先选树种：码校验通过后弹树种选择，选完再写库。
+
+   ⚠️ 2026-12-13：src 参数区分认领框从哪来 —— 'sheet'（详情页里的认领框，默认）或
+      'modal'（独立认领弹窗）。校验 / 提交 / 返回码分支全部一样，只是取值的输入框、
+      提示写在哪、按钮是哪个不同。弹窗路径下详情页没开，所以
+      claimRerender / ALREADY_CLAIMED 这类「刷新详情页」的动作要判一下详情页在不在。 */
+async function claimDo(src){
+  const fromModal=src==='modal';
+  const me=fromModal?claimModalEls():null;
+  const w=fromModal?claimModalWork:WORKS.find(function(x){return x.id===curT});
   if(!w)return;
-  const codeEl=$('claimCode'),nameEl=$('claimName'),hint=$('claimHint');
-  const btn=document.querySelector('#sheet [data-act="claimDo"]');
+  const codeEl=fromModal?me.code:$('claimCode'),nameEl=fromModal?me.name:$('claimName');
+  const hint=fromModal?me.hint:$('claimHint');
+  const btn=fromModal?me.btn:document.querySelector('#sheet [data-act="claimDo"]');
+  const setBtn=function(disabled,txt){
+    if(!btn)return;
+    btn.disabled=disabled;
+    btn.textContent=txt;
+    if(!fromModal)btn.style.opacity=disabled?'.5':'';
+  };
   const usedCode=codeEl?codeEl.value:'';
   const usedName=nameEl?nameEl.value:'';
+  const showHint=function(txt,isErr){
+    if(fromModal){claimModalHint(txt,isErr!==false);return}
+    if(hint){hint.textContent=txt;hint.className='claimHint'+(isErr===false?'':' err')}
+  };
+  /* 详情页开着才重画详情页里的认领框（弹窗路径下详情页没开，claimRerender 会找不到框直接返回） */
+  const rerender=function(){if(!fromModal||!$('sheet').hidden)claimRerender(w)};
+  if(fromModal)claimSubmitting=true;
   /* 首次认领（这棵树还没人认领）→ 先选树种 */
   if(claimNeedsSpecies(w)){
+    setBtn(true,fromModal?'认领中…':'认领');
     const pre=await claimPrecheck(w.id,usedCode,usedName);
     if(!pre.ok){
       /* 校验没过：按返回码走出口，不弹选树种 */
-      if(btn){btn.disabled=false;btn.textContent='认领'}
-      if(hint&&pre.code!==CLAIM_CODE.EMPTY){hint.textContent=pre.msg;hint.className='claimHint err'}
-      if(pre.code===CLAIM_CODE.ALREADY_CLAIMED){refreshClaimSign(w);claimRerender(w);toast(pre.msg)}
+      if(fromModal)claimSubmitting=false;
+      setBtn(false,'认领');
+      if(fromModal)claimModalSyncBtn();
+      /* EMPTY：按钮置灰，不提示（跟原来一样） */
+      if(pre.code===CLAIM_CODE.EMPTY)return;
+      showHint(pre.msg);
+      if(pre.code===CLAIM_CODE.ALREADY_CLAIMED){refreshClaimSign(w);rerender();toast(pre.msg)}
       else if(pre.exit==='manual'||pre.exit==='close')toast(pre.msg);
       return;
     }
-    openSpeciesPick(w.id,usedCode,usedName,pre.hash);
+    setBtn(false,fromModal?'认领':'认领');
+    if(fromModal)claimModalSyncBtn();
+    openSpeciesPick(w.id,usedCode,usedName,pre.hash,fromModal?'modal':'sheet');
     return;
   }
-  if(btn){btn.disabled=true;btn.textContent='认领中…'}
+  setBtn(true,'认领中…');
   const r=await claimSubmit(w.id,usedCode,usedName,null);
-  if(btn){btn.disabled=false;btn.textContent='认领'}
-  const showHint=function(txt){
-    if(hint){hint.textContent=txt;hint.className='claimHint err'}
-  };
+  if(fromModal)claimSubmitting=false;
+  setBtn(false,'认领');
+  if(fromModal)claimModalSyncBtn();
   /* 按 code 分支 */
   switch(r.code){
     case CLAIM_CODE.OK:{
       /* 第二人认领（树已有人认领过）：不播生长，牌轻晃 0.3 秒 */
       refreshClaimSign(w);
-      claimRerender(w);
+      rerender();
       claimFx(w);
       clearPendingCode(usedCode);
+      /* 弹窗路径：认领框收掉，把舞台让给演出（树在背后要看得见） */
+      if(fromModal)closeClaimModal();
       /* 首页分流：认领成功后主按钮换成「去看我的树」 */
       if(typeof entryAfterClaim==='function')entryAfterClaim(w);
-      /* PRD F2 要弹窗；4 人以上要单独亮出本人名字（文档第 5 节） */
-      if(typeof showClaimOk==='function')showClaimOk(w,usedName);
+      /* PRD F2 要弹窗；4 人以上要单独亮出本人名字（文档第 5 节）
+         ⚠️ 演出播完才弹（claimOkAfterFx），弹窗路径下关窗时才开详情页 */
+      claimOkAfterFx(w,usedName,fromModal?'modal':'sheet');
       return;
     }
     case CLAIM_CODE.EMPTY:
@@ -6695,13 +7248,14 @@ async function claimDo(){
     case CLAIM_CODE.ALREADY_CLAIMED:
       /* 跳转到树：这棵树就是当前树，刷新一下牌面 */
       refreshClaimSign(w);
-      claimRerender(w);
+      rerender();
+      showHint(r.msg);
       toast(r.msg);
       return;
     case CLAIM_CODE.PENDING_UNKNOWN:
       /* 可能已经成功：先跳到树看，同时给重试 */
       refreshClaimSign(w);
-      claimRerender(w);
+      rerender();
       showHint(r.msg);
       toast(r.msg);
       return;
@@ -6731,6 +7285,152 @@ function claimSyncBtn(){
   const empty=!claimNormalize(codeEl.value);
   btn.disabled=empty;
   btn.style.opacity=empty?'.5':'';
+}
+
+/* ══════════════════════════════════════════════════════════════
+   独立认领弹窗（2026-12-13）
+   用户 12/13 05:38 原话：「认领完之后，不就是视角自动拉到你的树面前了吗？……
+   你为什么就非得执着于认领框浮在底部，而不能是它加载进这个申请之后，就弹出一个认领框呢？
+   认领完成之后，再有后续啊。」
+
+   流程：扫码 → 镜头推到树（详情页不开）→ 镜头到位弹这个框 → 填名字 → 认领
+        → 选树种 → 写库 → 演出 → 认领成功弹窗 → 点「去看看它」才开详情页。
+
+   ⚠️ 校验和提交全部复用原来的：claimNormalize / claimPrecheck / openSpeciesPick /
+      claimSubmit / CLAIM_CODE.* 分支，一个都没重写。claimDo(src) 只是换了
+      「从哪个输入框取值、提示写到哪、按钮是哪个」。
+   ⚠️ 详情页里的认领框（claimBoxHTML）原样保留：手动找树的人还能用。 */
+const CLAIM_FLY_MS=1200;   /* 镜头飞行（flyTo dur=750）+ 余量，到位后才弹认领框 */
+const CLAIM_FX_MS=1500;    /* 认领演出时长：演完才弹成功窗。ritual 改完调这一个常量即可 */
+let claimModalWork=null;   /* 认领弹窗当前对着哪棵树 */
+let claimModalTimer=0;     /* 「镜头到位后弹框」的定时器 */
+let claimOkTimer=0;        /* 「演出完弹成功窗」的定时器 */
+let claimOkWork=null;      /* 关掉成功窗时要打开详情页的那棵树 */
+let claimSubmitting=false; /* 提交中：防连点 */
+
+function claimModalEls(){
+  return {m:$('claimModal'),code:$('claimCodeInput'),name:$('claimNameInput'),
+          hint:$('claimHint2'),btn:$('claimSubmitBtn'),cancel:$('claimCancel'),tn:$('claimTreeName')};
+}
+/* 没内容时「认领」置灰（EMPTY 的出口），跟详情页的 claimSyncBtn 一个口径 */
+function claimModalSyncBtn(){
+  const e=claimModalEls();
+  if(!e.code||!e.btn)return;
+  e.btn.disabled=claimSubmitting||!claimNormalize(e.code.value);
+}
+/* 弹窗里显示的提示：正常态 / 报错态 */
+function claimModalHint(txt,isErr){
+  const e=claimModalEls();
+  if(!e.hint)return;
+  e.hint.textContent=txt||'';
+  e.hint.className='claimHint'+(isErr?' err':'');
+}
+function openClaimModal(w){
+  const e=claimModalEls();
+  if(!w||!e.m)return;
+  clearTimeout(claimModalTimer);claimModalTimer=0;
+  claimModalWork=w;
+  claimSubmitting=false;
+  /* 树名一行：让用户确认「这就是我的树」，同时告诉队友可以一起认领 */
+  if(e.tn)e.tn.textContent=(w.name||'这棵树')+(w.group?' · '+w.group:'');
+  /* 暗号：地址栏带来的码直接预填；清掉上一次留下的内容 */
+  if(e.code)e.code.value=PENDING_CODE||'';
+  if(e.name)e.name.value='';
+  claimModalHint('认领后树牌换成社区样式，你的名字刻在上面。',false);
+  if(e.btn)e.btn.textContent='认领';
+  e.m.hidden=false;
+  claimModalSyncBtn();
+  /* 光标停在名字框（码已经填好了）；不抢滚动 */
+  if(e.name){try{e.name.focus({preventScroll:true})}catch(err){try{e.name.focus()}catch(err2){}}}
+  if(typeof markInteract==='function')markInteract();
+}
+function closeClaimModal(){
+  clearTimeout(claimModalTimer);claimModalTimer=0;
+  claimModalWork=null;
+  const e=claimModalEls();
+  if(e.m)e.m.hidden=true;
+}
+/* 扫码路径：只推镜头不开详情页，镜头到位后弹认领框 */
+function openClaimModalAfterFly(w){
+  if(!w)return;
+  clearTimeout(claimModalTimer);
+  claimModalTimer=setTimeout(function(){
+    claimModalTimer=0;
+    /* 这期间用户可能自己点开了别的树：详情页开着就别弹了（详情页里有认领框） */
+    const sheet=$('sheet');
+    if(sheet&&!sheet.hidden)return;
+    openClaimModal(w);
+  },CLAIM_FLY_MS);
+}
+/* 「先逛逛」：关弹窗，详情页不开。之后用户点树 / 点入口条照常能进详情页认领 */
+function claimModalCancel(){
+  closeClaimModal();
+  toast('想认领时点这棵树，输暗号就行');
+}
+/* 暗号框：自动大写 + 去掉 - 和空格（跟 claimNormalize 同一套规则） */
+function claimModalFormatCode(){
+  const e=claimModalEls();
+  if(!e.code)return;
+  const before=e.code.value;
+  const after=before.toUpperCase().replace(/[-\s]/g,'');
+  if(after===before)return;
+  e.code.value=after;
+  try{e.code.setSelectionRange(after.length,after.length)}catch(err){}
+}
+/* 弹窗里点「认领」：走 claimDo('modal') */
+function claimModalSubmit(){
+  if(claimSubmitting)return;
+  claimModalFormatCode();
+  claimDo('modal');
+}
+function bindClaimModal(){
+  const e=claimModalEls();
+  if(!e.m)return;
+  if(e.btn)e.btn.addEventListener('click',claimModalSubmit);
+  if(e.cancel)e.cancel.addEventListener('click',claimModalCancel);
+  /* 点遮罩空白处 = 先逛逛（跟「先逛逛」同一条路） */
+  e.m.addEventListener('click',function(ev){if(ev.target===e.m)claimModalCancel()});
+  if(e.code){
+    e.code.addEventListener('input',function(){claimModalFormatCode();claimModalSyncBtn()});
+    e.code.addEventListener('blur',claimModalFormatCode);
+  }
+  if(e.name)e.name.addEventListener('input',claimModalSyncBtn);
+  document.addEventListener('keydown',function(ev){
+    if(ev.key!=='Enter')return;
+    if(!e.m||e.m.hidden)return;
+    if(!ev.target||(ev.target.id!=='claimCodeInput'&&ev.target.id!=='claimNameInput'))return;
+    ev.preventDefault();
+    if(!e.code||!claimNormalize(e.code.value))return;   /* 空输入不回车提交 */
+    claimModalSubmit();
+  });
+  document.addEventListener('keydown',function(ev){
+    if(ev.key!=='Escape')return;
+    if($('spModal')&&!$('spModal').hidden)return;       /* 选树种开着：先关它 */
+    if(e.m&&!e.m.hidden)claimModalCancel();
+  });
+}
+bindClaimModal();
+
+/* 认领成功后的收尾（两个入口共用）：
+   演出播完才弹成功窗；用户关掉成功窗（或点「去看看它」）时才打开详情页。
+   ⚠️ 不动 claimFx / showClaimOk 的内部实现 —— 只在它们外面包一层延时。
+   ⚠️ 详情页开着（src==='sheet'）时保持原样：立刻弹窗，关闭后也不用再开。 */
+function claimOkAfterFx(w,name,src){
+  const show=function(){claimOkTimer=0;if(typeof showClaimOk==='function')showClaimOk(w,name)};
+  /* 弹窗开着（src==='sheet'）时保持原来行为：演出后弹成功窗 */
+  clearTimeout(claimOkTimer);
+  claimOkTimer=setTimeout(show,CLAIM_FX_MS);
+  /* 认领弹窗路径：详情页此时没开，记住这棵树，等用户关成功窗再开 */
+  claimOkWork=(src==='modal')?w:null;
+}
+/* 关掉认领成功弹窗：如果是弹窗路径认领的，这一步才打开详情页 */
+function claimOkClosed(){
+  const w=claimOkWork;
+  claimOkWork=null;
+  const sheet=$('sheet');
+  if(w&&sheet&&sheet.hidden){
+    try{openSheet(w.id)}catch(e){console.error('openSheet after claim failed',e)}
+  }
 }
 document.addEventListener('input',function(e){
   if(e.target&&e.target.id==='claimCode')claimSyncBtn();
@@ -6891,7 +7591,10 @@ function showCodeBanner(code){
 }
 function hideCodeBanner(){const el=$('codeBanner');if(el)el.hidden=true}
 
-/* 入口：读地址栏 → 找树 → 定位/提示 */
+/* 入口：读地址栏 → 找树 → 定位/提示
+   ⚠️ 2026-12-13：这条旧路径（handleCodeParam）页面里已经没人调了 —— 实际入口是
+      bootCodeParam → decideEntry。只留着不删，改成跟 decideEntry 一样：
+      只推镜头、不开详情页，镜头到位后弹独立认领弹窗。 */
 function handleCodeParam(){
   const code=codeFromLocation();
   if(!code)return;                     /* 没带 code：什么都不做，保持现有行为 */
@@ -6899,11 +7602,22 @@ function handleCodeParam(){
   let w=null;
   /* 查找失败不能变成静默失败：出岔子也按"没找到"走提示 */
   try{w=findWorkByCode(code)}catch(e){console.error('findWorkByCode failed',e)}
+  if(w&&w.then){
+    /* findWorkByCode 是 async：这里原来没 await，结果恒为真（Promise），是个死代码。
+       顺手按 async 的正确写法走完：找到就只推镜头 + 弹认领框。 */
+    w.then(function(wk){
+      if(!wk){showCodeBanner(code);applyPendingCode();return}
+      hideCodeBanner();
+      flyAndOpen(wk.id,wk,false);
+      openClaimModalAfterFly(wk);
+    }).catch(function(e){console.error('findWorkByCode failed',e);showCodeBanner(code)});
+    return;
+  }
   if(w){
-    /* 找到了：镜头飞到那棵树，开详情，码预填，光标停在名字框 */
+    /* 找到了：镜头飞到那棵树（详情页不开），到位后弹认领框，码预填，光标停在名字框 */
     hideCodeBanner();
-    flyAndOpen(w.id,w);
-    applyPendingCode();
+    flyAndOpen(w.id,w,false);
+    openClaimModalAfterFly(w);
     return;
   }
   /* 没找到（当前没有映射数据，必然走这里）：不静默失败，提示用户手动找树 */
@@ -6914,6 +7628,8 @@ function handleCodeParam(){
 function onSheetOpenedForCode(){
   if(!PENDING_CODE)return;
   hideCodeBanner();
+  /* 认领弹窗还开着时用户自己点开了详情页：弹窗收掉（详情页里有认领框），码照样预填 */
+  if(typeof closeClaimModal==='function')closeClaimModal();
   applyPendingCode();
 }
 $('codeBannerX').addEventListener('click',function(){hideCodeBanner()});
@@ -6961,9 +7677,15 @@ function renderEntry(state,opts){
   if(top&&!CLAIM_ENABLED)top.hidden=true;
 
   if(state===ENTRY_STATE.SEED){
+    /* 认领态：用户已经关掉认领弹窗（「先逛逛」）之后想回来认领，
+       点入口条 = 重新弹认领框（详情页仍然不开，树在背后看得见）。
+       详情页的认领框还在：用户自己点树进去也能认领。 */
     set('找到你的树了','认领我的树',true,function(){
       const w=opts.work;
-      if(w)flyAndOpen(w.id,w);
+      if(!w)return;
+      hideCodeBanner();
+      flyAndOpen(w.id,w,false);
+      openClaimModalAfterFly(w);
     });
     if(top)top.hidden=true;
   }else if(state===ENTRY_STATE.MINE){
@@ -7025,11 +7747,15 @@ async function decideEntry(){
       return ENTRY_STATE.VISITOR;
     }
     hideCodeBanner();
-    /* ⚠️ 先 renderEntry 再 flyAndOpen：详情页的认领框按 entryState 决定
-       要不要渲染输入框（观众态不给）。顺序反了会按旧状态渲染。 */
+    /* ⚠️ 先 renderEntry 再弹认领框：renderEntry 会切 body.visitor-mode，
+       详情页的认领框按 entryState 决定要不要渲染输入框（观众态不给）。
+       ⚠️ 2026-12-13：flyAndOpen 第三参 false —— 扫码进来**只推镜头，不开详情页**。
+       用户 12/13 05:38 原话：「认领完之后，不就是视角自动拉到你的树面前了吗？……
+       而不能是它加载进这个申请之后，就弹出一个认领框呢？认领完成之后，再有后续啊。」
+       详情页一开就把树盖住了。镜头到位（CLAIM_FLY_MS）后弹独立认领弹窗，码已预填。 */
     renderEntry(ENTRY_STATE.SEED,{work:w});
-    flyAndOpen(w.id,w);
-    applyPendingCode();
+    flyAndOpen(w.id,w,false);
+    openClaimModalAfterFly(w);
     return ENTRY_STATE.SEED;
   }
   /* 2) 本机有认领记录 → 已认领态（主按钮「去逛逛」） */

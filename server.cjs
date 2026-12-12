@@ -341,7 +341,9 @@ function serveStatic(req, res, urlPath) {
        （logo / 二维码 / 树种预览），所以 script-src / style-src / img-src 都要放行
        'unsafe-inline' 和 data:。
        ⚠️ frame-src 要放行作品外链（详情页 iframe 预览用 srcdoc，srcdoc 不受 frame-src 限制）。
-       ⚠️ connect-src 要放行自己的 API。
+       ⚠️ connect-src 要放行自己的 API **和 blob:** ——
+       GLTFLoader 加载模型时会把 GLB 转成 blob: URL 再 fetch，
+       不放行 blob: 的话模型加载直接被 CSP 拦掉（实测 72 条违规）。
        部署后如果加 CDN，connect-src / img-src 要补 CDN 域名。 */
     'Content-Security-Policy': [
       "default-src 'self'",
@@ -349,7 +351,7 @@ function serveStatic(req, res, urlPath) {
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob:",
       "font-src 'self' data:",
-      "connect-src 'self'",
+      "connect-src 'self' blob:",
       "frame-src 'self' https:",
       "object-src 'none'",
       "base-uri 'self'",
