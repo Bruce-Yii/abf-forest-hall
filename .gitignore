@@ -13,3 +13,8 @@ hall/index.dbg.html
 # 子代理的临时目录
 .*.tmpdir/
 *.tmpdir/
+
+# 子代理的临时脚本
+hall/_*.mjs
+hall/_*.cjs
+hall/_*.js

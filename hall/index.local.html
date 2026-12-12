@@ -2487,7 +2487,7 @@ const waterMesh=new THREE.Mesh(
 );
 waterMesh.position.y=WATER_Y;
 waterMesh.receiveShadow=false;
-waterMesh.onBeforeRender=function(){waterU.uTime.value=clock.getElapsedTime()};
+waterMesh.onBeforeRender=function(){waterU.uTime.value=performance.now()*0.001};
 waterMesh.material.onBeforeCompile=function(sh){
   Object.assign(sh.uniforms,waterU);
   sh.vertexShader=sh.vertexShader
