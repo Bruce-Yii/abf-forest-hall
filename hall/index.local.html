@@ -2611,8 +2611,8 @@ float tVnoise(vec2 p){
    现在：草压到深墨绿（夜景要压住），沙改成暖棕 —— 这是画面里唯一的暖色点缀，
    跟冷色地面形成冷暖对比。 */
 const terrainU={
-  uGrassA:{value:new THREE.Color('#0f2419')},            /* 深墨绿 —— 阴影处的草 */
-  uGrassB:{value:new THREE.Color('#2f5a3c')},            /* 受光处的草（比原来暗一半） */
+  uGrassA:{value:new THREE.Color('#162e22')},            /* 深苔藓草 */
+  uGrassB:{value:new THREE.Color('#2a4e36')},            /* 暖橄榄草 */
   uSandC:{value:new THREE.Color('#7a6a55')},           /* 暖棕沙 —— 唯一的暖色点缀 */
   uRockC:{value:new THREE.Color('#3a4450')}
 };
@@ -2652,7 +2652,7 @@ terrainMat.onBeforeCompile=function(sh){
       float fh=tHash21(fi);
       vec2 fo=(vec2(tHash21(fi+3.1),tHash21(fi+9.7))-0.5)*0.6;
       float frost=step(0.94,fh)*smoothstep(0.22,0.04,length(ff-fo))*(0.3+0.7*fract(fh*57.3));
-      col+=vec3(0.12,0.17,0.24)*frost*(1.0-0.7*sandW);
+      col+=vec3(0.02,0.04,0.03)*frost*(1.0-0.8*sandW);
       diffuseColor.rgb=col;
     }`);
 };
@@ -3942,6 +3942,52 @@ const GRASS=(function(){
   };
 })();
 
+
+/* ================= 接地与水面细节（12/13 补丁·lead 版）================= */
+/* 风车 (WINDMILL) 与萤火虫 (WARM_FLIES) 已由上一版提供，此处不重复创建；
+   本块只补：79 棵树的苔藓土丘 + 3 簇贴地草丛、码头停泊小木船、12 盏漂浮河灯。 */
+(function groundTreesAndProps(){
+  const moundGeo=new THREE.CylinderGeometry(0.42,0.78,0.16,10);
+  const moundMat=new THREE.MeshStandardMaterial({color:0x223828,roughness:0.95,flatShading:true});
+  const moundInst=new THREE.InstancedMesh(moundGeo,moundMat,79);
+  const tuftGeo=new THREE.DodecahedronGeometry(0.22,0);
+  const tuftMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.9,flatShading:true});
+  const tuftInst=new THREE.InstancedMesh(tuftGeo,tuftMat,79*3);
+  const m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),p=new THREE.Vector3(),sc3=new THREE.Vector3(),col=new THREE.Color();
+  const greens=[0x254d33,0x305e3e,0x1d3f2a];
+  let ti=0;
+  for(let i=0;i<79;i++){
+    const slot=petalSlot(i);
+    p.set(slot.wx,0.06,slot.wz);e.set(0,i*0.7,0);q.setFromEuler(e);sc3.set(1,1,1);m.compose(p,q,sc3);
+    moundInst.setMatrixAt(i,m);
+    for(let j=0;j<3;j++){
+      const ang=i*1.3+j*2.1,rr=0.48+j*0.14;
+      p.set(slot.wx+Math.cos(ang)*rr,0.10,slot.wz+Math.sin(ang)*rr);
+      e.set(0.2,ang,0.1);q.setFromEuler(e);
+      const sc=0.75+((i+j)%3)*0.22;sc3.set(sc*1.2,sc*0.7,sc);m.compose(p,q,sc3);
+      tuftInst.setMatrixAt(ti,m);col.setHex(greens[(i+j)%greens.length]);tuftInst.setColorAt(ti,col);ti++;
+    }
+  }
+  moundInst.receiveShadow=true;tuftInst.instanceMatrix.needsUpdate=true;
+  if(tuftInst.instanceColor)tuftInst.instanceColor.needsUpdate=true;
+  scene.add(moundInst);scene.add(tuftInst);
+
+  const boat=new THREE.Group();boat.position.set(2.8,-1.12,30.5);boat.rotation.y=-0.32;
+  const bWood=new THREE.MeshStandardMaterial({color:0x63422c,roughness:0.88});
+  const hull=new THREE.Mesh(new THREE.BoxGeometry(1.1,0.34,2.8),bWood);hull.userData.waterKeep=true;boat.add(hull);
+  const bow=new THREE.Mesh(new THREE.ConeGeometry(0.58,0.9,4),bWood);
+  bow.rotation.x=-Math.PI/2;bow.rotation.z=Math.PI/4;bow.position.z=1.8;bow.scale.set(1,1,0.45);bow.userData.waterKeep=true;boat.add(bow);
+  const boatLnt=new THREE.Mesh(new THREE.SphereGeometry(0.11,10,8),new THREE.MeshBasicMaterial({color:0xffcf70,toneMapped:false}));
+  boatLnt.position.set(0,0.36,1.3);boatLnt.userData.waterKeep=true;boat.add(boatLnt);
+  scene.add(boat);
+
+  const lntGeo=new THREE.CylinderGeometry(0.14,0.1,0.14,6),lntMat=new THREE.MeshBasicMaterial({color:0xffbe55,toneMapped:false});
+  for(let i=0;i<12;i++){
+    const a=0.25*Math.PI+i*0.42,r=33.5+(i%3)*2.2;
+    const fl=new THREE.Mesh(lntGeo,lntMat);fl.position.set(Math.cos(a)*r,-1.14,Math.sin(a)*r);fl.userData.waterKeep=true;scene.add(fl);
+  }
+})();
+
 const SNOW=(function(){
   const COUNT=900;
   const BOUNDS={yMin:-2,yMax:26,xRange:60,zRange:60};
@@ -3964,7 +4010,7 @@ const SNOW=(function(){
 
   const mat=new THREE.PointsMaterial({
     map:tex, size:0.16, sizeAttenuation:true,
-    vertexColors:true, transparent:true, opacity:0.35,
+    vertexColors:true, transparent:true, opacity:0.18,
     blending:THREE.AdditiveBlending, depthWrite:false, toneMapped:false
   });
   const points=new THREE.Points(geo,mat);
@@ -4189,11 +4235,11 @@ let curT=null;
 
 /* 3D 树牌：木桩 + 朝向相机的牌面 */
 const signPostMat=new THREE.MeshStandardMaterial({color:0x6b4a32,roughness:0.9});
-const signFrameMat=new THREE.MeshStandardMaterial({color:0xf4f8ec,roughness:0.75});
-const signPostGeo=new THREE.CylinderGeometry(0.032,0.045,1,7);
+const signFrameMat=new THREE.MeshStandardMaterial({color:0x4a3525,roughness:0.86});
+const signPostGeo=new THREE.CylinderGeometry(0.052,0.072,1,8);
 signPostGeo.translate(0,0.5,0);
-const signBoardGeo=new THREE.BoxGeometry(1.12,0.5,0.05);
-const signPivotY=1.55;
+const signBoardGeo=new THREE.BoxGeometry(1.16,0.54,0.10);
+const signPivotY=1.22;
 
 /* ══════════════════════════════════════════════════════════════
    树牌灯串（2026-12-13 07:00 重做）
