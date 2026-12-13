@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 """
-一键视觉重塑脚本 v2（针对 hall/index.local.html）：
-1. 彻底去掉树牌上“上4点+下4点”的丑灯珠，改为干净深胡桃木/墨绿牌面；
-   认领后点亮改为「树身螺旋暖光树灯 + 树底光环」（不干扰文字！）
-2. 中心树（ABF 社区母树）放大 1.55 倍 + 螺旋暖金灯带 + 树冠星芒
-3. ABF 社区风车灯塔放大 1.5 倍（~8.5m 高），拉出岛屿天际线
-4. 79 棵展品树适度放大（baseScale 0.66 -> 0.78）
-5. 79 棵树脚下加苔藓土丘 + 贴地草丛 + 草地去冷白霜点
-6. 220 颗暖金萤火虫 + 码头小木船 + 12 盏漂浮河灯
+一键视觉重塑脚本 v3（针对 hall/index.local.html）：
+1. 彻底去掉树牌上“4+4”灯泡，改为干净深胡桃木底座（不挡字）
+2. 去掉地面像游戏选中圈的 RingGeometry 光环，改用「树冠垂挂暖光小树灯」（直径 0.045m 轻盈光珠挂在枝叶间）
+3. 中心树（ABF 社区母树）放大 1.55 倍 + 48 颗树冠暖金垂挂星灯（无地面光环）
+4. ABF 社区风车灯塔放大 1.5 倍（~8.5m 高）+ 蓝金 Logo 徽章
+5. 79 棵展品树适度放大（baseScale 0.66 -> 0.78）+ 脚下苔藓土丘与贴地草丛
+6. 草地去冷白霜点 + 220 颗暖金萤火虫 + 码头小木船与 12 盏河灯
 """
 import os, re, shutil, subprocess, tempfile
 
@@ -51,7 +50,7 @@ def main():
     html = replace_once(
         html,
         "  pivot.add(bulbs);\n  w.signBulbs=bulbs;",
-        "  bulbs.visible=false; /* 隐藏牌边 4+4 灯泡，改用树身树灯 */\n  pivot.add(bulbs);\n  w.signBulbs=bulbs;",
+        "  bulbs.visible=false; /* 隐藏牌边 4+4 灯泡，改用树冠挂灯 */\n  pivot.add(bulbs);\n  w.signBulbs=bulbs;",
         "hide sign edge bulbs"
     )
     html = replace_once(
@@ -62,7 +61,7 @@ def main():
     )
 
     POLISH = r"""
-/* ================= 视觉深度优化 v2（12/13）================= */
+/* ================= 视觉深度优化 v3（12/13）================= */
 const TREE_FAIRY_MAP=new Map();
 function syncTreeFairyLights(w,lit){
   if(!w)return;
@@ -70,16 +69,16 @@ function syncTreeFairyLights(w,lit){
   if(!obj){
     const fg=new THREE.Group();
     fg.position.set(w.wx,0,w.wz);
-    const ring=new THREE.Mesh(
-      new THREE.RingGeometry(0.68,0.88,28),
-      new THREE.MeshBasicMaterial({color:0xffcf6b,side:THREE.DoubleSide,transparent:true,opacity:0.78,toneMapped:false})
-    );
-    ring.rotation.x=-Math.PI/2;ring.position.y=0.07;fg.add(ring);
-    const orbGeo=new THREE.SphereGeometry(0.065,8,6);
-    const orbMat=new THREE.MeshBasicMaterial({color:0xffdf85,toneMapped:false});
-    for(let k=0;k<8;k++){
-      const ang=k*1.15,h=0.55+k*0.36,rr=0.28+(k%2)*0.08;
-      const orb=new THREE.Mesh(orbGeo,orbMat);
+    /* 12 颗细小暖色树冠挂灯，错落挂在枝叶外缘（无地面光环） */
+    const orbGeo=new THREE.SphereGeometry(0.045,8,6);
+    const warmA=new THREE.MeshBasicMaterial({color:0xffe29a,toneMapped:false});
+    const warmB=new THREE.MeshBasicMaterial({color:0xffc663,toneMapped:false});
+    for(let k=0;k<12;k++){
+      const ang=(k/12)*Math.PI*2+(w.wx*0.37);
+      const tier=k%3;
+      const h=1.55+tier*0.58+((k%2)*0.14);
+      const rr=0.52+(2-tier)*0.22;
+      const orb=new THREE.Mesh(orbGeo,k%2?warmA:warmB);
       orb.position.set(Math.cos(ang)*rr,h,Math.sin(ang)*rr);
       fg.add(orb);
     }
@@ -89,22 +88,24 @@ function syncTreeFairyLights(w,lit){
 }
 
 (function enhanceCenterAndGround(){
+  /* A. 中心树放大 1.55x + 48 颗树冠暖金星灯（去掉生硬的地面光环） */
   if(typeof centerTree!=='undefined'&&centerTree){centerTree.scale.multiplyScalar(1.55);}
   const cg=new THREE.Group();
-  const cOrbGeo=new THREE.SphereGeometry(0.095,10,8);
-  const cOrbMat=new THREE.MeshBasicMaterial({color:0xffd56e,toneMapped:false});
-  for(let i=0;i<36;i++){
-    const t=i/35,ang=t*Math.PI*6,h=0.6+t*6.8,rr=1.15*(1-t*0.62)+0.28;
-    const orb=new THREE.Mesh(cOrbGeo,cOrbMat);
-    orb.position.set(Math.cos(ang)*rr,h,Math.sin(ang)*rr);cg.add(orb);
+  const cOrbGeo=new THREE.SphereGeometry(0.065,8,6);
+  const cWarmA=new THREE.MeshBasicMaterial({color:0xffe5a3,toneMapped:false});
+  const cWarmB=new THREE.MeshBasicMaterial({color:0xffc864,toneMapped:false});
+  for(let i=0;i<48;i++){
+    const t=i/47;
+    const ang=i*2.39996; /* 黄金角分布，自然挂满树冠外缘 */
+    const h=2.2+t*6.4;
+    const rr=2.4*(1-t*0.65)+0.35;
+    const orb=new THREE.Mesh(cOrbGeo,i%2?cWarmA:cWarmB);
+    orb.position.set(Math.cos(ang)*rr,h,Math.sin(ang)*rr);
+    cg.add(orb);
   }
-  const cHalo=new THREE.Mesh(
-    new THREE.RingGeometry(1.4,1.85,36),
-    new THREE.MeshBasicMaterial({color:0xffcf70,side:THREE.DoubleSide,transparent:true,opacity:0.65,toneMapped:false})
-  );
-  cHalo.rotation.x=-Math.PI/2;cHalo.position.y=0.14;cg.add(cHalo);
   scene.add(cg);
 
+  /* B. 79 棵树脚下苔藓土丘 + 贴地草丛 */
   const moundGeo=new THREE.CylinderGeometry(0.42,0.78,0.16,10);
   const moundMat=new THREE.MeshStandardMaterial({color:0x223828,roughness:0.95,flatShading:true});
   const moundInst=new THREE.InstancedMesh(moundGeo,moundMat,79);
@@ -130,6 +131,7 @@ function syncTreeFairyLights(w,lit){
   if(tuftInst.instanceColor)tuftInst.instanceColor.needsUpdate=true;
   scene.add(moundInst);scene.add(tuftInst);
 
+  /* C. 南侧码头小木船 + 12 盏水面河灯 */
   const boat=new THREE.Group();boat.position.set(2.8,-1.12,30.5);boat.rotation.y=-0.32;
   const bWood=new THREE.MeshStandardMaterial({color:0x63422c,roughness:0.88});
   const hull=new THREE.Mesh(new THREE.BoxGeometry(1.1,0.34,2.8),bWood);hull.userData.waterKeep=true;boat.add(hull);
@@ -247,7 +249,7 @@ const WARM_FLIES=(function(){
         os.unlink(tp)
         if res.returncode != 0:
             raise RuntimeError(f"JS syntax error in script #{idx}: {res.stderr}")
-    print("Done! Patched hall/index.local.html (v2) successfully.")
+    print("Done! Patched hall/index.local.html (v3) successfully.")
 
 if __name__ == "__main__":
     main()
