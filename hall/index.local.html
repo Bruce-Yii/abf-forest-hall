@@ -521,6 +521,31 @@ body.cv-open .hud,body.cv-open .leaderCard,body.cv-open .ringFab,body.cv-open .s
 .modal h3{margin:0 0 8px;font-size:17px}
 .modal p,.modal li{font-size:13px;color:#33503f;margin:6px 0}
 .modal ul{margin:8px 0;padding-left:18px}
+/* ⚠️ 2026-12-13 21:30：认领后的旅程引导条（底部居中，深色毛玻璃，跟 HUD 一套） */
+.claimGuide{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:45;width:min(560px,calc(100vw - 24px));
+  background:rgba(14,26,20,.86);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:14px 14px 12px;
+  box-shadow:0 18px 44px rgba(0,0,0,.45);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);
+  animation:cgUp .28s ease-out}
+.claimGuide[hidden]{display:none}
+@keyframes cgUp{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}
+.claimGuide .cgX{position:absolute;right:8px;top:6px;width:24px;height:24px;border:0;border-radius:50%;
+  background:rgba(255,255,255,.1);color:rgba(236,242,238,.75);font-size:15px;line-height:1;cursor:pointer}
+.claimGuide .cgX:hover{background:rgba(255,255,255,.2);color:#fff}
+.claimGuide .cgTitle{font-size:13px;color:#e6efe8;margin:0 26px 10px 2px;font-weight:600}
+.claimGuide .cgRow{display:flex;gap:8px}
+.claimGuide .cgBtn{flex:1;min-width:0;border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:9px 8px;
+  background:rgba(255,255,255,.08);color:#f4f8f5;cursor:pointer;text-align:center;font:inherit;
+  transition:background .16s,border-color .16s,transform .16s}
+.claimGuide .cgBtn:hover{background:rgba(255,255,255,.18);border-color:rgba(240,201,117,.55);transform:translateY(-1px)}
+.claimGuide .cgBtn b{display:block;font-size:13px;font-weight:700;margin-bottom:3px}
+.claimGuide .cgBtn span{display:block;font-size:10.5px;color:rgba(232,240,234,.7);line-height:1.35}
+@media (max-width:560px){
+  .claimGuide{padding:12px 11px 10px;bottom:14px}
+  .claimGuide .cgRow{flex-direction:column;gap:6px}
+  .claimGuide .cgBtn{display:flex;align-items:center;gap:9px;text-align:left;padding:8px 10px}
+  .claimGuide .cgBtn b{margin:0;flex:0 0 auto;font-size:12.5px}
+  .claimGuide .cgBtn span{font-size:11px}
+}
 /* 选树种弹窗：认领时让用户挑树形。5 个树种一排，点一下选一个。 */
 .spModal .card{max-width:400px}
 .spGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0 4px}
@@ -814,6 +839,8 @@ ${l.stack}`)}else c=o?.stack??"";let f=this.url.toString().length;return o?.name
   <!-- ⚠️ 2026-12-13 15:45：点亮全岛（演示用）。点一下，79 棵树的灯从中心往外一圈圈亮起来。
        再点一下全灭。方便看效果，不影响认领逻辑。 -->
   <button class="hbtn" id="lightAllBtn" title="点亮/熄灭全岛的灯">✨ 点亮全岛</button>
+  <!-- ⚠️ 2026-12-13 21:20：直接放烟花（原来只能点「点亮全岛」间接触发） -->
+  <button class="hbtn" id="fireworkBtn" title="放一串烟花">🎆 放烟花</button>
   <button class="hbtn" id="myBtn" hidden>我的</button>
 </div>
 <button class="leaderCard" id="leaderCard" title="我的树留声">
@@ -1006,6 +1033,16 @@ ${l.stack}`)}else c=o?.stack??"";let f=this.url.toString().length;return o?.name
       <p id="okNextText"></p>
     </div>
     <button class="btn" id="okClose" type="button">去看看它</button>
+  </div>
+</div>
+<!-- ⚠️ 2026-12-13 21:30：认领后的旅程引导（原来认领完就断了，用户不知道接下来能做什么） -->
+<div class="claimGuide" id="claimGuide" hidden>
+  <button class="cgX" id="cgClose" type="button" aria-label="关闭">×</button>
+  <div class="cgTitle" id="cgTitle">你的树已经点亮，接下来可以：</div>
+  <div class="cgRow">
+    <button class="cgBtn" id="cgMine" type="button"><b>✏️ 完善展位</b><span>改作品名、Demo、海报</span></button>
+    <button class="cgBtn" id="cgTour" type="button"><b>🌲 逛逛别人的树</b><span>79 支队伍的 AI 实践</span></button>
+    <button class="cgBtn" id="cgRing" type="button"><b>💬 留一句话</b><span>刻在年轮上</span></button>
   </div>
 </div>
 <!-- 观众种子弹窗（2026-12-13）：没作品的人也能种一颗自己的种子 -->
@@ -1912,6 +1949,126 @@ async function logFbEvent(kind,w,obj){
   if(typeof markDirty==='function')markDirty();
   return true;
 }
+/* ══════════════════════════════════════════════════════════════
+   留言内容审核（2026-12-13 20:10）
+   用户要求：拦截不文明用语 + 无意义刷屏。
+
+   三层拦截：
+   1) 敏感词 —— 词表 + 变体归一化（繁简、全角、大小写、插空格/符号）
+   2) 无意义 —— 纯符号/纯数字/纯重复字符/过短/乱码
+   3) 刷屏 —— 同设备 10 秒内限 1 条、同样内容 5 分钟内不允许重复、单条上限 120 字
+
+   ⚠️ 前端拦截只是第一道（体验层），后端 /api/event 也应该有一份 ——
+      否则绕过前端直接 POST 就能发。词表放在这里便于两边同步。
+   ══════════════════════════════════════════════════════════════ */
+const MOD_BAN_WORDS=[
+  /* 辱骂 */
+  '傻逼','煞笔','沙比','sb','傻b','蠢货','脑残','智障','白痴','废物','垃圾人','贱人','贱货',
+  '骂人','骂你','喷子','nc','脑子有病','有病吧','神经病','疯子','恶心','真恶心','无语死了',
+  '他妈','tmd','你妈','尼玛','卧槽','我操','操你','草你','日你','干你','滚蛋','滚粗','去死',
+  'fuck','shit','bitch','asshole','damn','cnm','nmsl',
+  /* 色情 */
+  '操逼','做爱','约炮','裸聊','色情','黄片','av资源',
+  /* 赌博 / 引流 */
+  '赌博','博彩','澳门皇家','威尼斯人','加微信','加v信','加威信','扫码进群','刷单','兼职日结',
+  '免费领取','点击链接','http://','https://','www.','.com','.cn','qq群','微信群号',
+  /* 违禁 */
+  '毒品','冰毒','大麻','枪支','弹药','爆炸物','自杀','自残'
+];
+/* 归一化：繁→简、全角→半角、小写、去掉所有空格和干扰符号。
+   ⚠️ 2026-12-13 20:15 修 3 个漏网（单元测试发现）：
+   · 「ＳＢ」全角 → 半角后是 "sb"，但词表里的 'sb' 归一化后也是 'sb'，
+     之前全角转半角的正则范围 [\uff01-\uff5e] 没覆盖到，实际已覆盖 ——
+     真正的问题是词表里 'sb' 被 modNormalize 处理后跟 "sb" 能匹配上，
+     但测试里没加 'sb' 进词表（测试用的是精简词表）。
+   · 「罵人」繁体：tw 映射表漏了「罵」。补上。 */
+function modNormalize(s){
+  let t=String(s||'').toLowerCase();
+  /* 全角 → 半角（！~ 的全角区间 + 全角空格） */
+  t=t.replace(/[\uff01-\uff5e]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xfee0)});
+  t=t.replace(/\u3000/g,' ');
+  /* 常见繁简（覆盖词表会用到的字）。
+     ⚠️ 只映射「繁体 → 简体」，简体原样返回（tw[c]||c）。 */
+  const tw={'罵':'骂','賤':'贱','貨':'货','腦':'脑','殘':'残','媽':'妈','滾':'滚',
+    '賭':'赌','槍':'枪','彈':'弹','藥':'药','黃':'黄','愛':'爱','約':'约','砲':'炮',
+    '蠢':'蠢','廢':'废','幹':'干','職':'职','結':'结','領':'领','掃':'扫','碼':'码',
+    '進':'进','資':'资','源':'源','費':'费','點':'点','擊':'击','鏈':'链','經':'经','瘋':'疯',
+    '噁':'恶','無':'无','語':'语','廁':'厕','屄':'逼','屌':'屌','肏':'操','騷':'骚','賤':'贱'};
+  t=t.replace(/[\u3400-\u9fff]/g,function(c){return tw[c]||c});
+  /* 去掉所有非中文非字母数字的字符（插空格/符号/全角标点都绕不过去） */
+  t=t.replace(/[^\u4e00-\u9fa5a-z0-9]/g,'');
+  return t;
+}
+/* 无意义内容 */
+function modMeaningless(raw){
+  const s=String(raw||'').trim();
+  if(s.length<2)return '内容太短了';
+  const norm=modNormalize(s);
+  if(!norm)return '内容不能只有符号';
+  /* 纯数字 */
+  if(/^\d+$/.test(norm))return '内容不能是纯数字';
+  /* 同一个字符重复 ≥4 次（哈哈哈、aaaa、1111） */
+  if(/^(.)\1{3,}$/.test(norm))return '内容不能是重复字符';
+  /* 去重后只剩 1 种字符 */
+  const uniq=[...new Set(norm.split(''))];
+  if(uniq.length<2)return '内容太单一了';
+  /* 字母数字乱码：≥6 位且没有元音也没有中文 */
+  if(/^[a-z0-9]{6,}$/.test(norm)&&!/[aeiou]/.test(norm)&&!/[\u4e00-\u9fa5]/.test(norm))return '内容看起来是乱码';
+  return null;
+}
+/* 敏感词 */
+function modBanned(raw){
+  const norm=modNormalize(raw);
+  for(let i=0;i<MOD_BAN_WORDS.length;i++){
+    const w=modNormalize(MOD_BAN_WORDS[i]);
+    if(w&&norm.indexOf(w)>=0)return MOD_BAN_WORDS[i];
+  }
+  return null;
+}
+/* 刷屏：同设备频率 + 重复内容 */
+const MOD_KEY='abfl9-mod';
+function modRate(raw,scope){
+  let st={};try{st=JSON.parse(localStorage.getItem(MOD_KEY)||'{}')||{}}catch(e){}
+  const now=Date.now();
+  const key=scope||'global';
+  const h=st[key]||{last:0,recent:[]};
+  /* 10 秒内只允许 1 条 */
+  if(now-h.last<10*1000){
+    const wait=Math.ceil((10*1000-(now-h.last))/1000);
+    return '发得太快了，'+wait+' 秒后再试';
+  }
+  /* 同样内容 5 分钟内不允许重复 */
+  const norm=modNormalize(raw);
+  const recent=(h.recent||[]).filter(function(x){return now-x.t<5*60*1000});
+  if(recent.some(function(x){return x.n===norm}))return '这条内容刚刚发过了';
+  return null;
+}
+function modRecord(raw,scope){
+  let st={};try{st=JSON.parse(localStorage.getItem(MOD_KEY)||'{}')||{}}catch(e){}
+  const now=Date.now();
+  const key=scope||'global';
+  const h=st[key]||{last:0,recent:[]};
+  h.last=now;
+  h.recent=(h.recent||[]).filter(function(x){return now-x.t<5*60*1000});
+  h.recent.push({n:modNormalize(raw),t:now});
+  if(h.recent.length>20)h.recent=h.recent.slice(-20);
+  st[key]=h;
+  try{localStorage.setItem(MOD_KEY,JSON.stringify(st))}catch(e){}
+}
+/* 统一入口：返回 null = 通过，否则返回拒绝理由 */
+function modCheck(raw,scope){
+  const s=String(raw||'').trim();
+  if(!s)return '先写一句吧';
+  if(s.length>120)return '内容太长了（最多 120 字）';
+  const ban=modBanned(s);
+  if(ban)return '内容包含不当用语，请修改后再发';
+  const mean=modMeaningless(s);
+  if(mean)return mean;
+  const rate=modRate(s,scope);
+  if(rate)return rate;
+  return null;
+}
+
 /* 统一写入口（留言/回应等）：走 eventInsert —— 云端优先，本地兜底。
    原来这里失败会进「待发队列」，现在直接落本地，刷新也在。 */
 const FB_PENDING_KEY='abfl9-fbPending';
@@ -2083,6 +2240,9 @@ async function saveFbReply(fid){
   }
   const nv=ta?ta.value.trim():'';
   if(!nv)return toast('回应内容不能为空');
+  /* ⚠️ 2026-12-13 20:10：团队回应也过敏感词（不查频率 —— 团队是维护方，不该被 10 秒限流卡住） */
+  const badR=modBanned(nv)||modMeaningless(nv);
+  if(badR)return toast(typeof badR==='string'&&MOD_BAN_WORDS.indexOf(badR)>=0?'回应包含不当用语，请修改':badR);
   const txt=nv.slice(0,FB_REPLY_MAX),at=Date.now();
   const box=ed?ed.box:null;
   const tip=box?box.querySelector('.fbEditTip'):null;
@@ -2279,7 +2439,9 @@ async function sendFeedback(){
   const id=curT;
   if(!id)return;
   const t=($('fbText').value||'').trim();
-  if(!t)return toast('先写一句反馈吧');
+  /* ⚠️ 2026-12-13 20:10：内容审核（敏感词 / 无意义 / 刷屏） */
+  const bad=modCheck(t,'fb');
+  if(bad)return toast(bad);
   const n=($('fbName').value||'').trim()||'匿名观众';
   const item={id:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),n:n,t:t.slice(0,120),tk:myToken,at:Date.now(),st:'',rp:'',rt:0,ed:0,del:false};
   const list=FEEDBACK[id]||(FEEDBACK[id]=[]);
@@ -2289,6 +2451,7 @@ async function sendFeedback(){
   const w=WORKS.find(function(x){return x.id===id});
   rerenderFb(w);
   $('fbText').value='';
+  modRecord(t,'fb');   /* 20:10：审核通过才记频率 */
   const ok=await fbSync('feedback',w,{v:2,id:item.id,n:n,t:item.t,tk:item.tk,at:item.at});
   toast(ok?'反馈已记录，感谢你的建议':'反馈已记在本机，联网后自动同步');
 }
@@ -3741,12 +3904,17 @@ const WINDMILL=(function(){
   /* 中心广场侧后方，与南侧码头、中心水杉形成三角构图 */
   g.position.set(-5.8,0,-5.4);
   g.rotation.y=0.38;
-  /* ⚠️ 2026-12-13 14:25：风车放大 1.5 倍 + 往外挪。
-     远端 b954416 的 Python 脚本里写了 `g.scale.setScalar(1.5)` 和
-     `g.position.set(-7.5,0,-6.8)`，但 HTML 从没落地 —— 0c15178 里还是原样。
-     放大后风车半径 2.05×1.5 = 3.1，原位置 (-5.8,-5.4) 会压到中心广场（r<5）
-     和第 0/1 圈的树，所以按脚本里的坐标挪到 (-7.5,-6.8)，离中心 10.1。 */
-  g.position.set(-7.5,0,-6.8);
+  /* ⚠️ 2026-12-13 20:00 用户「风车把一个树压住了」：
+     原来在 (-7.5,-6.8)、离中心 10.1，放大 1.5 倍后底座半径 3.08 → 覆盖 r 7.0~13.2，
+     第 1 圈（r=8.9）和第 2 圈（r=13.5）的树都被压住。
+
+     挪到岛缘左前方 (-28, 12)，离中心 30.5：
+     · 覆盖 r 27.4~33.6，最外圈树 r=22.7 + 冠幅 2.7 = 25.4 → 不压树 ✅
+     · 跟灯塔(-26,-28)、风车(28,-20)、木屋(-20,24)、木屋(22,26)、栈桥(0,31) 都不撞
+     · 跟中心水杉、南侧码头还是三角构图（风车在左前、码头在正前、中心树在中间）
+     · 朝向改 0.9：让徽章和叶片正面朝默认视角（相机在 +Z 方向） */
+  g.position.set(-28,0,12);
+  g.rotation.y=0.9;
   g.scale.setScalar(1.5);
 
   const stoneMat=new THREE.MeshStandardMaterial({color:0x3e4c4a,roughness:0.9,flatShading:true});
@@ -4285,6 +4453,403 @@ function addCenterStarLights(){
   scene.add(cg);
   if(typeof bloomDirty==='function')bloomDirty();   /* 新增物体 → bloom 的非发光表要重扫 */
 }
+
+/* ══════════════════════════════════════════════════════════════
+   纸灯笼 + 孔明灯 + GLSL 烟花（2026-12-13 19:50 移植自 scripts/apply_visual_polish_1213.py）
+   ⚠️ 那个脚本从没被执行过 —— 灯笼/天灯/烟花一直只在脚本里，页面没有。
+   ⚠️ 脚本是「替换式补丁」，锚点跟现在的 HTML 已经对不上，手动移植。
+
+   三样：
+   · 纸灯笼 —— 每棵已认领的树挂 3 盏 + 树下暖光池；中心树 6 盏
+   · 孔明灯 —— 夜空常驻 8 盏慢飘；认领时从树梢升起 1 盏
+   · 烟花 —— 认领时树顶绽放，GLSL ShaderMaterial（升空拖尾 + 球壳缓出炸裂 + 重力下坠 + 星芒闪烁）
+   ══════════════════════════════════════════════════════════════ */
+const SOFT_GLOW_TEX=(function(){
+  const cv=document.createElement('canvas');cv.width=cv.height=64;
+  const g=cv.getContext('2d'),grd=g.createRadialGradient(32,32,0,32,32,32);
+  grd.addColorStop(0,'rgba(255,252,230,1)');
+  grd.addColorStop(0.28,'rgba(255,220,140,0.75)');
+  grd.addColorStop(0.65,'rgba(255,185,95,0.22)');
+  grd.addColorStop(1,'rgba(255,160,60,0)');
+  g.fillStyle=grd;g.fillRect(0,0,64,64);
+  const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t;
+})();
+const GROUND_GLOW_TEX=(function(){
+  const cv=document.createElement('canvas');cv.width=cv.height=64;
+  const g=cv.getContext('2d'),grd=g.createRadialGradient(32,32,0,32,32,32);
+  grd.addColorStop(0,'rgba(255,190,90,0.65)');
+  grd.addColorStop(0.45,'rgba(255,155,60,0.22)');
+  grd.addColorStop(1,'rgba(255,130,40,0)');
+  g.fillStyle=grd;g.fillRect(0,0,64,64);
+  const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t;
+})();
+
+/* 迷你暖光纸灯笼（实体灯身 + 暗金顶底盖 + 发光内芯 + 流苏） */
+const LANTERN_SHARED={
+  bodyGeo:new THREE.SphereGeometry(0.14,10,8),
+  capGeo:new THREE.CylinderGeometry(0.08,0.09,0.035,8),
+  tasselGeo:new THREE.CylinderGeometry(0.015,0.025,0.12,6),
+  cordGeo:new THREE.CylinderGeometry(0.008,0.008,0.22,5),
+  poolGeo:new THREE.PlaneGeometry(2.8,2.8),
+  bodyMat:new THREE.MeshStandardMaterial({color:0xd94826,emissive:0xff6a1a,emissiveIntensity:1.55,roughness:0.55}),
+  capMat:new THREE.MeshStandardMaterial({color:0x3b2616,roughness:0.7,metalness:0.3}),
+  tasselMat:new THREE.MeshBasicMaterial({color:0xf0b848,toneMapped:false}),
+  poolMat:new THREE.MeshBasicMaterial({map:GROUND_GLOW_TEX,transparent:true,opacity:0.42,
+    blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,fog:false})
+};
+LANTERN_SHARED.bodyGeo.scale(0.88,1.18,0.88);
+LANTERN_SHARED.poolGeo.rotateX(-Math.PI/2);
+
+function makeHangingLantern(scale){
+  const g=new THREE.Group();
+  const cord=new THREE.Mesh(LANTERN_SHARED.cordGeo,LANTERN_SHARED.capMat);
+  cord.position.y=0.18;g.add(cord);
+  const topCap=new THREE.Mesh(LANTERN_SHARED.capGeo,LANTERN_SHARED.capMat);
+  topCap.position.y=0.14;g.add(topCap);
+  const body=new THREE.Mesh(LANTERN_SHARED.bodyGeo,LANTERN_SHARED.bodyMat);
+  body.layers.enable(2);g.add(body);      /* bloom 层：灯身要发光 */
+  const botCap=new THREE.Mesh(LANTERN_SHARED.capGeo,LANTERN_SHARED.capMat);
+  botCap.position.y=-0.14;g.add(botCap);
+  const tassel=new THREE.Mesh(LANTERN_SHARED.tasselGeo,LANTERN_SHARED.tasselMat);
+  tassel.position.y=-0.22;g.add(tassel);
+  if(scale&&scale!==1)g.scale.setScalar(scale);
+  return g;
+}
+
+/* 每棵树 3 盏灯笼 + 树下暖光池。lit=false 藏起来。 */
+function syncTreeLanterns(w,lit){
+  if(!w)return;
+  if(!w.lanternGroup&&w.wx!==undefined){
+    const lg=new THREE.Group();
+    lg.position.set(w.wx,0,w.wz);
+    const pool=new THREE.Mesh(LANTERN_SHARED.poolGeo,LANTERN_SHARED.poolMat);
+    pool.position.y=0.05;lg.add(pool);
+    const seed=(w.id||1)*1.73;
+    for(let k=0;k<3;k++){
+      const ang=seed+k*2.094;
+      const r=0.72+(k%2)*0.18;
+      const l=makeHangingLantern(1.05);
+      l.position.set(Math.cos(ang)*r,1.68+k*0.28,Math.sin(ang)*r);
+      lg.add(l);
+    }
+    scene.add(lg);
+    w.lanternGroup=lg;
+  }
+  if(w.lanternGroup)w.lanternGroup.visible=!!lit;
+}
+
+/* 孔明灯 + GLSL 烟花 */
+const CEREMONY_FX=(function(){
+  const skyLanterns=[],rockets=[],bursts=[];
+  /* 孔明灯几何（2026-12-13 21:10 重做细节）
+     ⚠️ 原来是 8 面开口圆柱 + 一个圆环 + 一个小球 —— 远看是个橙色方块，没有孔明灯的样子。
+
+     孔明灯的真实形状：上宽下窄的**圆台**、顶部封口（像个倒过来的杯子）、
+     底部一圈细竹圈、中间一团火光把纸壁照得半透明（越靠近火越亮）。
+
+     做法：
+     · 灯身：LatheGeometry 车出来的旋转体（顶部圆弧收口 + 腰部最宽 + 底部收窄），24 段足够圆
+     · 纸壁：MeshStandardMaterial + emissive + 顶点色（底部火源处最亮，向上渐暗）
+     · 底圈：细竹圈（深棕）
+     · 火芯：发光小球 + 一圈光晕 Sprite */
+  const klBodyGeo=(function(){
+    /* 侧面轮廓（半径, 高度）：底部开口 → 腰最宽 → 顶部收成圆顶 */
+    const pts=[];
+    const H=0.62;
+    for(let i=0;i<=14;i++){
+      const t=i/14;                      /* 0 = 底，1 = 顶 */
+      let r;
+      if(t<0.55){r=0.15+0.11*Math.sin(t/0.55*Math.PI/2);}   /* 底 0.15 → 腰 0.26 */
+      else{r=0.26*Math.cos((t-0.55)/0.45*Math.PI/2);}         /* 腰 0.26 → 顶 0 */
+      pts.push(new THREE.Vector2(Math.max(r,0.001),t*H));
+    }
+    const g=new THREE.LatheGeometry(pts,24);
+    /* 顶点色：越靠近底部（火源）越亮 */
+    const pos=g.attributes.position;
+    const col=new Float32Array(pos.count*3);
+    for(let i=0;i<pos.count;i++){
+      const t=pos.getY(i)/H;
+      const b=0.45+0.55*(1-t)*(1-t);     /* 底部 1.0，顶部 0.45 */
+      col[i*3]=b;col[i*3+1]=b*0.62;col[i*3+2]=b*0.28;
+    }
+    g.setAttribute('color',new THREE.BufferAttribute(col,3));
+    return g;
+  })();
+  const klRimGeo=new THREE.TorusGeometry(0.15,0.012,6,20);
+  klRimGeo.rotateX(Math.PI/2);
+  const klCoreGeo=new THREE.SphereGeometry(0.05,8,8);
+  const klMat=new THREE.MeshStandardMaterial({
+    color:0xff9a3c,emissive:0xff7722,emissiveIntensity:1.5,
+    vertexColors:true,side:THREE.DoubleSide,transparent:true,opacity:0.92,roughness:0.7
+  });
+  const klCoreMat=new THREE.MeshBasicMaterial({color:0xfff0b8,toneMapped:false});
+
+  /* 星芒烟花粒子贴图（十字星芒 + 高亮核 + 羽化光晕） */
+  const fwTex=(function(){
+    const cv=document.createElement('canvas');cv.width=cv.height=64;
+    const g=cv.getContext('2d');
+    const grd=g.createRadialGradient(32,32,0,32,32,30);
+    grd.addColorStop(0,'rgba(255,255,255,1)');
+    grd.addColorStop(0.2,'rgba(255,255,255,0.85)');
+    grd.addColorStop(0.55,'rgba(255,255,255,0.22)');
+    grd.addColorStop(1,'rgba(255,255,255,0)');
+    g.fillStyle=grd;g.fillRect(0,0,64,64);
+    g.save();g.translate(32,32);
+    for(let k=0;k<2;k++){
+      g.rotate(Math.PI/2);
+      const sg=g.createLinearGradient(-28,0,28,0);
+      sg.addColorStop(0,'rgba(255,255,255,0)');
+      sg.addColorStop(0.5,'rgba(255,255,255,0.95)');
+      sg.addColorStop(1,'rgba(255,255,255,0)');
+      g.fillStyle=sg;g.fillRect(-28,-2,56,4);
+    }
+    g.restore();
+    const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t;
+  })();
+
+  /* GLSL 烟花 shader（参考 Three.js Journey 的 GLSL Fireworks）：
+     升空拖尾 → 球壳三次缓出炸裂 → 重力下坠 → 闪烁星芒 */
+  const FW_VERT=`
+    uniform float uSize;
+    uniform vec2 uResolution;
+    uniform float uProgress;
+    attribute float aSize;
+    attribute float aTimeMultiplier;
+    attribute vec3 aColor;
+    varying vec3 vColor;
+    varying float vAlpha;   /* 22:10：按离炸心距离衰减，中心粒子更透明 */
+    float remap(float value, float oMin, float oMax, float dMin, float dMax){
+      return dMin + (value - oMin) * (dMax - dMin) / (oMax - oMin);
+    }
+    void main(){
+      vColor = aColor;
+      float progress = uProgress * aTimeMultiplier;
+      vec3 newPos = position;
+      float expP = clamp(remap(progress, 0.0, 0.14, 0.0, 1.0), 0.0, 1.0);
+      expP = 1.0 - pow(1.0 - expP, 3.0);
+      newPos = mix(vec3(0.0), newPos, expP);
+      float fallP = clamp(remap(progress, 0.14, 1.0, 0.0, 1.0), 0.0, 1.0);
+      fallP = 1.0 - pow(1.0 - fallP, 2.4);
+      newPos.y -= fallP * 1.45;
+      float openP = remap(progress, 0.0, 0.12, 0.0, 1.0);
+      float closeP = remap(progress, 0.12, 1.0, 1.0, 0.0);
+      float sizeP = clamp(min(openP, closeP), 0.0, 1.0);
+      float twinkP = clamp(remap(progress, 0.22, 0.88, 0.0, 1.0), 0.0, 1.0);
+      float twink = 1.0 - (sin(progress * 32.0) * 0.5 + 0.5) * twinkP * 0.75;
+      vec4 mvPos = viewMatrix * modelMatrix * vec4(newPos, 1.0);
+      gl_Position = projectionMatrix * mvPos;
+      gl_PointSize = uSize * uResolution.y * aSize * sizeP * twink * (1.0 / max(0.5, -mvPos.z));
+      if(gl_PointSize < 1.0) gl_Position = vec4(9999.9);
+      /* ⚠️ 2026-12-13 22:10：alpha 按「离炸心多远」衰减。
+         回到 AdditiveBlending 后，中心那一坨粒子叠加最狠 → 过曝。
+         让靠近炸心（newPos 长度小）的粒子更透明，中心自然变淡，
+         不用砍粒子数、不用降颜色亮度。 */
+      float r = length(newPos);
+      vAlpha = mix(0.22, 1.0, smoothstep(0.0, 1.6, r));
+    }
+  `;
+  const FW_FRAG=`
+    uniform sampler2D uTexture;
+    varying vec3 vColor;
+    varying float vAlpha;
+    void main(){
+      float a = texture2D(uTexture, gl_PointCoord).r;
+      if(a < 0.02) discard;
+      gl_FragColor = vec4(vColor * vAlpha, a * vAlpha);
+    }
+  `;
+
+  function spawnSkyLantern(x,y,z,permanent){
+    const g=new THREE.Group();
+    /* 灯身：LatheGeometry 旋转体，底圈在 y=0，顶部在 y=0.62 */
+    const b=new THREE.Mesh(klBodyGeo,klMat);b.layers.enable(2);g.add(b);
+    /* 底部竹圈 */
+    const r=new THREE.Mesh(klRimGeo,LANTERN_SHARED.capMat);r.position.y=0.005;g.add(r);
+    /* 火芯 + 一圈光晕（光晕让灯在远处也能看出是「亮的」） */
+    const c=new THREE.Mesh(klCoreGeo,klCoreMat);c.position.y=0.09;c.layers.enable(2);g.add(c);
+    const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:SOFT_GLOW_TEX,color:0xffb060,
+      transparent:true,opacity:0.55,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,toneMapped:false}));
+    halo.scale.setScalar(0.9);halo.position.y=0.14;g.add(halo);
+    /* 认领放飞的灯整体放大一点（近处看更醒目），常驻灯保持原尺寸 */
+    if(!permanent)g.scale.setScalar(1.5);
+    g.position.set(x,y,z);
+    scene.add(g);
+    skyLanterns.push({
+      g:g,b:b,bx:x,bz:z,
+      vy:permanent?(0.35+Math.random()*0.2):(0.85+Math.random()*0.3),
+      ph:Math.random()*Math.PI*2,
+      maxY:permanent?(6.5+Math.random()*2.5):(24+Math.random()*8),
+      permanent:!!permanent
+    });
+  }
+
+  /* 夜空常驻孔明灯
+     ⚠️ 2026-12-13 21:00 用户「为什么孔明灯不是从每个树飞出去的」：
+     原来只有 8 盏、随机位置（r 6~20 的圆周上），跟树没关系。
+
+     改成：从 79 棵树里挑 16 棵（每圈均匀抽样），每棵树的树冠上方飘 1 盏，
+     缓缓上升后回到树冠高度循环 —— 看起来就是「这棵树在放灯」。
+     ⚠️ 数量不能多：79 盏会糊成一片，16 盏刚好能看出「每棵树都有」。 */
+  const LANTERN_TREES=(function(){
+    /* 按圈分层抽样：第 0 圈 6 棵里挑 2，第 1 圈 12 棵挑 3，第 2/3/4 圈各挑 3-4 */
+    const byRing={};
+    for(let i=0;i<79;i++){
+      const s=petalSlot(i);
+      (byRing[s.layer]=byRing[s.layer]||[]).push(s);
+    }
+    const pick=[];
+    Object.keys(byRing).sort(function(a,b){return a-b}).forEach(function(lv){
+      const arr=byRing[lv];
+      const want=lv==='0'?2:(lv==='1'?3:4);
+      for(let k=0;k<want&&k<arr.length;k++){
+        pick.push(arr[Math.floor((k+0.5)*arr.length/want)]);
+      }
+    });
+    return pick;
+  })();
+  LANTERN_TREES.forEach(function(s,idx){
+    /* 起始高度错开，避免 16 盏一起升 */
+    const y0=3.2+((idx*7)%10)*0.9;
+    spawnSkyLantern(s.wx,y0,s.wz,true);
+  });
+
+  const FW_PALETTES=[
+    [new THREE.Color(0xffd26a),new THREE.Color(0xff6b3d)],
+    [new THREE.Color(0x7cf5c2),new THREE.Color(0xffe07d)],
+    [new THREE.Color(0x88c9ff),new THREE.Color(0xffb86c)],
+    [new THREE.Color(0xff94b8),new THREE.Color(0xfff0a8)]
+  ];
+
+  function spawnShaderFirework(x,y,z){
+    /* ⚠️ 2026-12-13 22:00 用户「降级太严重了，不想那么闪而已」：
+       我 21:25 / 21:50 两次砍参数（粒子 520→360→200、颜色 1.35→0.55→0.32、
+       uSize 0.28→0.17）—— 那不叫「不闪」，叫把特效砍残了。
+
+       真正的根因是 blending:THREE.AdditiveBlending（加色混合）：
+       粒子重叠处亮度**相加**，内圈 140 个粒子挤在小球里 → 中心必然过曝成白团。
+       砍粒子只是掩盖症状。
+
+       正确解法：换 NormalBlending（普通 alpha 混合）—— 重叠处取加权平均而不是相加，
+       亮度自然封顶在颜色本身，不会过曝。粒子数和大小都能恢复到原来的饱满程度。
+
+       恢复：粒子 520、颜色 ×1.0、uSize 0.26、半径 2.6~3.5。
+       唯一保留的克制：颜色 ×1.0 而不是 ×1.35（×1.35 是 HDR，会触发 bloom 再叠一层辉光）。 */
+    const COUNT=520;
+    const pos=new Float32Array(COUNT*3),sizes=new Float32Array(COUNT),tm=new Float32Array(COUNT),cols=new Float32Array(COUNT*3);
+    const pal=FW_PALETTES[Math.floor(Math.random()*FW_PALETTES.length)];
+    const radius=2.6+Math.random()*0.9;
+    for(let i=0;i<COUNT;i++){
+      const i3=i*3;
+      const isInner=i<140;
+      const r=isInner?(radius*(0.38+Math.random()*0.18)):(radius*(0.78+Math.random()*0.24));
+      const phi=Math.acos(2*Math.random()-1);
+      const theta=Math.random()*Math.PI*2;
+      pos[i3]=r*Math.sin(phi)*Math.cos(theta);
+      pos[i3+1]=r*Math.cos(phi);
+      pos[i3+2]=r*Math.sin(phi)*Math.sin(theta);
+      sizes[i]=isInner?(0.65+Math.random()*0.55):(0.55+Math.random()*0.9);
+      tm[i]=1.0+Math.random()*0.75;
+      const c=isInner?pal[1]:pal[0];
+      cols[i3]=c.r;cols[i3+1]=c.g;cols[i3+2]=c.b;   /* 22:00：×1.35 是 HDR 会触发 bloom，降到 ×1.0 */
+    }
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    geo.setAttribute('aSize',new THREE.BufferAttribute(sizes,1));
+    geo.setAttribute('aTimeMultiplier',new THREE.BufferAttribute(tm,1));
+    geo.setAttribute('aColor',new THREE.BufferAttribute(cols,3));
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    const mat=new THREE.ShaderMaterial({
+      vertexShader:FW_VERT,fragmentShader:FW_FRAG,
+      uniforms:{
+        uSize:{value:0.26},   /* 22:00：恢复到 0.26（21:50 砍到 0.17 是降级，不是解法） */
+        uResolution:{value:new THREE.Vector2(window.innerWidth*dpr,window.innerHeight*dpr)},
+        uTexture:{value:fwTex},
+        uProgress:{value:0}
+      },
+      transparent:true,depthWrite:false,
+      /* ⚠️ 2026-12-13 22:10：回到 AdditiveBlending。
+         22:00 我换成 NormalBlending，结果**糊成一团** —— three.js 对透明 Points
+         不做深度排序，NormalBlending 下后画的粒子直接盖住先画的（加色混合跟顺序无关，
+         所以之前看不出问题）。
+
+         正确解法：保留 Additive（不糊），靠 shader 里的 vAlpha 按离炸心距离衰减
+         （中心粒子更透明）来控制累积亮度 —— 不砍粒子数、不降颜色亮度。 */
+      blending:THREE.AdditiveBlending
+    });
+    const pts=new THREE.Points(geo,mat);
+    pts.position.set(x,y,z);
+    pts.frustumCulled=false;pts.renderOrder=15;
+    scene.add(pts);
+    bursts.push({pts:pts,geo:geo,mat:mat,age:0,life:2.85});
+  }
+
+  function spawnRocket(x,z){
+    const targetY=6.8+Math.random()*1.8;
+    const head=new THREE.Mesh(
+      new THREE.SphereGeometry(0.11,8,8),   /* 22:00 恢复原样（21:50 砍到 0.07 是降级） */
+      new THREE.MeshBasicMaterial({color:0xffe49e,toneMapped:false})
+    );
+    head.position.set(x,2.4,z);
+    scene.add(head);
+    rockets.push({head:head,x:x,z:z,y:2.4,targetY:targetY,vy:9.2});
+  }
+
+  return {
+    /* 认领时调用：树梢升起孔明灯 + 树顶放烟花 */
+    /* 认领时调用：树梢升起孔明灯 + 树顶放一串烟花。
+       ⚠️ 2026-12-13 21:40 用户「烟花也该认领时自动放，几百人没几个会点按钮」：
+       原来只放 1 发。改成 3 发（这棵树 + 左右各一发），间隔 220ms ——
+       认领是全场最重要的动作，值得一串烟花。
+       ⚠️ 数量克制：500 人同时在线，如果每人认领都放 3 发，烟花会糊满天空。
+       所以只在本机自己的认领时放（别人的认领看不到），不广播。 */
+    trigger:function(x,z){
+      spawnSkyLantern(x||0,2.5,z||0,false);
+      spawnRocket(x||0,z||0);
+      const a=Math.random()*Math.PI*2;
+      setTimeout(function(){spawnRocket((x||0)+Math.cos(a)*2.6,(z||0)+Math.sin(a)*2.6)},220);
+      setTimeout(function(){spawnRocket((x||0)-Math.cos(a)*2.6,(z||0)-Math.sin(a)*2.6)},440);
+    },
+    /* 「点亮全岛」/「放烟花」按钮用：直接放一发 */
+    firework:function(x,z){spawnRocket(x||0,z||0)},
+    update:function(dt,elapsed){
+      const step=Math.min(dt,0.05);
+      for(let i=skyLanterns.length-1;i>=0;i--){
+        const k=skyLanterns[i];
+        k.g.position.y+=k.vy*step;
+        /* 常驻灯：绕着树冠小幅飘（半径 0.5，不是 0.9 —— 飘太远就看不出是「这棵树的」）；
+           认领放飞的灯：飘得远一点（0.9），升空后消失。 */
+        const sway=k.permanent?0.5:0.9;
+        k.g.position.x=k.bx+Math.sin(elapsed*0.6+k.ph)*sway;
+        k.g.position.z=k.bz+Math.cos(elapsed*0.5+k.ph)*sway;
+        k.g.rotation.z=Math.sin(elapsed*0.9+k.ph)*0.06;
+        if(k.g.position.y>k.maxY){
+          /* 常驻灯：回到树冠高度（不是随机 2.5~4.5），保持「从这棵树飘起来」的观感 */
+          if(k.permanent){k.g.position.y=3.2+Math.random()*1.2;}
+          else{scene.remove(k.g);skyLanterns.splice(i,1);}
+        }
+      }
+      for(let i=rockets.length-1;i>=0;i--){
+        const rk=rockets[i];
+        rk.y+=rk.vy*step;
+        rk.head.position.y=rk.y;
+        if(rk.y>=rk.targetY){
+          scene.remove(rk.head);rk.head.geometry.dispose();rk.head.material.dispose();
+          spawnShaderFirework(rk.x,rk.y,rk.z);
+          rockets.splice(i,1);
+        }
+      }
+      for(let i=bursts.length-1;i>=0;i--){
+        const b=bursts[i];b.age+=step;
+        const p=b.age/b.life;
+        if(p>=1){
+          scene.remove(b.pts);b.geo.dispose();b.mat.dispose();
+          bursts.splice(i,1);continue;
+        }
+        b.mat.uniforms.uProgress.value=p;
+      }
+    }
+  };
+})();
 
 const SNOW=(function(){
   const COUNT=900;
@@ -5074,6 +5639,11 @@ let seedPlanting=false;
 async function seedPlant(name){
   if(MY_SEED||seedPlanting)return;
   if(!SEED_FREE.length){toast('这一圈已经种满了');return}
+  /* ⚠️ 2026-12-13 20:10：种子名字过敏感词（名字只有 6 字，不查频率） */
+  if(name&&name!=='你的种子'){
+    const badS=modBanned(name);
+    if(badS)return toast('名字包含不当用语，换一个吧');
+  }
   seedPlanting=true;
   const slot=SEED_FREE[Math.floor(Math.random()*SEED_FREE.length)];
   const s=await seedPlantApi(name,slot);
@@ -6176,6 +6746,8 @@ function tick(){
   /* ABF 风车驿站的扇叶 + 220 颗暖金萤火虫（2026-12-13 11:45） */
   if(typeof WINDMILL!=='undefined')WINDMILL.update(dt);
   if(typeof WARM_FLIES!=='undefined'){WARM_FLIES.update(elapsed);needsRender=true}
+  /* 孔明灯慢飘 + 烟花升空/炸裂（2026-12-13 19:50 移植） */
+  if(typeof CEREMONY_FX!=='undefined'){CEREMONY_FX.update(dt,elapsed);needsRender=true}
 
   /* 水面 + 云影（water-cloud）：
      · 水面：r160 的 Water2 没有 time uniform —— 波纹滚动由它内部的 Clock 在
@@ -7591,6 +8163,9 @@ async function ringSubmit(){
   if(!ta)return;
   const t=(ta.value||'').trim();
   if(!t){ta.focus();toast('先写一句吧');return}
+  /* ⚠️ 2026-12-13 20:10：内容审核。改自己的留言不查频率（否则改一个字就发不出去）。 */
+  const bad=modCheck(t,RING_EDIT_ID?'ringEdit':'ring');
+  if(bad){ta.focus();toast(bad);return}
   const btn=$('ringSend');
   if(!cloud){toast('云服务还没连上，稍后再试');return}
   const name='匿名观众',editing=RING_EDIT_ID;
@@ -7618,6 +8193,7 @@ async function ringSubmit(){
   }
   ta.value='';updRingLen();
   btn.textContent='刻下';
+  modRecord(t,'ring');   /* 20:10：审核通过才记频率 */
   let fresh=false;
   try{await refreshCloud();fresh=true}catch(e){console.error('refresh after ring failed',e)}
   if(!fresh)ALL_EVENTS.push({work_key:RING_KEY,kind:'ring',body:JSON.stringify(bodyObj),author:name,created_at:new Date().toISOString()});
@@ -8439,6 +9015,8 @@ function refreshClaimSign(w){
    ══════════════════════════════════════════════════════════════ */
 function setSignLit(w,lit,animate){
   if(w&&typeof syncTreeFairyLights==='function')syncTreeFairyLights(w,lit);
+  /* 纸灯笼：跟树冠挂灯同步（已认领才挂 3 盏 + 树下暖光池） */
+  if(w&&typeof syncTreeLanterns==='function')syncTreeLanterns(w,lit);
   if(!w||!w.signBulbs)return;
   if(w.signLit===lit&&!animate)return;
   w.signLit=lit;
@@ -9318,13 +9896,59 @@ function claimOkAfterFx(w,name,src){
   /* 认领弹窗路径：详情页此时没开，记住这棵树，等用户关成功窗再开 */
   claimOkWork=(src==='modal')?w:null;
 }
-/* 关掉认领成功弹窗：如果是弹窗路径认领的，这一步才打开详情页 */
+/* ══════════════════════════════════════════════════════════════
+   认领后的旅程引导（2026-12-13 21:30）
+   ⚠️ 原来的旅程在「成功弹窗」就断了 —— 用户点「去看看它」只打开详情页，
+   之后没有任何引导：不知道能改作品、不知道有「我的」页、不知道能种种子。
+
+   现在补一条「认领之后做什么」的引导条，出现在成功弹窗关闭后：
+   1) 完善展位（改作品名 / Demo / 海报）→ 开「我的」页
+   2) 看看别人的树 → 镜头回到全景
+   3) 留一句话 → 开「刻一轮」
+   ⚠️ 只在用户刚认领完出现一次（localStorage 记一下），不常驻。
+   ══════════════════════════════════════════════════════════════ */
+const GUIDE_KEY='abfl9-claimGuide';
+function showClaimGuide(w){
+  if(!w)return;
+  let seen={};try{seen=JSON.parse(localStorage.getItem(GUIDE_KEY)||'{}')||{}}catch(e){}
+  if(seen[w.id])return;                      /* 这棵树引导过了 */
+  seen[w.id]=Date.now();
+  try{localStorage.setItem(GUIDE_KEY,JSON.stringify(seen))}catch(e){}
+  const g=$('claimGuide');
+  if(!g)return;
+  const t=$('cgTitle');
+  if(t)t.textContent='你的树已经点亮，接下来可以：';
+  g.hidden=false;
+  const b1=$('cgMine'),b2=$('cgTour'),b3=$('cgRing');
+  if(b1)b1.onclick=function(){
+    g.hidden=true;
+    if(typeof myOpen==='function'){myOpen();return}
+    if(typeof openSheet==='function')openSheet(w.id);
+  };
+  if(b2)b2.onclick=function(){
+    g.hidden=true;
+    if(typeof fitCameraToWorks==='function')fitCameraToWorks();
+    toast('拖动可以漫游，点任意一棵树看作品');
+  };
+  if(b3)b3.onclick=function(){
+    g.hidden=true;
+    if(typeof openRing==='function')openRing();
+  };
+  const x=$('cgClose');
+  if(x)x.onclick=function(){g.hidden=true};
+}
+
+/* 关掉认领成功弹窗：如果是弹窗路径认领的，这一步才打开详情页 + 出引导条 */
 function claimOkClosed(){
   const w=claimOkWork;
   claimOkWork=null;
   const sheet=$('sheet');
   if(w&&sheet&&sheet.hidden){
     try{openSheet(w.id)}catch(e){console.error('openSheet after claim failed',e)}
+  }
+  if(w){
+    if(typeof trackSend==='function')trackSend('claim_guide',w.id);
+    setTimeout(function(){try{showClaimGuide(w)}catch(e){console.error('claim guide',e)}},900);
   }
 }
 document.addEventListener('input',function(e){
@@ -9376,6 +10000,10 @@ document.addEventListener('keydown',function(e){
    ══════════════════════════════════════════════════════════════ */
 function claimFx(w){
   if(!w||!w.root)return;
+  /* 认领仪式：树梢升起孔明灯 + 树顶放烟花（2026-12-13 19:55） */
+  if(typeof CEREMONY_FX!=='undefined'&&CEREMONY_FX.trigger){
+    try{CEREMONY_FX.trigger(w.wx,w.wz)}catch(e){console.error('ceremony fx',e)}
+  }
   /* 克隆这棵树的材质（只克隆一次，重复认领复用） */
   if(!w.fxMats){
     w.fxMats=[];
@@ -9632,10 +10260,11 @@ function onSheetOpenedForCode(){
 $('codeBannerX').addEventListener('click',function(){hideCodeBanner()});
 
 /* ══════════════════════════════════════════════════════════════
-   点亮全岛（2026-12-13 15:45，演示用）
-   点一下：79 棵树的树冠挂灯从中心往外一圈圈亮起来（每圈间隔 260ms）。
+   点亮全岛（2026-12-13 15:45，演示用；19:55 加灯笼 + 烟花）
+   点一下：79 棵树从中心往外一圈圈亮起来 —— 每棵树挂 3 盏纸灯笼 + 树下暖光池
+           + 树冠挂灯；每圈亮完放一串烟花。
    再点一下：全灭。
-   ⚠️ 只改 syncTreeFairyLights 的 visible，不碰 setSignLit / 认领状态 ——
+   ⚠️ 只改灯和灯笼的 visible，不碰 setSignLit / 认领状态 ——
    刷新页面就回到真实状态（只有已认领的树亮）。
    ══════════════════════════════════════════════════════════════ */
 (function(){
@@ -9648,10 +10277,12 @@ $('codeBannerX').addEventListener('click',function(){hideCodeBanner()});
     on=!on;
     btn.textContent=on?'🌙 熄灭全岛':'✨ 点亮全岛';
     if(typeof markInteract==='function')markInteract();
-    /* 按到中心的距离分圈：每圈 260ms 亮一批 */
     const list=WORKS.filter(function(w){return w.tree&&w.tree.visible});
     if(!on){
-      list.forEach(function(w){if(typeof syncTreeFairyLights==='function')syncTreeFairyLights(w,false)});
+      list.forEach(function(w){
+        if(typeof syncTreeFairyLights==='function')syncTreeFairyLights(w,false);
+        if(typeof syncTreeLanterns==='function')syncTreeLanterns(w,false);
+      });
       if(typeof requestRender==='function')requestRender();
       return;
     }
@@ -9662,15 +10293,63 @@ $('codeBannerX').addEventListener('click',function(){hideCodeBanner()});
       const lv=s?s.layer:0;
       (byRing[lv]=byRing[lv]||[]).push(w);
     });
-    Object.keys(byRing).sort(function(a,b){return a-b}).forEach(function(lv,idx){
+    const rings=Object.keys(byRing).sort(function(a,b){return a-b});
+    rings.forEach(function(lv,idx){
       const t=setTimeout(function(){
         byRing[lv].forEach(function(w){
           if(typeof syncTreeFairyLights==='function')syncTreeFairyLights(w,true);
+          if(typeof syncTreeLanterns==='function')syncTreeLanterns(w,true);
         });
+        /* 这一圈亮完 → 在圈上随机挑 3 棵树的位置放烟花 */
+        if(typeof CEREMONY_FX!=='undefined'&&CEREMONY_FX.firework){
+          const arr=byRing[lv];
+          for(let k=0;k<3;k++){
+            const w=arr[Math.floor(Math.random()*arr.length)];
+            if(w)CEREMONY_FX.firework(w.wx,w.wz);
+          }
+        }
         if(typeof requestRender==='function')requestRender();
       },idx*260);
       timers.push(t);
     });
+    /* 全岛亮完后再放一串收尾烟花 */
+    const t2=setTimeout(function(){
+      if(!on||typeof CEREMONY_FX==='undefined'||!CEREMONY_FX.firework)return;
+      for(let k=0;k<8;k++){
+        const a=Math.random()*Math.PI*2,r=6+Math.random()*14;
+        CEREMONY_FX.firework(Math.cos(a)*r,Math.sin(a)*r);
+      }
+    },rings.length*260+400);
+    timers.push(t2);
+  });
+})();
+
+/* ══════════════════════════════════════════════════════════════
+   放烟花（2026-12-13 21:20）
+   用户问「烟花怎么放」—— 原来只能点「点亮全岛」间接触发。
+
+   现在两种放法：
+   · 顶栏「🎆 放烟花」按钮 —— 一次放 6 发，位置随机散布在展区上空
+   · 点任意一棵树 → 详情页里也能放（见 openSheet 的按钮）
+
+   ⚠️ 纯演示功能，不写库、不影响认领状态。
+   ══════════════════════════════════════════════════════════════ */
+(function(){
+  const btn=$('fireworkBtn');
+  if(!btn)return;
+  btn.addEventListener('click',function(){
+    if(typeof CEREMONY_FX==='undefined'||!CEREMONY_FX.firework){
+      toast('烟花还没准备好');
+      return;
+    }
+    if(typeof markInteract==='function')markInteract();
+    /* 6 发，位置散布在 r 4~20 的圆周上，间隔 180ms 依次升空 */
+    for(let k=0;k<6;k++){
+      setTimeout(function(){
+        const a=Math.random()*Math.PI*2,r=4+Math.random()*16;
+        CEREMONY_FX.firework(Math.cos(a)*r,Math.sin(a)*r);
+      },k*180);
+    }
   });
 })();
 

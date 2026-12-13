@@ -901,7 +901,9 @@ async function apiEvents(res, url) {
 const TRACK_KINDS = [
   'pageview', 'load_fail', 'claim_ok', 'claim_fail', 'error',
   /* 转化漏斗：看展 → 点树 → 认领 → 成功窗 → 进社区 → 我的 */
-  'enter_seed', 'tree_open', 'claim_open', 'ok_view', 'community_open', 'my_open'
+  'enter_seed', 'tree_open', 'claim_open', 'ok_view', 'community_open', 'my_open',
+  /* 2026-12-13 21:30：认领后的旅程引导条展示（原来认领完旅程就断了） */
+  'claim_guide'
 ];
 const TRACK_PREFIX = 'abf-island-track-v1:';   /* 加盐，免得拿彩虹表反推 IP */
 

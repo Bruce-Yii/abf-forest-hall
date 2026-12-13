@@ -39,3 +39,5 @@ qa-pw/
 .env.*
 
 *.manual-*
+
+zhouhao-patch/
