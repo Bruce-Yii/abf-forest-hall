@@ -4282,8 +4282,8 @@ let proto=null;
 let curT=null;
 
 /* 3D 树牌：木桩 + 朝向相机的牌面 */
-const signPostMat=new THREE.MeshStandardMaterial({color:0x6b4a32,roughness:0.9});
-const signFrameMat=new THREE.MeshStandardMaterial({color:0x4a3525,roughness:0.86});
+const signPostMat=new THREE.MeshStandardMaterial({color:0x2a3a30,roughness:0.9});
+const signFrameMat=new THREE.MeshStandardMaterial({color:0x1b2a22,roughness:0.9});
 const signPostGeo=new THREE.CylinderGeometry(0.052,0.072,1,8);
 signPostGeo.translate(0,0.5,0);
 const signBoardGeo=new THREE.BoxGeometry(1.16,0.54,0.10);
@@ -4483,24 +4483,24 @@ function makeSignTexture(w){
   /* ⚠️ 2026-12-13 09:25 提亮：原来 #1a2e24→#14231c 太暗，
      跟夜景地面融成一片，看不出是牌子（用户：「树牌是黑的，看不见都」）。
      改成暖木色：比地面亮两档，在深绿地面上能一眼看出是一块牌子。 */
-  g.fillStyle='#3a2c1c';g.fillRect(0,0,SIGN_W,SIGN_H);
+  g.fillStyle='#111f18';g.fillRect(0,0,SIGN_W,SIGN_H);
   const bodyGrad=g.createLinearGradient(0,0,SIGN_W,0);
-  bodyGrad.addColorStop(0,'#5c4a34');
-  bodyGrad.addColorStop(1,'#4a3b28');
+  bodyGrad.addColorStop(0,'#1e362b');
+  bodyGrad.addColorStop(1,'#132419');
   g.fillStyle=bodyGrad;
   roundRectPath(g,0,0,SIGN_W,SIGN_H,SIGN_BODY_R);
   g.fill();
   /* 顶部 2px 暖金细线（金属包边的高光）：裁在圆角牌面内，四角不留头。
      ⚠️ 画在边框「之后」—— 边框线宽 7、贴着四边，顶边那 2px 会被 7px 的边框盖住，
      先画的话等于看不见。 */
-  g.strokeStyle=w.isMine?'#ffd27a':'rgba(255,214,130,0.75)';
-  g.lineWidth=7;
+  g.strokeStyle=w.isMine?'rgba(214,232,214,0.72)':'rgba(168,203,181,0.42)';
+  g.lineWidth=3;
   roundRectPath(g,4,4,SIGN_W-8,SIGN_H-8,Math.max(2,SIGN_BODY_R-4));
   g.stroke();
   g.save();
   roundRectPath(g,0,0,SIGN_W,SIGN_H,SIGN_BODY_R);
   g.clip();
-  g.fillStyle='#e9c877';g.fillRect(0,0,SIGN_W,2);
+  g.fillStyle='rgba(184,214,190,0.30)';g.fillRect(0,0,SIGN_W,2);
   g.restore();
   g.textAlign='center';
   const FONT='"PingFang SC","Microsoft YaHei",sans-serif';
@@ -4519,11 +4519,11 @@ function makeSignTexture(w){
 
   /* 第一层：队名（最大） */
   if(team){
-    g.fillStyle='#fffaf0';                                   /* 亮暖白 —— 暖木底上最清楚 */
+    g.fillStyle='#f4f0e4';                                   /* 象牙白 —— 深绿底上最清楚 */
     drawFitAt(g,team,170,58,46);
   }
   /* 第二层：题目 */
-  g.fillStyle='#e8dcc0';
+  g.fillStyle='#a8cbb5';
   if(tl.length===1){
     drawFitAt(g,tl[0],170,team?96:58,30);
   }else{
@@ -4532,7 +4532,7 @@ function makeSignTexture(w){
   }
   /* 第三层：机构 */
   if(org){
-    g.fillStyle='#c9b898';
+    g.fillStyle='#8fa89a';
     drawFitAt(g,org,170,tl.length===1?(team?128:92):(team?138:112),22);
   }
   const t=new THREE.CanvasTexture(c);
@@ -4613,7 +4613,7 @@ function makeSign(w){
      ⚠️ 2026-12-13 09:02：map:null 时 MeshBasicMaterial 默认白色 ——
      分帧建树时贴图晚一帧生成，那一帧牌面渲染成纯白矩形（sign-pro 实测首屏 8 秒内有 6 块）。
      给暖木色底（跟牌面同色系），首屏就不会闪白。贴图生成后 map 会盖掉 color。 */
-  const front=new THREE.MeshBasicMaterial({map:null,toneMapped:false,color:0x54432e});
+  const front=new THREE.MeshBasicMaterial({map:null,toneMapped:false,color:0x16261d});
   const board=new THREE.Mesh(signBoardGeo,[signFrameMat,signFrameMat,signFrameMat,signFrameMat,front,signFrameMat]);
   board.castShadow=true;
   board.userData.workId=w.id;
