@@ -1317,6 +1317,18 @@ const RING_R0=4.3;     // 第一圈半径
 const RING_DR=4.6;     // 圈与圈的间距
 const RING_ARC=4.6;    // 每棵树占的弧长：加大 → 每圈装更少 → 圈数变多 → 反而更宽
 const RING_ZFLAT=0.9;  // z 方向压扁系数
+/* ⚠️ 2026-12-13 21:30 用户「风车应该和之前一样在靠近地图中心的位置」：
+   风车已挪回 (-7.5,0,-6.8) / scale 1.5（底座半径 3.08），它压住 3 棵树。
+   这里把这 3 棵「腾开」——改的是位置，不是缩小风车。
+
+   数值不是估的：.localopt.tmpdir/nudge2.cjs 按真实布局算的，
+   约束 = 树干+土堆+草丛（半径 1.1）不进底座、树间距 ≥3.2、不进广场 r<5.8、
+   不压踏脚石小径、不撞其它建筑、树牌不插进风车、尽量少挡风车。
+   结果：风车被遮挡从 30.3% 降到 11.2%，全局最小树间距 3.98 → 3.27（仍 > 热区直径 1.6）。
+
+   ⚠️ 改 petalSlot 就能让树 / 土堆 / 草丛避让 / 石头避让 / 树牌一起跟着走
+   —— 它们都只读 petalSlot(i)。别去单独改 applyRanking 里的 w.wx/w.wz。 */
+const SLOT_NUDGE={13:[-5.49,-3.11],29:[-11.49,-8.06],30:[-6.7,-10.97]};
 function petalSlot(i){
   let lv=0,start=0,r=RING_R0,cap=10;
   for(;;){
@@ -1329,9 +1341,10 @@ function petalSlot(i){
   // 相邻圈错开半格：后排落在前排两棵树的缝隙里，每棵树都能露出来
   const half=(lv%2)?Math.PI/cap:0;
   const ang=(j/cap)*Math.PI*2+half;
+  const nudge=SLOT_NUDGE[i];
   return {
-    wx:r*Math.cos(ang),
-    wz:r*Math.sin(ang)*RING_ZFLAT,
+    wx:nudge?nudge[0]:r*Math.cos(ang),
+    wz:nudge?nudge[1]:r*Math.sin(ang)*RING_ZFLAT,
     layer:lv,petal:j,angle:ang
   };
 }
@@ -2731,7 +2744,22 @@ const BLOOM=(function(){
        MeshBasicMaterial 换到 Points 上会生成非法的 shader program
        （WebGLProgram VALIDATE_STATUS false，拖动相机就整屏白）。
        所以粒子单独用一个 PointsMaterial 版本的黑材质。 */
-    const darkPointsMat=new THREE.PointsMaterial({color:0x000000,size:0.001,sizeAttenuation:false});
+    const darkPointsMat=new THREE.PointsMaterial({
+      color:0x000000,size:0.001,sizeAttenuation:false,
+      transparent:true,opacity:0,depthWrite:false
+    });
+    /* ⚠️ 2026-12-13 21:30 用户「雪花离远了看是黑色的」—— 上一次修的是雾（fog:false），没解决。
+       实测定位（.localopt.tmpdir/snow-ablate.cjs，1440x900 全景，gl.readPixels 逐粒子）：
+         基线            775 个屏内粒子：变暗 141、变亮 371
+         bloom 关掉      变暗 0   → 只在 bloom 开着时出现
+         雪不进 darkList 变暗 0   → 根因就是这个黑材质
+         雪 size×3       变暗 0   → 只在亚像素时出现（远雪投影 0.81px，p50 1.24px）
+         depthTest / 贴图 / opacity 改动  变暗 138~139 → 与这三项无关
+       机制：原来这个材质是不透明黑色，bloom 通道（半分辨率）里远雪仍然 ≥2px，
+       于是在 bloom 贴图上把夜空挖出一个洞；最终画面 = base + bloom 贴图，
+       远雪自身那点加色贡献远小于洞的损失 → 看着就是黑的。
+       修法：让粒子在 bloom 通道里完全不画（transparent + opacity:0），
+       而不是画成黑色。主通道不受影响，雪照常显示。 */
     /* ⚠️ 2026-12-13 perf：原来每帧 scene.traverse(darken) + scene.traverse(restore) 两次全场景遍历
        （1800+ 个 mesh，每帧还要往 saved[uuid] 里写字符串键再 delete）。改成：
        首次遍历时把「非发光 mesh」缓存成数组，之后每帧只扫这个数组，不再碰 scene。
@@ -3901,20 +3929,12 @@ const islandBuildings=(function(){
    ══════════════════════════════════════════════════════════════ */
 const WINDMILL=(function(){
   const g=new THREE.Group();
-  /* 中心广场侧后方，与南侧码头、中心水杉形成三角构图 */
-  g.position.set(-5.8,0,-5.4);
+  /* 中心广场侧后方，与南侧码头、中心水杉形成三角构图。
+     ⚠️ 2026-12-13 20:00 曾因「风车把树压住了」挪到岛缘 (-28,12)；
+     21:30 用户要求挪回中心原位（点击视角 / 小径视角都要看得到风车）。
+     压树问题改用「把那两棵树腾开」解决，见 applyRanking 里的 SLOT_NUDGE。 */
+  g.position.set(-7.5,0,-6.8);
   g.rotation.y=0.38;
-  /* ⚠️ 2026-12-13 20:00 用户「风车把一个树压住了」：
-     原来在 (-7.5,-6.8)、离中心 10.1，放大 1.5 倍后底座半径 3.08 → 覆盖 r 7.0~13.2，
-     第 1 圈（r=8.9）和第 2 圈（r=13.5）的树都被压住。
-
-     挪到岛缘左前方 (-28, 12)，离中心 30.5：
-     · 覆盖 r 27.4~33.6，最外圈树 r=22.7 + 冠幅 2.7 = 25.4 → 不压树 ✅
-     · 跟灯塔(-26,-28)、风车(28,-20)、木屋(-20,24)、木屋(22,26)、栈桥(0,31) 都不撞
-     · 跟中心水杉、南侧码头还是三角构图（风车在左前、码头在正前、中心树在中间）
-     · 朝向改 0.9：让徽章和叶片正面朝默认视角（相机在 +Z 方向） */
-  g.position.set(-28,0,12);
-  g.rotation.y=0.9;
   g.scale.setScalar(1.5);
 
   const stoneMat=new THREE.MeshStandardMaterial({color:0x3e4c4a,roughness:0.9,flatShading:true});
@@ -4676,9 +4696,18 @@ const CEREMONY_FX=(function(){
     scene.add(g);
     skyLanterns.push({
       g:g,b:b,bx:x,bz:z,
-      vy:permanent?(0.35+Math.random()*0.2):(0.85+Math.random()*0.3),
+      /* ⚠️ 2026-12-13 22:20 用户「孔明灯升的高度不对，太低了」：
+         实测（.localopt.tmpdir/lantern-range.cjs，1440x900 全景）：
+         · 树高只有 3.0~3.9，屏幕内能升到 y=18~28（顶栏以下），云层在 y=55
+         · 原来的 maxY 是 6.5~9.0 —— 灯刚过树梢就回头，实际只能升 3~5 个单位
+         · 起始高度 y0 = 3.2 + ((idx*7)%10)*0.9 最大到 11.3，**5 盏开局就超过 maxY 被立刻重置**，
+           所以 18 盏里有 9 盏卡在 3.2~4.5
+         改：maxY 提到 15~21（离树梢 11~17 个单位，仍远低于云层 55），
+         速度 0.35~0.55 → 0.5~0.8，让它真的飘得起来。
+         ⚠️ 起始高度 y0 也要压低（见下面 LANTERN_TREES），否则还是开局就被重置。 */
+      vy:permanent?(0.5+Math.random()*0.3):(0.85+Math.random()*0.3),
       ph:Math.random()*Math.PI*2,
-      maxY:permanent?(6.5+Math.random()*2.5):(24+Math.random()*8),
+      maxY:permanent?(15+Math.random()*6):(24+Math.random()*8),
       permanent:!!permanent
     });
   }
@@ -4708,8 +4737,11 @@ const CEREMONY_FX=(function(){
     return pick;
   })();
   LANTERN_TREES.forEach(function(s,idx){
-    /* 起始高度错开，避免 16 盏一起升 */
-    const y0=3.2+((idx*7)%10)*0.9;
+    /* 起始高度错开，避免 16 盏一起升。
+       ⚠️ 2026-12-13 22:20：原来 y0 = 3.2 + ((idx*7)%10)*0.9 最大到 11.3，
+       超过 maxY（当时 6.5~9.0）→ 开局第一帧就被重置回去。
+       现在 maxY 是 15~21，y0 压到 3.2~8.5（树梢 3.0~3.9 之上），保证开局都还在上升。 */
+    const y0=3.2+((idx*7)%10)*0.59;
     spawnSkyLantern(s.wx,y0,s.wz,true);
   });
 
@@ -4852,7 +4884,15 @@ const CEREMONY_FX=(function(){
 })();
 
 const SNOW=(function(){
-  const COUNT=900;
+  /* ⚠️ 2026-12-13 22:25 用户「雪有点少」：
+     实测（.localopt.tmpdir/snow-count.cjs，1440x900 全景）：
+       COUNT=900   屏内 788，投影 ≥1.5px（看得清）209    update 0.066ms/帧
+       COUNT=1800  屏内 1580，≥1.5px 417（翻倍）        update 0.132ms/帧
+       COUNT=2700  屏内 2386，≥1.5px 609               update 0.204ms/帧
+     粒子中位投影只有 1.23px —— 900 个里近八成是亚像素，看着就少。
+     取 1800：看得清的翻倍，开销仍是 16.7ms 帧预算的 0.8%，CPU 侧无压力。
+     ⚠️ 只加数量，size / opacity / 贴图 / 混合方式一个没动 —— 之前调好的观感不变。 */
+  const COUNT=1800;
   const BOUNDS={yMin:-2,yMax:26,xRange:60,zRange:60};
   const geo=new THREE.BufferGeometry();
   const pos=new Float32Array(COUNT*3);
