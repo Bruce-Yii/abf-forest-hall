@@ -38,7 +38,11 @@ const PORT = Number(process.env.PORT || 8788);
 const HASH_PREFIX = 'abf-island-claim-v1:';
 const TREE_MAX = 6;   /* 一棵树最多几个人挂名 */
 
-/* 连接串：优先环境变量，其次 .env 文件，最后默认本机 */
+/* 连接串：优先环境变量，其次 .env 文件。
+   ⚠️ 2026-12-13 16:00：原来最后 fallback 到硬编码的 `postgres:123456` ——
+   仓库转公开后任何人能看到这个密码。改成读不到就退出，必须显式配置。
+   本机开发：在项目根建 .env 写 DATABASE_URL=postgresql://用户:密码@127.0.0.1:5432/库名
+   （.env 已经在 .gitignore 里）。 */
 function loadDatabaseUrl() {
   if (process.env.DATABASE_URL) return process.env.DATABASE_URL;
   const envFile = path.join(__dirname, '.env');
@@ -46,7 +50,10 @@ function loadDatabaseUrl() {
     const m = /^DATABASE_URL\s*=\s*(.+)$/m.exec(fs.readFileSync(envFile, 'utf8'));
     if (m) return m[1].trim();
   }
-  return 'postgresql://postgres:123456@127.0.0.1:5432/abf_forest';
+  console.error('\n[FATAL] 没找到数据库连接串。\n' +
+    '  方式一：环境变量  set DATABASE_URL=postgresql://用户:密码@主机:5432/库名\n' +
+    '  方式二：项目根建 .env 文件，写一行 DATABASE_URL=postgresql://用户:密码@主机:5432/库名\n');
+  process.exit(1);
 }
 const DATABASE_URL = loadDatabaseUrl();
 
@@ -147,8 +154,53 @@ async function initDb() {
       created_at BIGINT NOT NULL
     );
     CREATE INDEX IF NOT EXISTS idx_uploads_work ON uploads(work_key);
+    /* 观众种子（2026-12-13）：没作品的人（观众/嘉宾/机构）种的种子。
+       ⚠️ 落库，不落 localStorage —— 换设备要能找回，运营要能出数。
+
+       device_key：设备标识（客户端生成的随机串，存 localStorage）。
+         无账号体系下这是「同一台设备」的近似身份，和认领的 client_token 同一思路。
+         UNIQUE 保证一台设备只种一粒。
+       slot：第 4 圈里的位置号（0~32）。不建唯一索引 ——
+         不同设备种到同一位置是有意的（各人只看得到自己的那颗），
+         现场 500 人挤 24 个位置必然重叠，强制唯一会让后种的人失败。 */
+    CREATE TABLE IF NOT EXISTS seeds (
+      id          BIGSERIAL PRIMARY KEY,
+      device_key  TEXT NOT NULL,
+      slot        INTEGER NOT NULL,
+      name        TEXT NOT NULL,
+      sprouted    BOOLEAN NOT NULL DEFAULT FALSE,
+      planted_at  BIGINT NOT NULL,
+      sprouted_at BIGINT,
+      CONSTRAINT uq_seeds_device UNIQUE (device_key)
+    );
+    CREATE INDEX IF NOT EXISTS idx_seeds_slot ON seeds(slot);
+
   `);
 }
+
+/* 第 4 圈里作品树占掉的位置（和前端 SEED_TAKEN 同一套算法）。
+   ⚠️ 前后端必须一致：前端只在空闲位里挑，后端收到占用位要拒绝。 */
+const SEED_RING = { R0: 4.3, DR: 4.6, ARC: 4.6, LV: 5, TREE_COUNT: 79 };   /* ⚠️ 2026-12-13 14:40：DR/ARC 跟 dev 的 RING_DR/RING_ARC 对齐（seed 分支写的 3.4 是旧值） */
+function seedFreeSlots() {
+  const { R0, DR, ARC, LV, TREE_COUNT } = SEED_RING;
+  const taken = [];
+  for (let i = 0; i < TREE_COUNT; i++) {
+    let lv = 0, start = 0, r = R0, cap = 10;
+    for (;;) {
+      r = R0 + lv * DR;
+      cap = Math.max(6, Math.round(2 * Math.PI * r / ARC));
+      if (i < start + cap) break;
+      start += cap; lv++;
+    }
+    if (lv === LV) taken.push(i - start);
+  }
+  const r = R0 + LV * DR;
+  const cap = Math.max(6, Math.round(2 * Math.PI * r / ARC));
+  const free = [];
+  for (let j = 0; j < cap; j++) if (taken.indexOf(j) < 0) free.push(j);
+  return free;
+}
+const SEED_FREE = seedFreeSlots();
 
 /* ── 启动时载入 79 棵树 + 188 条哈希（静态数据，不进库）── */
 const TREES = JSON.parse(fs.readFileSync(path.join(ROOT, 'forest_works_79.json'), 'utf8'));
@@ -662,6 +714,128 @@ async function apiClaim(req, res) {
   } finally {
     client.release();
   }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   观众种子接口（2026-12-13）
+   ⚠️ 落库，不落 localStorage —— 换设备要能找回，运营要能出数。
+
+   身份：device_key（客户端生成的随机串，存 localStorage）。
+     无账号体系下的设备标识，和认领的 client_token 同一思路。
+     UNIQUE(device_key) 保证一台设备只种一粒。
+
+   三个接口：
+     GET  /api/seed?device_key=xxx   读我这台设备的种子（换设备用同一串能找回）
+     POST /api/seed                  种下去 {device_key, slot?, name}
+     POST /api/seed/water            浇水让它发芽 {device_key}
+   ══════════════════════════════════════════════════════════════ */
+
+function seedRowToJson(row) {
+  return {
+    slot: row.slot,
+    name: row.name,
+    sprouted: row.sprouted === true,
+    planted_at: Number(row.planted_at),
+    sprouted_at: row.sprouted_at ? Number(row.sprouted_at) : 0
+  };
+}
+
+/* device_key 校验：客户端生成的随机串，8~64 位字母数字。
+   太短会被撞（等于没有隔离），太长不可信。 */
+function seedDeviceKeyOk(k) {
+  return typeof k === 'string' && /^[A-Za-z0-9_-]{8,64}$/.test(k);
+}
+
+/* GET /api/seed?device_key=xxx */
+async function apiSeedGet(res, url) {
+  const key = String(url.searchParams.get('device_key') || '');
+  if (!seedDeviceKeyOk(key)) { send(res, 400, { ok: false, code: 'BAD_DEVICE_KEY' }); return; }
+  const r = await pool.query(
+    'SELECT slot, name, sprouted, planted_at, sprouted_at FROM seeds WHERE device_key = $1 LIMIT 1', [key]
+  );
+  if (!r.rowCount) { send(res, 200, { ok: true, seed: null }); return; }
+  send(res, 200, { ok: true, seed: seedRowToJson(r.rows[0]) });
+}
+
+/* POST /api/seed —— 种下去。
+   slot 可传可不传：传了必须是空闲位（前端算好的）；不传由后端随机挑。
+   ⚠️ ON CONFLICT DO NOTHING：一台设备重复 POST 不会覆盖已有种子，
+   直接把已有的那颗返回去（幂等）。 */
+async function apiSeedPlant(req, res) {
+  let body;
+  try { body = await readBody(req); } catch (e) { send(res, 400, { ok: false, code: 'BAD_REQUEST' }); return; }
+
+  const key = String(body.device_key || '');
+  if (!seedDeviceKeyOk(key)) { send(res, 400, { ok: false, code: 'BAD_DEVICE_KEY' }); return; }
+
+  let name = String(body.name || '').trim();
+  if (!name) name = '你的种子';
+  if (name.length > 6) name = name.slice(0, 6);
+
+  let slot = Number.isInteger(body.slot) ? body.slot : null;
+  if (slot !== null && SEED_FREE.indexOf(slot) < 0) {
+    send(res, 400, { ok: false, code: 'BAD_SLOT' });
+    return;
+  }
+
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const exist = await client.query(
+      'SELECT slot, name, sprouted, planted_at, sprouted_at FROM seeds WHERE device_key = $1', [key]
+    );
+    if (exist.rowCount) {
+      await client.query('ROLLBACK');
+      send(res, 200, { ok: true, seed: seedRowToJson(exist.rows[0]), existed: true });
+      return;
+    }
+    if (slot === null) slot = SEED_FREE[Math.floor(Math.random() * SEED_FREE.length)];
+    const now = Date.now();
+    const ins = await client.query(
+      'INSERT INTO seeds (device_key, slot, name, sprouted, planted_at) VALUES ($1,$2,$3,FALSE,$4) RETURNING slot, name, sprouted, planted_at, sprouted_at',
+      [key, slot, name, now]
+    );
+    await client.query('COMMIT');
+    send(res, 201, { ok: true, seed: seedRowToJson(ins.rows[0]) });
+  } catch (e) {
+    await client.query('ROLLBACK').catch(() => {});
+    /* 23505 = unique_violation：并发下同 device_key 重复插入，重读一次即可 */
+    if (String(e.code || '').indexOf('23505') !== -1) {
+      const again = await pool.query(
+        'SELECT slot, name, sprouted, planted_at, sprouted_at FROM seeds WHERE device_key = $1', [key]
+      );
+      if (again.rowCount) { send(res, 200, { ok: true, seed: seedRowToJson(again.rows[0]), existed: true }); return; }
+    }
+    console.error('[seed] plant failed', e.message);
+    send(res, 500, { ok: false, code: 'SERVER_ERROR' });
+  } finally {
+    client.release();
+  }
+}
+
+/* POST /api/seed/water —— 浇水让它发芽。幂等：已发芽的再浇不报错。 */
+async function apiSeedWater(req, res) {
+  let body;
+  try { body = await readBody(req); } catch (e) { send(res, 400, { ok: false, code: 'BAD_REQUEST' }); return; }
+
+  const key = String(body.device_key || '');
+  if (!seedDeviceKeyOk(key)) { send(res, 400, { ok: false, code: 'BAD_DEVICE_KEY' }); return; }
+
+  const now = Date.now();
+  /*  WHERE sprouted = FALSE：已发芽的不改 sprouted_at（保留第一次发芽的时间） */
+  const r = await pool.query(
+    `UPDATE seeds SET sprouted = TRUE, sprouted_at = $2
+      WHERE device_key = $1 AND sprouted = FALSE
+      RETURNING slot, name, sprouted, planted_at, sprouted_at`,
+    [key, now]
+  );
+  if (r.rowCount) { send(res, 200, { ok: true, seed: seedRowToJson(r.rows[0]) }); return; }
+
+  const cur = await pool.query(
+    'SELECT slot, name, sprouted, planted_at, sprouted_at FROM seeds WHERE device_key = $1', [key]
+  );
+  if (!cur.rowCount) { send(res, 404, { ok: false, code: 'NO_SEED' }); return; }
+  send(res, 200, { ok: true, seed: seedRowToJson(cur.rows[0]), existed: true });
 }
 
 /* POST /api/event —— 投票 / 留言 / 年轮刻写 / 反馈编辑
@@ -1702,6 +1876,11 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === '/api/track' && req.method === 'POST') return await apiTrack(req, res);
     if (p === '/api/stats' && req.method === 'GET') return await apiStats(res, url);
+    /* 观众种子（2026-12-13） */
+    if (p === '/api/seed' && req.method === 'GET') return await apiSeedGet(res, url);
+    if (p === '/api/seed' && req.method === 'POST') return await apiSeedPlant(req, res);
+    if (p === '/api/seed/water' && req.method === 'POST') return await apiSeedWater(req, res);
+
 
     /* ── 「我的」编辑能力 ── */
     if (p === '/api/me' && req.method === 'GET') return await apiMe(req, res);

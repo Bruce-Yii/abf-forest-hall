@@ -50,27 +50,29 @@ button{font:inherit;cursor:pointer;color:inherit}
   .ringFab .rfNote b{font-size:11px}
 }
 
-/* ---------- 引子小窗：只到「回应」那么宽，一句话 + 一个方框 ---------- */
+/* ---------- 引子小窗（2026-12-13 13:05 重做，14:20 恢复 —— 远端 0c15178 回滚了）----------
+   原来 150px 窄条挤在左上角、压着品牌标，用户说「丑的一批」。
+   改成 280px 深色毛玻璃卡片，位置下移避开品牌标和「刻一轮」按钮。 ---------- */
 .mask.ringMask{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
-.sheet.ringSheet{left:12px;right:auto;top:100px;bottom:auto;transform:none;animation:ringFade .18s ease-out;width:150px;max-height:calc(100vh - 116px);background:#fffefb;color:#4a5a4c;border:1px solid rgba(212,178,94,.55);border-radius:15px;padding:11px 11px 10px;overflow:visible;box-shadow:0 12px 28px rgba(40,70,45,.16);cursor:pointer;transition:box-shadow .18s}
-.sheet.ringSheet:hover{box-shadow:0 16px 34px rgba(40,70,45,.22)}
+.sheet.ringSheet{left:14px;right:auto;top:112px;bottom:auto;transform:none;animation:ringFade .18s ease-out;width:280px;max-height:calc(100vh - 130px);background:rgba(14,26,20,.82);color:#e6efe8;border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:16px 16px 14px;overflow:visible;box-shadow:0 16px 40px rgba(0,0,0,.42);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);cursor:pointer;transition:box-shadow .18s,border-color .18s}
+.sheet.ringSheet:hover{box-shadow:0 20px 48px rgba(0,0,0,.5);border-color:rgba(240,201,117,.45)}
 .sheet.ringSheet[hidden]{display:none}
-.rsX{position:absolute;right:-7px;top:-7px;width:22px;height:22px;border:1px solid rgba(212,178,94,.5);border-radius:50%;background:#fffefb;color:#a0937a;font-size:14px;line-height:1;cursor:pointer;z-index:3;box-shadow:0 2px 6px rgba(40,70,45,.12);transition:.15s}
-.rsX:hover{color:#7a5a1c;border-color:rgba(212,178,94,.9)}
-.rsTag{display:inline-flex;align-items:center;gap:5px;max-width:100%}
-.rsTag img{display:block;width:15px;height:15px;border-radius:50%;flex:0 0 auto;box-shadow:0 2px 6px rgba(30,80,180,.16)}
-.rsTag b{font-size:10px;font-weight:700;letter-spacing:1.4px;color:#c8952f;white-space:nowrap}
-.ringSheet h3{margin:7px 0 0;font-size:14px;font-weight:700;line-height:1.34;letter-spacing:0;color:#2b362d;white-space:nowrap}
-.rsNote{margin:7px 0 0;padding:8px 7px;border:1px solid rgba(212,178,94,.45);border-radius:9px;background:#fdfaf1;font-size:9.5px;line-height:1.72;color:#8b917f;letter-spacing:.1px}
-.rsMore{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:9px;letter-spacing:.6px;color:#b8861f}
-.rsMore i{font-style:normal;font-size:13px;line-height:1;transform:translateY(-1px)}
+.rsX{position:absolute;right:-8px;top:-8px;width:24px;height:24px;border:1px solid rgba(255,255,255,.22);border-radius:50%;background:rgba(20,34,26,.92);color:rgba(236,242,238,.72);font-size:14px;line-height:1;cursor:pointer;z-index:3;box-shadow:0 4px 12px rgba(0,0,0,.35);transition:.15s}
+.rsX:hover{color:#f6d488;border-color:rgba(240,201,117,.7)}
+.rsTag{display:inline-flex;align-items:center;gap:6px;max-width:100%}
+.rsTag img{display:block;width:18px;height:18px;border-radius:50%;flex:0 0 auto;box-shadow:0 2px 6px rgba(30,80,180,.3)}
+.rsTag b{font-size:11px;font-weight:700;letter-spacing:1.6px;color:#f3cd7a;white-space:nowrap}
+.ringSheet h3{margin:10px 0 0;font-size:17px;font-weight:700;line-height:1.38;letter-spacing:0;color:#f4f8f5}
+.rsNote{margin:10px 0 0;padding:11px 12px;border:1px solid rgba(240,201,117,.3);border-radius:12px;background:rgba(255,255,255,.06);font-size:12.5px;line-height:1.75;color:rgba(232,240,234,.82);letter-spacing:.2px}
+.rsMore{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:11.5px;letter-spacing:.8px;color:#f3cd7a}
+.rsMore i{font-style:normal;font-size:14px;line-height:1;transform:translateY(-1px)}
 .ringSheet .rsHintLine{display:none}
 @media (max-width:560px){
-  .sheet.ringSheet{padding:10px 9px 9px;border-radius:14px}
-  .rsX{width:19px;height:19px;font-size:11px;right:-6px;top:-6px}
-  .ringSheet h3{font-size:12px;margin-top:6px}
-  .rsNote{padding:7px 6px;font-size:8.8px;line-height:1.7}
-  .rsMore{font-size:8.5px;margin-top:7px}
+  .sheet.ringSheet{padding:13px 13px 12px;border-radius:16px;width:min(280px,calc(100vw - 28px))}
+  .rsX{width:21px;height:21px;font-size:12px;right:-7px;top:-7px}
+  .ringSheet h3{font-size:15px;margin-top:8px}
+  .rsNote{padding:9px 10px;font-size:11.5px;line-height:1.7}
+  .rsMore{font-size:10.5px;margin-top:10px}
 }
 @media (max-width:430px){
   .ringFab .rfNote+.rfNote{display:none}
@@ -666,6 +668,17 @@ body.cv-open .hud,body.cv-open .leaderCard,body.cv-open .ringFab,body.cv-open .s
   .vcNote{padding:0 5px;gap:2px;font-size:8.5px}
   .vcNote .nu{font-size:10.5px}
 }
+/* 观众种子弹窗（2026-12-13） */
+.seedModal{z-index:48;align-items:center;justify-content:center;padding:20px 16px;background:rgba(20,32,24,.28)}
+.seedModal .card{max-width:320px;text-align:center;box-shadow:0 18px 50px rgba(15,38,25,.32)}
+.seedModal .seedEmblem{width:56px;height:56px;border-radius:50%;margin:0 auto 10px;background:radial-gradient(circle at 38% 34%,#9fd08a,#4a8f5e 70%);display:flex;align-items:center;justify-content:center;font-size:28px}
+.seedModal .seedLabel{font-size:11px;color:#8a6118;background:#fdf4dd;border:1px solid #ecd7a3;border-radius:999px;padding:3px 10px;display:inline-block;margin-bottom:8px}
+.seedModal .seedMsg{font-size:13px;color:#33503f;margin:8px 0 12px;line-height:1.6}
+.seedModal input{width:100%;font:inherit;padding:9px 12px;border:1px solid #cfe0c4;border-radius:10px;background:#fff;color:#1b2a21;text-align:center;margin-bottom:12px}
+.seedModal input:focus{outline:2px solid #2f7d4f;outline-offset:-1px}
+.seedModal .seedRow{display:flex;gap:8px}
+.seedModal .seedRow .btn{flex:1;margin-top:0}
+
 </style>
 <style id="abf-p0-theme">
   /* 今晚 P0（2026-12-13）：仅隐藏与规则冲突的投票/投稿入口，保留单棵刷展与登岛留一句。
@@ -799,6 +812,12 @@ ${l.stack}`)}else c=o?.stack??"";let f=this.url.toString().length;return o?.name
   <!-- ⚠️ 2026-12-13 11:00：「加入 ABF 社区」从底部入口条挪到顶栏（用户说了三遍）。
        底部那个胶囊影响视觉，挡在画面正中。顶栏按钮跟「须知」一排，不占场景。 -->
   <button class="hbtn joinBtn" id="joinBtn" hidden>加入 ABF 社区</button>
+  <!-- ⚠️ 2026-12-13 14:50：观众种子入口（移植自 feat/seed）。
+       观众态显示「种一颗种子」，种过之后变「去看看」。 -->
+  <button class="hbtn seedBtn" id="seedBtn" hidden>🌱 种一颗种子</button>
+  <!-- ⚠️ 2026-12-13 15:45：点亮全岛（演示用）。点一下，79 棵树的灯从中心往外一圈圈亮起来。
+       再点一下全灭。方便看效果，不影响认领逻辑。 -->
+  <button class="hbtn" id="lightAllBtn" title="点亮/熄灭全岛的灯">✨ 点亮全岛</button>
   <button class="hbtn" id="myBtn" hidden>我的</button>
 </div>
 <button class="leaderCard" id="leaderCard" title="我的树留声">
@@ -993,6 +1012,20 @@ ${l.stack}`)}else c=o?.stack??"";let f=this.url.toString().length;return o?.name
     <button class="btn" id="okClose" type="button">去看看它</button>
   </div>
 </div>
+<!-- 观众种子弹窗（2026-12-13）：没作品的人也能种一颗自己的种子 -->
+<div class="modal seedModal" id="seedModal" hidden>
+  <div class="card">
+    <div class="seedEmblem" aria-hidden="true">🌱</div>
+    <div class="seedLabel">种一颗种子</div>
+    <p class="seedMsg">给这片林子留下一颗你的种子，浇水让它发芽。</p>
+    <input id="seedName" maxlength="6" placeholder="你的名字（可不填）" autocomplete="off">
+    <div class="seedRow">
+      <button class="btn ghost" id="seedCancel" type="button">算了</button>
+      <button class="btn" id="seedOk" type="button">种下</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal imgView" id="imgView" hidden>
   <div class="imgViewCard" id="imgViewCard">
     <button class="ivArrow prev" id="imgViewPrev" type="button" aria-label="上一张">‹</button>
@@ -1672,35 +1705,53 @@ function dedupeEvents(all){
    云端（那个托管网址）只在能连上时补充互动记录（投票/留言）；
    连不上就空着，逛展、认领、选树种全都不受影响。 */
 async function refreshCloud(){
+  /* ⚠️ 2026-12-13 11:30：4 个请求同时发，不再串行。
+     原来 local → hashes → events → claims 首尾相接，实测累加 12 秒才轮到 syncCloudIntoWorks。
+     现在分两段：
+       phase 1  79 棵树 + 暗号哈希表到了 → 先把树建出来（首屏只等这两个），
+                完了叫 onForestReady（启动链用它退 loading 遮罩）
+       phase 2  events / claims 到了 → 再补互动记录和认领（syncCloudIntoWorks 第二次）
+     哈希表必须在 phase 1 里等：扫码路径 decideEntry → findWorkByCode 要查 CLAIM_MAP。 */
+  const pLocal=loadLocal79();
+  const pHashes=(async function(){
+    /* 暗号哈希表：188 条，code_hash → work_no。
+       ⚠️ 必须跟树一起载入：认领全靠它查表。
+       只存哈希不存明文 —— 这个文件里本来就没有明文。 */
+    try{
+      const r=await fetch('./claim_code_hashes.json',{cache:'no-store'});
+      if(r.ok){
+        const list=await r.json();
+        const n=claimLoadMap(Array.isArray(list)?list:(list.hashes||[]));
+        if(n)console.log('[claim] 暗号哈希表已载入 '+n+' 条');
+        else console.warn('[claim] 暗号哈希表是空的，认领会全部失败');
+      }else{
+        console.warn('[claim] 读不到 claim_code_hashes.json（HTTP '+r.status+'）');
+      }
+    }catch(e){console.warn('[claim] 暗号哈希表载入失败：'+(e&&e.message||e))}
+  })();
+  /* 互动记录 + 认领记录：后端有就拿，没有就空 —— 不 throw。
+     ⚠️ 认领记录必须单独从 /api/claims 读 —— 认领写在 claims 表，
+     不在 events 里（events 里 0 条 claim）。 */
+  const pEvs=cloud
+    ?fetchAllEvents().catch(function(e){console.warn('[cloud] 互动记录拿不到，按空处理：'+(e&&e.message||e));return []})
+    :Promise.resolve([]);
+  const pClaims=fetchClaims().catch(function(e){console.warn('[claim] 认领记录读不到：'+(e&&e.message||e))});
   /* 1) 作品：本地文件 */
-  const local=await loadLocal79();
+  const local=await pLocal;
   if(!local||!local.length)throw new Error('读不到 forest_works_79.json');
   const rows=local.map(function(w){
     return {work_key:w.work_key,revision:w.revision||1,client_token:w.client_token||'',
             created_at:w.created_at||new Date().toISOString(),payload:w.payload};
   });
-  /* 2) 暗号哈希表：188 条，code_hash → work_no。
-        ⚠️ 必须跟树一起载入：认领全靠它查表。
-        只存哈希不存明文 —— 这个文件里本来就没有明文。 */
-  try{
-    const r=await fetch('./claim_code_hashes.json',{cache:'no-store'});
-    if(r.ok){
-      const list=await r.json();
-      const n=claimLoadMap(Array.isArray(list)?list:(list.hashes||[]));
-      if(n)console.log('[claim] 暗号哈希表已载入 '+n+' 条');
-      else console.warn('[claim] 暗号哈希表是空的，认领会全部失败');
-    }else{
-      console.warn('[claim] 读不到 claim_code_hashes.json（HTTP '+r.status+'）');
-    }
-  }catch(e){console.warn('[claim] 暗号哈希表载入失败：'+(e&&e.message||e))}
-  /* 3) 互动记录 + 认领记录：后端有就拿，没有就空 —— 不 throw。
-        ⚠️ 认领记录必须单独从 /api/claims 读 —— 认领写在 claims 表，
-        不在 events 里（events 里 0 条 claim）。 */
-  let evs=[];
-  if(cloud){
-    try{evs=await fetchAllEvents()}catch(e){console.warn('[cloud] 互动记录拿不到，按空处理：'+(e&&e.message||e))}
-  }
-  try{await fetchClaims()}catch(e){console.warn('[claim] 认领记录读不到：'+(e&&e.message||e))}
+  await pHashes;
+  /* 2) phase 1：先按「还没有互动/认领」把 79 棵建出来。
+        首屏（appStarted 还是 false）传空事件表；之后的刷新（flushCloud / flushFbPending）
+        沿用现有 ALL_EVENTS，免得补 events 的那一秒里留言/投票被清空又填回来。 */
+  syncCloudIntoWorks(rows,appStarted?(ALL_EVENTS||[]):[]);
+  if(typeof onForestReady==='function'){const f=onForestReady;onForestReady=null;f()}
+  /* 3) phase 2：互动记录 + 认领记录到了再补进去 */
+  const evs=await pEvs;
+  await pClaims;
   syncCloudIntoWorks(rows,evs);
   return true;
 }
@@ -2356,7 +2407,10 @@ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate=false;
 renderer.shadowMap.needsUpdate=true;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.06;
+/* ⚠️ 2026-12-13 13:45 用户「太黑了」：曝光 1.06 → 1.24。
+   ACES 曲线本身压暗中间调，1.06 时草地和树冠都偏黑。
+   1.24 让暗部抬起来一档，又不到过曝（灯串 HDR 1.9 仍然在阈值 0.85 之上）。 */
+renderer.toneMappingExposure=1.14;   /* 15:30：1.24 → 1.14（13:45 提亮过头了，用户要暗一点） */
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 stage.appendChild(renderer.domElement);
 
@@ -2373,18 +2427,22 @@ const scene=new THREE.Scene();
    ⚠️ 牌面是 MeshBasicMaterial（不受光照影响），夜景下依然清晰可读。
    ══════════════════════════════════════════════════════════════ */
 const NIGHT={
-  /* 天空：深蓝但不到黑 —— 晚上 20:00 的观感，地平线留一点余晖 */
-  skyTop:'#16294a', skyMid:'#24426a', skyLow:'#3a5f85',
-  fog:0x2f4d6b,
+  /* 天空：深蓝但不到黑 —— 晚上 20:00 的观感，地平线留一点余晖。
+     ⚠️ 2026-12-13 13:45 用户「有点太黑了」：整体提亮一档，
+     天空顶部从近黑提到看得清的深蓝，地平线留更多余晖。 */
+  skyTop:'#1c3660', skyMid:'#2c5387', skyLow:'#4a73a0',
+  fog:0x3d6188,
   /* ⚠️ 2026-12-13 05:50 调亮：第一版（hemi 0.62 / sun 1.55）树被压成黑块。
      夜景要「暗但看得清」—— 树本身有饱和度，不是剪影。 */
   /* ⚠️ 2026-12-13（ground-pro）压暗：天光 1.25 → 0.85，更蓝更暗；
-     地面反射 0x3d6b52 → 0x1a2f24。主光改冷白月光 + 侧逆光（见下方 sun.position）。 */
-  hemiSky:0x8fb0d8, hemiGround:0x1a2f24, hemiInt:0.85,
-  sunColor:0xc8dcf5, sunInt:1.6,
-  fillColor:0x9fc0ee, fillInt:0.45,
+     地面反射 0x3d6b52 → 0x1a2f24。主光改冷白月光 + 侧逆光（见下方 sun.position）。
+     ⚠️ 2026-12-13 13:45 用户「太黑了」：天光 0.85 → 1.15、地面反射提亮，
+     主光 1.6 → 2.0，补光 0.45 → 0.6（暗部别全填平，留住立体感）。 */
+  hemiSky:0x9cbce6, hemiGround:0x243d30, hemiInt:1.0,
+  sunColor:0xcde0f6, sunInt:1.8,
+  fillColor:0xa2c2ee, fillInt:0.52,
   ground:0x4a7a62, groundDark:'rgba(24,52,40,.3)', groundLight:'rgba(110,170,140,.18)',
-  farTree:0x16261f     /* ⚠️ 2026-12-13（ground-pro）：0x2f5a48 → 0x16261f，让远景林带退到背景里 */
+  farTree:0x1a2e25     /* 15:30：13:45 提亮后太显眼，往回撤一档 */
 };
 /* ⚠️ 2026-12-13 06:10：FOG_NEAR 从 34 推到 48 ——
    间距放宽到 3.4 后最外圈半径 17.9，全景需要 dist 约 43，
@@ -2398,19 +2456,28 @@ const NIGHT={
 const FOG_NEAR=76,FOG_FAR=200;
 scene.fog=new THREE.Fog(NIGHT.fog,FOG_NEAR,FOG_FAR);
 (function makeSky(){
-  const c=document.createElement('canvas');c.width=32;c.height=512;
+  /* ⚠️ 2026-12-13 13:15 根因修复（14:20 恢复 —— 远端 0c15178 把它回滚了）：
+     原来 canvas 是 32×512，星星画成 1×1 像素。scene.background 会把这张贴图
+     铺满整个屏幕 —— 32 像素宽拉到 1440 像素，每个星被横向拉伸 45 倍 → 变成一条细横线。
+     90 颗星 = 90 条横纹（用户 13:00 说的「云又出问题了」，实际是星星被拉伸）。
+
+     修：canvas 改成 2048×1280（接近 16:10），每个星只放大 0.7 倍，看起来是点。
+     渐变是纵向的，宽度变大不影响它的平滑度。 */
+  const c=document.createElement('canvas');c.width=2048;c.height=1280;
   const g=c.getContext('2d');
-  const grd=g.createLinearGradient(0,0,0,512);
+  const grd=g.createLinearGradient(0,0,0,1280);
   grd.addColorStop(0,NIGHT.skyTop);
   grd.addColorStop(0.5,NIGHT.skyMid);
   grd.addColorStop(1,NIGHT.skyLow);
-  g.fillStyle=grd;g.fillRect(0,0,32,512);
-  /* 星星：夜空的点缀，只画在上半部分，远处会被雾吃掉 */
-  for(let i=0;i<90;i++){
-    const y=Math.random()*300;
-    const a=0.25+Math.random()*0.55;
+  g.fillStyle=grd;g.fillRect(0,0,2048,1280);
+  /* 星星：夜空的点缀，只画在上半部分，远处会被雾吃掉。
+     ⚠️ 用 arc 画圆点（半径 0.9~2.3），不用 fillRect —— 方形拉伸后更容易看出是条纹。 */
+  for(let i=0;i<300;i++){
+    const x=Math.random()*2048,y=Math.random()*760;
+    const a=0.3+Math.random()*0.6;
+    const r=0.9+Math.random()*1.4;
     g.fillStyle='rgba(255,255,255,'+a.toFixed(2)+')';
-    g.fillRect(Math.random()*32,y,1,1);
+    g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();
   }
   const tex=new THREE.CanvasTexture(c);
   tex.colorSpace=THREE.SRGBColorSpace;
@@ -2611,8 +2678,8 @@ float tVnoise(vec2 p){
    现在：草压到深墨绿（夜景要压住），沙改成暖棕 —— 这是画面里唯一的暖色点缀，
    跟冷色地面形成冷暖对比。 */
 const terrainU={
-  uGrassA:{value:new THREE.Color('#162e22')},            /* 深苔藓草 */
-  uGrassB:{value:new THREE.Color('#2a4e36')},            /* 暖橄榄草 */
+  uGrassA:{value:new THREE.Color('#182f23')},            /* 深苔藓草（15:30 撤回一档） */
+  uGrassB:{value:new THREE.Color('#2f5739')},            /* 暖橄榄草（15:30 撤回一档） */
   uSandC:{value:new THREE.Color('#7a6a55')},           /* 暖棕沙 —— 唯一的暖色点缀 */
   uRockC:{value:new THREE.Color('#3a4450')}
 };
@@ -2761,8 +2828,11 @@ float cVnoise(vec2 p){
       材质换成不透明黑色 —— 云不进的话，月亮 / 极光被云挡住的地方，辉光会被整块切掉。
       进了之后云在 bloom 通道里按真实透明度再画一遍，月亮透过云的辉光按 (1-α) 衰减，和底图一致。 */
 const CLOUD_Y=55;
+/* ⚠️ 2026-12-13 13:10（14:20 恢复 —— 远端 0c15178 回滚了）：
+   原来 PlaneGeometry(400,400) 只有 2 个三角形。400 单位的巨型三角形 + 掠射角
+   → varying vW 的透视校正插值精度下降。细分到 64×64（8192 个三角形，代价可忽略）。 */
 const cloudMesh=new THREE.Mesh(
-  new THREE.PlaneGeometry(400,400),
+  new THREE.PlaneGeometry(400,400,64,64),
   new THREE.ShaderMaterial({
     name:'SkyClouds',
     uniforms:{uCloudTime:cloudU.uCloudTime,uCloudColor:{value:new THREE.Color('#6f819c')}},   /* 夜景深蓝灰 */
@@ -2788,6 +2858,10 @@ const cloudMesh=new THREE.Mesh(
         float a=smoothstep(0.44,0.62,n)*mix(0.25,0.5,smoothstep(0.58,0.82,n));   /* 云团：不透明度 0.25~0.5 */
         a*=1.0-smoothstep(110.0,185.0,length(p));
         a*=1.0-smoothstep(${CLOUD_Y-10}.0,${CLOUD_Y}.0,cameraPosition.y);
+        /* ⚠️ 2026-12-13 13:00（14:20 恢复）：按视线仰角淡出地平线附近（掠射最严重处）。
+           cdir.y = 视线与水平面夹角的正弦：0 = 地平线，1 = 头顶。低于 ~7° 全淡。 */
+        vec3 cdir=normalize(vW-cameraPosition);
+        a*=smoothstep(0.12,0.42,cdir.y);
         gl_FragColor=vec4(uCloudColor,a);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -3494,10 +3568,13 @@ const islandBuildings=(function(){
   /* 小窗（发光） */
   const win=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.34,0.1),basic(0xffc66b));
   win.position.set(0,2.75,1.16);wm.add(win);
-  /* 叶片：4 片，绕 Z 转 */
+  /* 叶片：4 片，绕 Z 转。
+     ⚠️ 2026-12-13 15:00 修复穿塔：原来 blades 在 (0,4.05,1.12)，叶片长 2.5、
+     朝下时到 y=1.55，那里的塔半径 = 0.95+(1.5-0.95)×(4.6-1.55)/4.6 = 1.31 > 1.12
+     → 叶片插进塔身。往前挪到 z=1.72。 */
   const blades=new THREE.Group();
-  blades.position.set(0,4.05,1.12);
-  const hub=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,0.34,10),std(0x4a3222,0.9));
+  blades.position.set(0,4.05,1.72);
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,0.9,10),std(0x4a3222,0.9));
   hub.rotation.x=Math.PI/2;blades.add(hub);
   const bladeGeo=new THREE.BoxGeometry(0.42,2.5,0.05);
   bladeGeo.translate(0,1.45,0);        /* 叶片从轮毂往外伸 */
@@ -3571,6 +3648,13 @@ const WINDMILL=(function(){
   /* 中心广场侧后方，与南侧码头、中心水杉形成三角构图 */
   g.position.set(-5.8,0,-5.4);
   g.rotation.y=0.38;
+  /* ⚠️ 2026-12-13 14:25：风车放大 1.5 倍 + 往外挪。
+     远端 b954416 的 Python 脚本里写了 `g.scale.setScalar(1.5)` 和
+     `g.position.set(-7.5,0,-6.8)`，但 HTML 从没落地 —— 0c15178 里还是原样。
+     放大后风车半径 2.05×1.5 = 3.1，原位置 (-5.8,-5.4) 会压到中心广场（r<5）
+     和第 0/1 圈的树，所以按脚本里的坐标挪到 (-7.5,-6.8)，离中心 10.1。 */
+  g.position.set(-7.5,0,-6.8);
+  g.scale.setScalar(1.5);
 
   const stoneMat=new THREE.MeshStandardMaterial({color:0x3e4c4a,roughness:0.9,flatShading:true});
   const wallMat=new THREE.MeshStandardMaterial({color:0xd8d3c4,roughness:0.85});
@@ -3635,10 +3719,13 @@ const WINDMILL=(function(){
   badge.rotation.x=-0.1;
   g.add(badge);
 
-  /* 4. 顶部风车转轴与 4 片帆布扇叶 */
+  /* 4. 顶部风车转轴与 4 片帆布扇叶
+     ⚠️ 2026-12-13 15:00 修复叶片穿塔：原来 hubGroup 在 (0,4.28,1.16)，
+     叶片朝下时到 y=2.03，那里的塔半径 1.30 > 1.16 → 叶片插进塔身里。
+     往前挪到 z=1.72（塔身最宽处 1.48 + 余量），叶片在塔前面转，不穿模。 */
   const hubGroup=new THREE.Group();
-  hubGroup.position.set(0,4.28,1.16);
-  const axle=new THREE.Mesh(new THREE.CylinderGeometry(0.14,0.14,0.55,10),woodMat);
+  hubGroup.position.set(0,4.28,1.72);
+  const axle=new THREE.Mesh(new THREE.CylinderGeometry(0.14,0.14,0.9,10),woodMat);
   axle.rotation.x=Math.PI/2;hubGroup.add(axle);
 
   const sailMat=new THREE.MeshStandardMaterial({
@@ -3749,7 +3836,7 @@ const GRASS=(function(){
   const lowSpec=isPhoneNow||cores<6;
 
   const CHUNKS=12;                                   /* 12×12 = 144 块，让视锥剔除生效 */
-  const PER_CHUNK=lowSpec?110:240;                   /* 每块丛数 */
+  const PER_CHUNK=lowSpec?110:150;                   /* 每块丛数（14:20 恢复：240 太密） */
   const R=ISLAND_R0;                                 /* 展区半径 32 */
   /* ⚠️ 2026-12-13 12:10：草地只铺到最外圈树 + 2.5（原铺满整个 R=32）。
      树最外圈半径 22.7，铺到 32 会在外面空出一整圈草（占面积一半），
@@ -3807,7 +3894,7 @@ const GRASS=(function(){
   /* ── 草的几何：8 片平面，每片转 22.5° ── */
   function makeGeo(){
     const planes=8,positions=[],uvs=[],indices=[];
-    const w=0.5,h=0.55;
+    const w=0.5,h=0.26;   /* ⚠️ 14:20 恢复：0.55 太高，抢树的视觉 */
     for(let i=0;i<planes;i++){
       const a=(i/planes)*Math.PI*2;
       const cx=Math.cos(a)*w/2,cz=Math.sin(a)*w/2;
@@ -3831,9 +3918,9 @@ const GRASS=(function(){
   /* ── 材质：MeshLambertMaterial + onBeforeCompile（FluffyGrass 的做法）── */
   const uniforms={
     uTime:{value:0},
-    uBaseColor:{value:new THREE.Color('#0a1a12')},   /* 根部：很深 = 假 AO */
-    uTipColor1:{value:new THREE.Color('#2f6a48')},   /* 尖部亮 */
-    uTipColor2:{value:new THREE.Color('#14382a')},   /* 尖部暗（噪声混合） */
+    uBaseColor:{value:new THREE.Color('#0d2016')},   /* 根部：深 = 假 AO（15:30 撤回一档） */
+    uTipColor1:{value:new THREE.Color('#367450')},   /* 尖部亮（15:30 撤回一档） */
+    uTipColor2:{value:new THREE.Color('#1a4130')},   /* 尖部暗（15:30 撤回一档） */
     uGrassAlphaTexture:{value:alphaTex},
     uNoiseTexture:{value:noiseTex},
     uNoiseScale:{value:1.5},
@@ -3902,6 +3989,41 @@ const GRASS=(function(){
     return false;
   }
 
+  /* ── 避让清单（2026-12-13 12:20，14:20 恢复 —— 远端 0c15178 把它删了）──────────
+     原来只有 nearTree，草长在广场石板、踏脚石、栈道、机构石碑和树牌上，
+     把牌子底部和矮树埋掉。坐标都是从代码里 read 出来的实际值，不是猜的：
+       中心广场  islandPlazaAndDock：外台 CylinderGeometry(4.6,4.9) → 半径 5.0 内不种
+       踏脚石    stepInst：z = 5.4 + i*1.25（i=0..21，铺到 31.65），x = sin(i*0.65)*0.55，
+                 几何半径 0.46~0.52 × 实例缩放 0.75~1.05 → 按 0.6 宽的带避让
+       栈道      dockGroup：11 块 2.6 宽的木板，z = 31 ~ 38.78，x ∈ [-1.3, 1.3]
+       机构石碑  rocks()：ROCK_PLATES 里每块牌面 position (bx,1.06,bz+0.54)，
+                 碑身 wd=1.05；位置是 Math.random 推出来的 → 运行时读 ROCK_PLATES
+       树牌      makeSign：sign.position = (wx+signOffX, 0, wz+0.36)，signOffX = ±0.86
+     ⚠️ 只在 GRASS 这个 IIFE 里改，别的地方一行没动。 */
+  const signXZ=[];
+  for(let i=0;i<79;i++){
+    const s=petalSlot(i);
+    signXZ.push([s.wx+(Math.cos(s.angle)>=0?0.86:-0.86),s.wz+0.36]);
+  }
+  const plateXZ=[];
+  if(typeof ROCK_PLATES!=='undefined'&&ROCK_PLATES){
+    ROCK_PLATES.children.forEach(function(pl){plateXZ.push([pl.position.x,pl.position.z-0.54])});
+  }
+  function blocked(x,z){
+    if(Math.hypot(x,z)<5.0)return true;                       /* 中心广场两层圆台 */
+    if(z>5.4-0.9&&z<31.65+0.9&&Math.abs(x)<0.6+0.55)return true; /* 踏脚石小径（带 0.55 摆幅 + 0.6 石宽） */
+    if(z>=30.5&&z<=39.2&&Math.abs(x)<1.45)return true;        /* 栈道 */
+    for(let i=0;i<plateXZ.length;i++){                        /* 16 块机构石碑 */
+      const dx=x-plateXZ[i][0],dz=z-plateXZ[i][1];
+      if(dx*dx+dz*dz<1.15*1.15)return true;
+    }
+    for(let i=0;i<signXZ.length;i++){                         /* 树牌：周围 0.6 内不种 */
+      const dx=x-signXZ[i][0],dz=z-signXZ[i][1];
+      if(dx*dx+dz*dz<0.6*0.6)return true;
+    }
+    return false;
+  }
+
   const group=new THREE.Group();
   group.name='grassField';
   const m4=new THREE.Matrix4(),q4=new THREE.Quaternion(),p4=new THREE.Vector3(),s4=new THREE.Vector3(),e4=new THREE.Euler();
@@ -3914,6 +4036,7 @@ const GRASS=(function(){
       const x=x0+Math.random()*CHUNK_SIZE,z=z0+Math.random()*CHUNK_SIZE;
       if(Math.hypot(x,z)>GRASS_R)continue;            /* 只铺到最外圈树外 2.5 */
       if(nearTree(x,z))continue;                      /* 避开树根 */
+      if(blocked(x,z))continue;                       /* 避开广场/踏脚石/栈道/石碑/树牌 */
       const y=groundH(x,z);
       const sc=0.7+Math.random()*0.6;
       e4.set(0,Math.random()*Math.PI*2,0);
@@ -3991,7 +4114,14 @@ const GRASS=(function(){
 
 /* ================= v3: 树冠挂灯（取代地面光环）================= */
 /* 设计意图：地面上贴一圈 RingGeometry 像游戏选中圈，很违和；
-   改为把细小暖色灯珠挂到树冠枝叶外缘，像真实露营挂灯。 */
+   改为把细小暖色灯珠挂到树冠枝叶外缘，像真实露营挂灯。
+
+   ⚠️ 2026-12-13 14:30 修复远端 0c15178 的 TDZ 崩溃：
+   原来这段是个 IIFE，在 4087 行跑，而 `let centerTree` 声明在 4295 行 ——
+   模块严格模式下 `typeof centerTree!=='undefined'` 挡不住 TDZ，
+   直接抛「Cannot access 'centerTree' before initialization」，整个模块挂死、
+   页面卡在「正在种下树苗…」。
+   改：星灯 group 挪进 mountCenterTree（那里 centerTree 才真正创建）。 */
 const TREE_FAIRY_MAP=new Map();
 function syncTreeFairyLights(w,lit){
   if(!w)return;
@@ -4015,7 +4145,23 @@ function syncTreeFairyLights(w,lit){
   }
   obj.visible=!!lit;
 }
-
+/* 中心树（ABF 社区母树）的 48 颗黄金角暖金星灯 —— 由 mountCenterTree 调用 */
+function addCenterStarLights(){
+  const cg=new THREE.Group();
+  const cOrbGeo=new THREE.SphereGeometry(0.065,8,6);
+  const cWarmA=new THREE.MeshBasicMaterial({color:0xffe5a3,toneMapped:false});
+  const cWarmB=new THREE.MeshBasicMaterial({color:0xffc864,toneMapped:false});
+  for(let i=0;i<48;i++){
+    const t=i/47;
+    const ang=i*2.39996; /* 黄金角：自然错落，不出现螺旋带状 */
+    const h=2.2+t*6.4;
+    const rr=2.4*(1-t*0.65)+0.35;
+    const orb=new THREE.Mesh(cOrbGeo,i%2?cWarmA:cWarmB);
+    orb.position.set(Math.cos(ang)*rr,h,Math.sin(ang)*rr);
+    cg.add(orb);
+  }
+  scene.add(cg);
+}
 
 const SNOW=(function(){
   const COUNT=900;
@@ -4207,30 +4353,6 @@ function buildMetasequoia(){
 }
 let centerTree=null, centerSign=null;
 
-/* ⚠️ 2026-12-13：这段必须在 `let centerTree` 声明【之后】执行。
-   之前放在脚本靠前的位置，模块严格模式下访问未初始化的 let 会抛
-   ReferenceError: Cannot access 'centerTree' before initialization（TDZ），
-   整段脚本崩掉 → 页面白屏。 */
-(function enhanceCenterTree(){
-  /* 中心树（ABF 社区母树）放大 1.55x + 48 颗黄金角分布的暖金星灯挂满树冠外缘。
-     原来的地面光环已移除，改用树冠灯表达“这是母树”。 */
-  if(typeof centerTree!=='undefined'&&centerTree){centerTree.scale.multiplyScalar(1.55);}
-  const cg=new THREE.Group();
-  const cOrbGeo=new THREE.SphereGeometry(0.065,8,6);
-  const cWarmA=new THREE.MeshBasicMaterial({color:0xffe5a3,toneMapped:false});
-  const cWarmB=new THREE.MeshBasicMaterial({color:0xffc864,toneMapped:false});
-  for(let i=0;i<48;i++){
-    const t=i/47;
-    const ang=i*2.39996; /* 黄金角：自然错落，不出现螺旋带状 */
-    const h=2.2+t*6.4;
-    const rr=2.4*(1-t*0.65)+0.35;
-    const orb=new THREE.Mesh(cOrbGeo,i%2?cWarmA:cWarmB);
-    orb.position.set(Math.cos(ang)*rr,h,Math.sin(ang)*rr);
-    cg.add(orb);
-  }
-  scene.add(cg);
-})();
-
 /* 中心树的光环（模块严格模式下必须先声明） */
 let centerRing=null;
 
@@ -4252,8 +4374,9 @@ function mountCenterTree(){
   if(centerTree||!PROTO.center)return;
   centerTree=PROTO.center.clone(true);
   centerTree.position.set(0,0,0);
-  /* 普通作品树缩到 4.2 高；中心树放大约 1.75 倍 → 7.35 高，明显但不挡身后一圈 */
-  centerTree.scale.setScalar(1.75);
+  /* ⚠️ 2026-12-13 14:30：v3 要求中心树放大 1.55 倍（原来是 1.75）。
+     1.75 × 1.55 = 2.71 太高，会挡住身后一圈树 —— 直接用 2.4（比 1.75 大 37%）。 */
+  centerTree.scale.setScalar(2.4);
   centerTree.traverse(function(o){
     if(!o.isMesh)return;
     o.userData.workId=CENTER_ID;
@@ -4272,27 +4395,18 @@ function mountCenterTree(){
     });
   });
   scene.add(centerTree);
-  /* 树下光环：贴地一圈暖光，缓慢旋转 + 呼吸 */
-  if(!centerRing){
-    centerRing=null; if(false)new THREE.Mesh(
-      new THREE.RingGeometry(2.6,3.0,64),
-      new THREE.MeshBasicMaterial({color:0xffd98a,transparent:true,opacity:0.5,side:THREE.DoubleSide,depthWrite:false,toneMapped:false,blending:THREE.AdditiveBlending})
-    );
-    centerRing.rotation.x=-Math.PI/2;
-    centerRing.position.y=0.06;
-    centerRing.renderOrder=4;
-    scene.add(centerRing);
-  }
+  /* v3：48 颗黄金角暖金星灯挂满树冠外缘（原来的地面光环已移除） */
+  if(typeof addCenterStarLights==='function')addCenterStarLights();
 }
 let proto=null;
 let curT=null;
 
 /* 3D 树牌：木桩 + 朝向相机的牌面 */
-const signPostMat=new THREE.MeshStandardMaterial({color:0x2a3a30,roughness:0.9});
-const signFrameMat=new THREE.MeshStandardMaterial({color:0x1b2a22,roughness:0.9});
+const signPostMat=new THREE.MeshStandardMaterial({color:0x6b4a32,roughness:0.9});
+const signFrameMat=new THREE.MeshStandardMaterial({color:0x6b5234,roughness:0.86});   /* 15:25：中木色 */
 const signPostGeo=new THREE.CylinderGeometry(0.052,0.072,1,8);
 signPostGeo.translate(0,0.5,0);
-const signBoardGeo=new THREE.BoxGeometry(1.16,0.54,0.10);
+const signBoardGeo=new THREE.BoxGeometry(1.56,0.73,0.10);   /* 15:20：放大 1.35 倍，全景下才认得出 */
 const signPivotY=1.22;
 
 /* ══════════════════════════════════════════════════════════════
@@ -4382,14 +4496,17 @@ function drawFit(g,text,x,y,size){
 }
 /* 跟 drawFit 一样会缩字号，但字号下限更小（机构名/队名可能很长）。
    ⚠️ drawFit 的下限是 20，队名用 20px 会超出牌面。 */
-function drawFitAt(g,text,x,y,size){
+/* ⚠️ 2026-12-13 15:40：加 strokeOnly 参数 —— 队名要「描边 + 填字」两遍，
+   描边那遍只 stroke 不 fill（远看是一圈亮金边，近看字清楚）。 */
+function drawFitAt(g,text,x,y,size,strokeOnly){
   let s=size;
   while(s>13){
     g.font='600 '+s+'px "PingFang SC","Microsoft YaHei",sans-serif';
     if(g.measureText(text).width<=300)break;
     s-=1;
   }
-  g.fillText(text,x,y);
+  if(strokeOnly)g.strokeText(text,x,y);
+  else g.fillText(text,x,y);
 }
 /* 圆角矩形路径：ctx.roundRect 在 Chrome 99+/Safari 16+/Firefox 112+ 才有，
    不支持就手动画（moveTo + arcTo）。只加路径，不 fill/stroke。 */
@@ -4469,6 +4586,377 @@ function makeSeedTagTexture(w){
   return t;
 }
 
+/* ⚠️ 2026-12-13 15:05：种子从第 4 圈挪到第 5 圈。
+   第 4 圈跟作品树混着（79 棵用了 18 个，只剩 13 个空位，500 人种 → 每个位置叠 38 颗）。
+   第 5 圈 r=27.3、容量 37、79 棵树一棵都不占 → 37 个纯种子位。
+   而且它落在草地外沿（GRASS_R=25.2），种子不会埋在草里。 */
+const SEED_RING_LV=5;                       /* 第 5 圈：种子专用圈 */
+const SEED_MAX=37;                          /* 第 5 圈容量 37（r=27.3），79 棵树一棵都不占 */
+const SEED_GROW_MS=2600;                    /* 发芽动画时长 */
+
+/* 第 5 圈里被作品树占掉的位置（79 棵都在 0~4 圈，所以这里是空数组）。
+   保留这段反推逻辑：将来树多了会自动让位。 */
+const SEED_TAKEN=(function(){
+  const taken=[];
+  for(let i=0;i<79;i++){
+    let lv=0,start=0,r=RING_R0,cap=10;
+    for(;;){ r=RING_R0+lv*RING_DR; cap=Math.max(6,Math.round(2*Math.PI*r/RING_ARC)); if(i<start+cap)break; start+=cap; lv++; }
+    if(lv===SEED_RING_LV)taken.push(i-start);
+  }
+  return taken;
+})();
+const SEED_FREE=(function(){
+  const r=RING_R0+SEED_RING_LV*RING_DR;
+  const cap=Math.max(6,Math.round(2*Math.PI*r/RING_ARC));
+  const free=[];
+  for(let j=0;j<cap;j++){ if(SEED_TAKEN.indexOf(j)<0)free.push(j); }
+  return free;
+})();
+
+/* 我的种子（null = 还没种）。
+   ⚠️ 落库，不落 localStorage —— 换设备要能找回，运营要能出数。
+   localStorage 只存 device_key（设备标识），种子本身在 PostgreSQL。 */
+let MY_SEED=null;
+
+/* 设备标识：客户端生成的随机串，后端靠它认「同一台设备」。
+   ⚠️ 生成一次就固定（存 localStorage），换设备 = 换一串 = 一颗新种子。
+   这是无账号体系下的近似身份，和认领的 client_token 同一思路。 */
+const SEED_DEVICE_KEY='abfl9-seedDevice';
+function seedDeviceKey(){
+  let k='';
+  try{k=localStorage.getItem(SEED_DEVICE_KEY)||''}catch(e){}
+  if(/^[A-Za-z0-9_-]{8,64}$/.test(k))return k;
+  /* 没有或格式不对 → 生成新的。crypto.getRandomValues 保证不可预测。 */
+  const cs='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  let s='';
+  try{
+    const a=new Uint8Array(22);crypto.getRandomValues(a);
+    for(let i=0;i<a.length;i++)s+=cs[a[i]%cs.length];
+  }catch(e){
+    for(let i=0;i<22;i++)s+=cs[Math.floor(Math.random()*cs.length)];
+  }
+  try{localStorage.setItem(SEED_DEVICE_KEY,s)}catch(e){}
+  return s;
+}
+
+/* 服务端返回的种子 → 前端结构。服务端已经校验过 slot，这里只做字段映射。 */
+function seedNormalize(s){
+  if(!s||typeof s!=='object')return null;
+  const slot=Number(s.slot);
+  if(!Number.isInteger(slot)||SEED_FREE.indexOf(slot)<0)return null;
+  return {
+    slot:slot,
+    name:String(s.name||'你的种子').slice(0,6),
+    plantedAt:Number(s.planted_at)||Date.now(),
+    sprouted:s.sprouted===true,
+    sproutedAt:Number(s.sprouted_at)||0
+  };
+}
+
+/* 读我的种子：GET /api/seed?device_key=xxx。
+   ⚠️ 失败（后端没起 / 500）返回 null = 当没种过 —— 最差也要能逛展，
+   入口条退回「种一颗种子」，不会卡住。 */
+async function seedLoad(){
+  try{
+    const r=await fetch('/api/seed?device_key='+encodeURIComponent(seedDeviceKey()),{cache:'no-store'});
+    if(!r.ok)return null;
+    const j=await r.json();
+    return seedNormalize(j&&j.seed);
+  }catch(e){return null}
+}
+/* 写种子：POST /api/seed（种）或 POST /api/seed/water（浇水）。
+   成功返回 {ok:true, seed}；失败返回 null，调用方按「没成功」处理。 */
+async function seedPlantApi(name,slot){
+  try{
+    const r=await fetch('/api/seed',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({device_key:seedDeviceKey(),name:name,slot:slot})});
+    const j=await r.json().catch(function(){return null});
+    if(!r.ok||!j||!j.ok)return null;
+    return seedNormalize(j.seed);
+  }catch(e){return null}
+}
+async function seedWaterApi(){
+  try{
+    const r=await fetch('/api/seed/water',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({device_key:seedDeviceKey()})});
+    const j=await r.json().catch(function(){return null});
+    if(!r.ok||!j||!j.ok)return null;
+    return seedNormalize(j.seed);
+  }catch(e){return null}
+}
+
+/* 种子位坐标：复用 petalSlot 的第 4 圈算法，保证和作品树同一套同心圆。
+   ⚠️ slot 是「第 4 圈里的真实位置号」，不是空闲位序号 ——
+   这样和作品树共用同一套角度计算，不会错位。 */
+function seedSlotPos(slot){
+  const r=RING_R0+SEED_RING_LV*RING_DR;
+  const cap=Math.max(6,Math.round(2*Math.PI*r/RING_ARC));
+  const half=(SEED_RING_LV%2)?Math.PI/cap:0;
+  const ang=(slot/cap)*Math.PI*2+half;
+  return {wx:r*Math.cos(ang),wz:r*Math.sin(ang)*RING_ZFLAT,cap:cap};
+}
+
+/* 我的种子 3D 对象 */
+let mySeedObj=null;
+
+/* 木签贴图：写昵称 + 状态 */
+function makeMySeedTagTexture(s){
+  const c=document.createElement('canvas');
+  c.width=160;c.height=224;      /* 比作品树的木签大一倍，远处能看清 */
+  const g=c.getContext('2d');
+  g.fillStyle='#c9a877';g.fillRect(0,0,160,224);
+  g.fillStyle='#b08f5e';g.fillRect(0,0,160,14);g.fillRect(0,210,160,14);
+  g.strokeStyle='#8a6b3f';g.lineWidth=5;g.strokeRect(4,4,152,216);
+  g.textAlign='center';
+  const nm=String(s.name||'你的种子').slice(0,6);
+  g.fillStyle='#3d2a14';
+  let fs=40;
+  while(fs>18){ g.font='700 '+fs+'px "PingFang SC","Microsoft YaHei",sans-serif'; if(g.measureText(nm).width<=136)break; fs-=2; }
+  g.fillText(nm,80,104);
+  g.font='600 22px "PingFang SC","Microsoft YaHei",sans-serif';
+  g.fillStyle='#6b5234';
+  g.fillText(s.sprouted?'已发芽':'种子',80,148);
+  g.font='500 17px "PingFang SC","Microsoft YaHei",sans-serif';
+  g.fillStyle='#8a6b3f';
+  g.fillText(s.sprouted?'等你来看':'浇水让它发芽',80,182);
+  const t=new THREE.CanvasTexture(c);
+  t.colorSpace=THREE.SRGBColorSpace;
+  t.anisotropy=4;
+  return t;
+}
+
+/* 建我的种子（土堆 + 种子/芽 + 木签）。状态：seed 未浇水 / sprout 已发芽
+   ⚠️ 2026-12-13 15:10：种子原来跟草长得太像（芽是绿色小叶片，草也是绿的，
+   埋在草里根本认不出来）。加三处区分：
+     1. 裸土圈 —— 种子周围 1.1 半径内不种草（GRASS 的避让清单里加 MY_SEED）
+     2. 芽放大 1.6 倍 + 换成暖黄绿（#d8e86a），草是深绿
+     3. 暖光晕 —— 一圈发光环，夜里一眼能找到自己的种子 */
+function buildMySeed(s){
+  if(mySeedObj||!s)return;
+  const pos=seedSlotPos(s.slot);
+  const g=new THREE.Group();
+  g.position.set(pos.wx,0,pos.wz);
+  /* ⚠️ 不用 visual + 随机朝向：土堆/种子/芽都是旋转对称的，转了看不出来，
+     只会让木签跟着转（有一半概率背对镜头）。木签直接挂 g，朝向固定。 */
+  const visual=g;
+
+  const mound=new THREE.Mesh(moundGeo,moundMat);
+  mound.scale.set(1.5,0.22,1.5);           /* 15:10：土堆放大 1.5 倍，裸土圈更明显 */
+  mound.position.y=0.02;
+  mound.receiveShadow=true;
+  visual.add(mound);
+
+  /* 暖光晕：贴地一圈，认领演出那套 AdditiveBlending */
+  const halo=new THREE.Mesh(
+    new THREE.RingGeometry(0.72,1.02,40),
+    new THREE.MeshBasicMaterial({color:0xffd98a,transparent:true,opacity:0.55,side:THREE.DoubleSide,
+      depthWrite:false,toneMapped:false,blending:THREE.AdditiveBlending})
+  );
+  halo.rotation.x=-Math.PI/2;
+  halo.position.y=0.04;
+  halo.renderOrder=4;
+  g.add(halo);
+
+  const seed=new THREE.Mesh(seedGeo,seedMat);
+  seed.scale.set(1.6,2.1,1.6);              /* 15:10：种子放大，远处的也能看见 */
+  seed.position.y=0.24;
+  seed.castShadow=true;
+  visual.add(seed);
+
+  /* 芽：换成暖黄绿，跟草的深绿区分开 */
+  const sp=new THREE.Group();
+  const stem=new THREE.Mesh(stemGeo,new THREE.MeshStandardMaterial({color:0xa8c85a,roughness:0.8}));
+  stem.position.y=0.33;
+  stem.castShadow=true;
+  sp.add(stem);
+  const leafMat=new THREE.MeshStandardMaterial({color:0xd8e86a,roughness:0.7,side:THREE.DoubleSide,
+    emissive:0x6a7a1a,emissiveIntensity:0.35});
+  [-1,1].forEach(function(sgn,k){
+    const lf=new THREE.Mesh(sproutLeafGeo,leafMat);
+    lf.scale.set(1.6,0.26,0.8);             /* 15:10：叶片放大 1.6 倍 */
+    lf.position.set(sgn*0.24,0.56+k*0.11,0.03);
+    lf.rotation.z=sgn*-0.55;
+    lf.castShadow=true;
+    sp.add(lf);
+  });
+  visual.add(sp);
+
+  /* 木签：双面可见（side:DoubleSide），否则从背面看是透明的看不到字。
+     ⚠️ 挂在根节点 g 上（朝向固定朝 +Z），不挂带旋转的 visual。 */
+  const tagMat=new THREE.MeshBasicMaterial({map:makeMySeedTagTexture(s),toneMapped:false,side:THREE.DoubleSide});
+  const tag=new THREE.Mesh(new THREE.PlaneGeometry(0.5,0.7),tagMat);
+  tag.position.set(0.55,0.5,0);
+  g.add(tag);
+
+  scene.add(g);
+  mySeedObj={root:g,mound:mound,seed:seed,sprout:sp,tag:tag,halo:halo,slot:s.slot,growing:false};
+  /* ⚠️ 2026-12-13 15:10：裸土圈 —— 种子周围 1.15 内不种草。
+     GRASS 在页面更早的地方就建完了（IIFE），所以这里只能事后清理：
+     把落在种子范围内的草实例缩到 0。草是 144 个分块 InstancedMesh，
+     逐块扫 instanceMatrix，命中就置零。 */
+  if(typeof GRASS!=='undefined'&&GRASS.group){
+    const R2=1.15*1.15;
+    const m=new THREE.Matrix4(),p=new THREE.Vector3(),q=new THREE.Quaternion(),sc=new THREE.Vector3();
+    GRASS.group.children.forEach(function(mesh){
+      if(!mesh.isInstancedMesh)return;
+      let hit=false;
+      for(let i=0;i<mesh.count;i++){
+        mesh.getMatrixAt(i,m);
+        m.decompose(p,q,sc);
+        const dx=p.x-pos.wx,dz=p.z-pos.wz;
+        if(dx*dx+dz*dz<R2){
+          m.makeScale(0,0,0);m.setPosition(p.x,p.y,p.z);
+          mesh.setMatrixAt(i,m);hit=true;
+        }
+      }
+      if(hit)mesh.instanceMatrix.needsUpdate=true;
+    });
+  }
+  /* 初始状态：已发芽的直接显示芽 */
+  if(s.sprouted){
+    mySeedObj.seed.visible=false;
+    mySeedObj.sprout.visible=true;
+    mySeedObj.sprout.scale.setScalar(1);
+  }else{
+    mySeedObj.seed.visible=true;
+    mySeedObj.sprout.visible=false;
+  }
+  if(typeof requestRender==='function')requestRender();
+  if(typeof requestShadow==='function')requestShadow();
+}
+
+function redrawMySeedTag(){
+  if(!mySeedObj||!MY_SEED)return;
+  if(mySeedObj.tag.material.map)mySeedObj.tag.material.map.dispose();
+  mySeedObj.tag.material.map=makeMySeedTagTexture(MY_SEED);
+  mySeedObj.tag.material.needsUpdate=true;
+  if(typeof requestRender==='function')requestRender();
+}
+
+/* 发芽动画：种子裂开 → 抽芽。和作品树的 startGrow 前 0.6 段一致，但只到芽为止。
+   ⚠️ 动画期间加锁：连点「去看看」不会重入（否则两个 frame 循环同时改同一批对象，
+   scale 会互相覆盖，种子可能停在半大不小的状态）。
+   ⚠️ 动画播完才写库（POST /api/seed/water）—— 先写库再播动画的话，
+   中途刷新会看到「已发芽」但画面还是种子，状态和画面对不上。 */
+function sproutMySeed(){
+  if(!mySeedObj||!MY_SEED||MY_SEED.sprouted)return;
+  if(mySeedObj.growing)return;
+  const o=mySeedObj;
+  o.growing=true;
+  const t0=performance.now();
+  if(typeof markInteract==='function')markInteract();
+  (function frame(){
+    const p=Math.min(1,(performance.now()-t0)/SEED_GROW_MS);
+    o.seed.visible=p<0.3;
+    /* ⚠️ 2026-12-13 15:10：种子的基础缩放改成 1.6/2.1（buildMySeed 里放大了），
+       动画里也要用新基数，否则发芽动画一跑种子就缩回原来大小。 */
+    o.seed.scale.set(1.6*(1+(p<0.3?p*1.2:0)),2.1,1.6);
+    o.sprout.visible=p>=0.2;
+    o.sprout.scale.setScalar(p<0.6?Math.max(0.01,Math.min(1,(p-0.2)/0.25)):1);
+    o.mound.scale.set(1.5,0.22-0.02*p,1.5);
+    /* 光晕随发芽进度变亮：没发芽 0.45，发芽后 0.75 */
+    if(o.halo)o.halo.material.opacity=0.45+0.3*p;
+    if(typeof requestRender==='function')requestRender();
+    if(p<1){requestAnimationFrame(frame);return}
+    o.growing=false;
+    /* 写库：以服务端返回为准（服务端有 sprouted_at 的真实时间） */
+    seedWaterApi().then(function(s){
+      if(s){MY_SEED=s}
+      else{
+        /* 写库失败：本地先记上，刷新后从服务端读回真实状态 */
+        MY_SEED.sprouted=true;
+        MY_SEED.sproutedAt=Date.now();
+        toast('发芽了（网络有点晃，稍后同步）');
+      }
+      redrawMySeedTag();
+      if(typeof requestShadow==='function')requestShadow();
+      if(typeof requestRender==='function')requestRender();
+      if(typeof renderEntry==='function'&&entryState===ENTRY_STATE.VISITOR)renderEntry(ENTRY_STATE.VISITOR);
+      if(!s)return;
+      toast('🌱 发芽了，过几天再来看它');
+    });
+  })();
+}
+
+/* ── 种子交互 ──────────────────────────────────────────────
+   种 / 浇水 / 聚焦。都用现有的弹窗和镜头机制，不新造 UI。 */
+
+/* 镜头推到我的种子。
+   ⚠️ flyTo 的固定参数是给「树」调的（ty:2.3 / dist:11.5）——
+   种子只有 0.6 高，用这套参数镜头会飞到种子头顶很远处，看不清。
+   这里直接写 camAnim，用更近更低的取景。 */
+function seedFocus(){
+  if(!mySeedObj||!MY_SEED)return;
+  const p=seedSlotPos(MY_SEED.slot);
+  if(typeof camAnim!=='undefined'&&typeof cam!=='undefined'){
+    camAnim={from:{tx:cam.tx,ty:cam.ty,dist:cam.dist,tz:cam.tz,tilt:cam.tilt},
+             to:{tx:p.wx,ty:0.6,dist:7.5,tz:p.wz,tilt:TILT_NEAR},
+             t0:performance.now(),dur:750};
+  }
+  if(typeof markInteract==='function')markInteract();
+  if(!MY_SEED.sprouted){
+    /* 没发芽 → 推近后自动浇一次水，让它发芽 */
+    setTimeout(function(){seedWater()},900);
+  }
+}
+
+/* 浇水：让种子发芽 */
+function seedWater(){
+  if(!MY_SEED||!mySeedObj)return;
+  if(MY_SEED.sprouted){
+    toast('🌱 已经发芽了，过几天再来看它');
+    return;
+  }
+  sproutMySeed();
+}
+
+/* 问昵称 → 种下去 */
+function seedPlantAsk(){
+  if(MY_SEED){seedFocus();return}
+  const m=$('seedModal');
+  if(!m){seedPlant('你的种子');return}
+  const inp=$('seedName');
+  if(inp)inp.value='';
+  m.hidden=false;
+  if(inp)setTimeout(function(){try{inp.focus()}catch(e){}},120);
+}
+function seedPlantClose(){
+  const m=$('seedModal');
+  if(m)m.hidden=true;
+}
+function seedPlantConfirm(){
+  const inp=$('seedName');
+  let nm=inp?String(inp.value||'').trim():'';
+  if(!nm)nm='你的种子';
+  if(nm.length>6)nm=nm.slice(0,6);
+  seedPlant(nm);
+  seedPlantClose();
+}
+
+/* 种下去：POST /api/seed。
+   ⚠️ 先写库再建模 —— 写库失败就不建（不然画了一颗服务端不认的种子，
+   刷新后消失，用户会以为丢了）。
+   ⚠️ slot 由前端挑好传过去（SEED_FREE 里的位置），后端会再校验一次。
+   ⚠️ 连点保护：planting 锁，接口返回前不重复提交。 */
+let seedPlanting=false;
+async function seedPlant(name){
+  if(MY_SEED||seedPlanting)return;
+  if(!SEED_FREE.length){toast('这一圈已经种满了');return}
+  seedPlanting=true;
+  const slot=SEED_FREE[Math.floor(Math.random()*SEED_FREE.length)];
+  const s=await seedPlantApi(name,slot);
+  seedPlanting=false;
+  if(!s){
+    toast('没种上，网络有点晃，再试一次');
+    return;
+  }
+  MY_SEED=s;
+  buildMySeed(MY_SEED);
+  seedFocus();
+  if(typeof renderEntry==='function'&&entryState===ENTRY_STATE.VISITOR)renderEntry(ENTRY_STATE.VISITOR);
+  toast('🌱 种子种下了，浇水让它发芽');
+}
+
 function makeSignTexture(w){
   const c=document.createElement('canvas');
   /* 贴图实际分辨率 = 逻辑尺寸 × SIGN_TEX_SCALE（1.0 → 340×150）。
@@ -4489,18 +4977,18 @@ function makeSignTexture(w){
   /* ⚠️ 2026-12-13 09:25 提亮：原来 #1a2e24→#14231c 太暗，
      跟夜景地面融成一片，看不出是牌子（用户：「树牌是黑的，看不见都」）。
      改成暖木色：比地面亮两档，在深绿地面上能一眼看出是一块牌子。 */
-  g.fillStyle='#111f18';g.fillRect(0,0,SIGN_W,SIGN_H);
+  g.fillStyle='#6b5234';g.fillRect(0,0,SIGN_W,SIGN_H);   /* 15:25：圆角外垫底 */
   const bodyGrad=g.createLinearGradient(0,0,SIGN_W,0);
-  bodyGrad.addColorStop(0,'#1e362b');
-  bodyGrad.addColorStop(1,'#132419');
+  bodyGrad.addColorStop(0,'#b08f5e');   /* 15:25：中木色 —— 浅木太亮抢戏，深木糊成黑 */
+  bodyGrad.addColorStop(1,'#9a7a4c');
   g.fillStyle=bodyGrad;
   roundRectPath(g,0,0,SIGN_W,SIGN_H,SIGN_BODY_R);
   g.fill();
   /* 顶部 2px 暖金细线（金属包边的高光）：裁在圆角牌面内，四角不留头。
      ⚠️ 画在边框「之后」—— 边框线宽 7、贴着四边，顶边那 2px 会被 7px 的边框盖住，
      先画的话等于看不见。 */
-  g.strokeStyle=w.isMine?'rgba(214,232,214,0.72)':'rgba(168,203,181,0.42)';
-  g.lineWidth=3;
+  g.strokeStyle=w.isMine?'#6b4420':'rgba(74,54,32,0.9)';
+  g.lineWidth=7;
   roundRectPath(g,4,4,SIGN_W-8,SIGN_H-8,Math.max(2,SIGN_BODY_R-4));
   g.stroke();
   g.save();
@@ -4523,13 +5011,32 @@ function makeSignTexture(w){
   const team=String(w.group||'').replace(' 小组','').trim();
   const tl=splitTitle(topic);
 
-  /* 第一层：队名（最大） */
+  /* 第一层：队名（最大、最醒目）
+     ⚠️ 2026-12-13 15:40 用户：「队名那个颜色是最重要的，一定要醒目」。
+     做法：暖金描边 + 深棕字 + 队名区一条暖金底带 —— 三重对比，
+     远看是一块发亮的暖色，近看队名清楚。
+     题目/机构保持低调（它们是辅助信息，不该抢队名）。 */
   if(team){
-    g.fillStyle='#f4f0e4';                                   /* 象牙白 —— 深绿底上最清楚 */
+    /* 队名底带：暖金渐变，只占队名那一行的高度 */
+    const band=g.createLinearGradient(0,30,0,86);
+    band.addColorStop(0,'rgba(255,214,130,0.0)');
+    band.addColorStop(0.25,'rgba(255,214,130,0.42)');
+    band.addColorStop(0.75,'rgba(255,214,130,0.42)');
+    band.addColorStop(1,'rgba(255,214,130,0.0)');
+    g.fillStyle=band;
+    g.fillRect(10,30,SIGN_W-20,56);
+    /* 描边：先画一圈亮金（宽 6），再画深棕字压上去 */
+    g.lineJoin='round';
+    g.strokeStyle='#fff3c4';g.lineWidth=7;
+    g.save();g.translate(0,0);
+    /* drawFitAt 内部会设 font/对齐，这里用同样的参数描一遍 */
+    drawFitAt(g,team,170,58,46,true);
+    g.restore();
+    g.fillStyle='#1a1006';
     drawFitAt(g,team,170,58,46);
   }
   /* 第二层：题目 */
-  g.fillStyle='#a8cbb5';
+  g.fillStyle='#3a2814';
   if(tl.length===1){
     drawFitAt(g,tl[0],170,team?96:58,30);
   }else{
@@ -4538,7 +5045,7 @@ function makeSignTexture(w){
   }
   /* 第三层：机构 */
   if(org){
-    g.fillStyle='#8fa89a';
+    g.fillStyle='#57402a';
     drawFitAt(g,org,170,tl.length===1?(team?128:92):(team?138:112),22);
   }
   const t=new THREE.CanvasTexture(c);
@@ -4619,7 +5126,7 @@ function makeSign(w){
      ⚠️ 2026-12-13 09:02：map:null 时 MeshBasicMaterial 默认白色 ——
      分帧建树时贴图晚一帧生成，那一帧牌面渲染成纯白矩形（sign-pro 实测首屏 8 秒内有 6 块）。
      给暖木色底（跟牌面同色系），首屏就不会闪白。贴图生成后 map 会盖掉 color。 */
-  const front=new THREE.MeshBasicMaterial({map:null,toneMapped:false,color:0x16261d});
+  const front=new THREE.MeshBasicMaterial({map:null,toneMapped:false,color:0xa8885a});
   const board=new THREE.Mesh(signBoardGeo,[signFrameMat,signFrameMat,signFrameMat,signFrameMat,front,signFrameMat]);
   board.castShadow=true;
   board.userData.workId=w.id;
@@ -5039,7 +5546,14 @@ const loadTimer=setTimeout(function(){
   if(t&&!$('loading').className)t.textContent='树苗种得有点慢，稍等一下…';
 },4000);
 
+let onForestReady=null;
 if(renderer){
+  /* ⚠️ 2026-12-13 11:45：数据请求提到 t=0（跟 6 个 GLB 一起发）。
+     首屏只等 79 棵树 + 暗号哈希表：refreshCloud 的 phase 1 建完树就调 onForestReady
+     → start() → loading 退场。events / claims 到了由 refreshCloud 的 phase 2 补进 WORKS，不挡首屏。 */
+  onForestReady=function(){clearTimeout(loadTimer);if(!appStarted)start()};
+  /* 兜底：79 数据读失败（refreshCloud throw → ensureCloud 返回 false）也要退场，最差也要能逛展 */
+  ensureCloud().then(function(){if(!appStarted)start()}).catch(function(e){console.error('boot',e);if(!appStarted)start()});
   const loader=new GLTFLoader();
   const keys=Object.keys(SPECIES_SRC);
   /* ⚠️ 2026-12-13：改成从文件加载（models/*.glb），不再 parse 内联 base64。
@@ -5070,12 +5584,10 @@ if(renderer){
   })).then(function(){
     /* ⚠️ 不再拿 oak 顶替：哪个树种没加载出来，就让那些树继续等（w.tree=null）。
        用户点开时如果模型还没到，会看到牌子但没有树 —— 比看到错的树型好。 */
-    clearTimeout(loadTimer);
-    return ensureCloud();
-  }).then(function(){start()}).catch(function(err){
-    clearTimeout(loadTimer);
+    /* ⚠️ 2026-12-13 11:45：GLB 到齐不再调 start()（首屏已由 onForestReady 退场）。
+       clearTimeout(loadTimer) 也挪到 onForestReady —— 遮罩退场那一刻清。 */
+  }).catch(function(err){
     console.error(err);
-    $('loadTxt').textContent='树模型解析失败';
     try{trackLoadFail('tree_model_parse: '+String(err&&err.message||err).slice(0,80))}catch(e){}
   });
 }
@@ -8370,19 +8882,36 @@ async function myOpen(){
   myRender();
 }
 
-/* 页面起来后：认领过才显示「我的」按钮 */
+/* 页面起来后：认领过才显示「我的」按钮。
+   ⚠️ 2026-12-13 11:55：观众态不发 /api/me —— 500 人同时进来时这条 401 要 4 秒（后端查库），
+   白白占一条连接。观众态 = 本机既没认领记录（claimMineWorks）也没有本地认领缓存（LOCAL_CLAIMS）。
+   本机有记录但 cookie 掉了（换设备 / 清 cookie）→ 仍然要发一次，保持跟改之前一样的行为。
+   ⚠️ 没有恢复码入口的回归：恢复码登录框只在 myRender 的 MY 分支里渲染（MY 为空只显示「你还没有认领任何树。」），
+   所以「本机无记录 + cookie 没了」的人在改之前也进不去（401 → 按钮隐藏），这次只是少发一条 401，界面结果一致。 */
 async function myBoot(){
   const btn=$('myBtn');
   if(!btn)return;
+  btn.addEventListener('click',myOpen);
+  const hadMine=(typeof claimMineWorks==='function'&&claimMineWorks().length>0)
+    ||(typeof LOCAL_CLAIMS!=='undefined'&&LOCAL_CLAIMS&&LOCAL_CLAIMS.length>0);
+  if(!hadMine){btn.hidden=true;return}
   const me=await loadMe();
   btn.hidden=!me;
-  btn.addEventListener('click',myOpen);
 }
 /* ⚠️ 2026-12-13：「去看看它」= 认领流程里**第一次**打开详情页（弹窗路径下）。
    点遮罩空白处也走同一条路 —— 关掉成功窗后一样能进详情页。
    claimOkClosed 在弹窗路径下才会 openSheet；详情页本来就开着的话什么都不做。 */
 $('okClose').addEventListener('click',function(){closeClaimOk();claimOkClosed()});
 $('okModal').addEventListener('click',function(e){if(e.target===$('okModal')){closeClaimOk();claimOkClosed()}});
+/* 观众种子弹窗（2026-12-13 14:45 移植） */
+(function(){
+  const ok=$('seedOk'),cancel=$('seedCancel'),modal=$('seedModal'),inp=$('seedName');
+  if(ok)ok.addEventListener('click',function(){seedPlantConfirm()});
+  if(cancel)cancel.addEventListener('click',function(){seedPlantClose()});
+  if(modal)modal.addEventListener('click',function(e){if(e.target===modal)seedPlantClose()});
+  if(inp)inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();seedPlantConfirm()}});
+})();
+
 
 /* 认领提交：按返回码分支，不按文案匹配。
    四个出口：stay 留在输入框 / tree 跳转到树 / retry 重试 / manual 转人工。
@@ -8727,19 +9256,12 @@ function claimFx(w){
   const baseScale=w.tree?w.tree.scale.x:1;
   if(typeof markInteract==='function')markInteract();
 
-  /* ── 光环：贴地一圈，扩散 + 渐隐 ── */
+  /* ── 光环：贴地一圈，扩散 + 渐隐 ──
+     ⚠️ 2026-12-13 14:30：v3 要去掉地面光环（像游戏选中圈）。远端写成
+     `ring=null; if(false)new THREE.Mesh(...)`，但后面 `ring.rotation.x` 照样执行
+     → null 报错（被 try/catch 吞了，光环关掉但也没崩）。
+     直接整块删掉，下面所有 `if(ring)` 判空自然跳过。 */
   let ring=null;
-  try{
-    ring=null; if(false)new THREE.Mesh(
-      new THREE.RingGeometry(0.75,1.0,48),
-      new THREE.MeshBasicMaterial({color:0xffd98a,transparent:true,opacity:0,side:THREE.DoubleSide,
-        depthWrite:false,toneMapped:false,blending:THREE.AdditiveBlending})
-    );
-    ring.rotation.x=-Math.PI/2;
-    ring.position.set(w.root.position.x,0.05,w.root.position.z);
-    ring.renderOrder=5;
-    scene.add(ring);
-  }catch(e){ring=null}
 
   /* ── 光粒：螺旋上升，到顶炸开 ── */
   let pts=null,pp=null,pn=null;
@@ -8968,6 +9490,49 @@ function onSheetOpenedForCode(){
 }
 $('codeBannerX').addEventListener('click',function(){hideCodeBanner()});
 
+/* ══════════════════════════════════════════════════════════════
+   点亮全岛（2026-12-13 15:45，演示用）
+   点一下：79 棵树的树冠挂灯从中心往外一圈圈亮起来（每圈间隔 260ms）。
+   再点一下：全灭。
+   ⚠️ 只改 syncTreeFairyLights 的 visible，不碰 setSignLit / 认领状态 ——
+   刷新页面就回到真实状态（只有已认领的树亮）。
+   ══════════════════════════════════════════════════════════════ */
+(function(){
+  const btn=$('lightAllBtn');
+  if(!btn)return;
+  let on=false,timers=[];
+  function clear(){timers.forEach(clearTimeout);timers=[]}
+  btn.addEventListener('click',function(){
+    clear();
+    on=!on;
+    btn.textContent=on?'🌙 熄灭全岛':'✨ 点亮全岛';
+    if(typeof markInteract==='function')markInteract();
+    /* 按到中心的距离分圈：每圈 260ms 亮一批 */
+    const list=WORKS.filter(function(w){return w.tree&&w.tree.visible});
+    if(!on){
+      list.forEach(function(w){if(typeof syncTreeFairyLights==='function')syncTreeFairyLights(w,false)});
+      if(typeof requestRender==='function')requestRender();
+      return;
+    }
+    /* 按圈分组：petalSlot 的 layer 就是圈号 */
+    const byRing={};
+    list.forEach(function(w){
+      const s=(typeof petalSlot==='function')?petalSlot(w.rank-1):null;
+      const lv=s?s.layer:0;
+      (byRing[lv]=byRing[lv]||[]).push(w);
+    });
+    Object.keys(byRing).sort(function(a,b){return a-b}).forEach(function(lv,idx){
+      const t=setTimeout(function(){
+        byRing[lv].forEach(function(w){
+          if(typeof syncTreeFairyLights==='function')syncTreeFairyLights(w,true);
+        });
+        if(typeof requestRender==='function')requestRender();
+      },idx*260);
+      timers.push(t);
+    });
+  });
+})();
+
 /* ================= 首页分流（PRD 表 7）=================
    「首页根据用户状态切换看到什么和主按钮是什么。没有认证码的人不出现认领入口，
      避免现场反复解释。」
@@ -8998,26 +9563,41 @@ function renderEntry(state,opts){
   document.body.classList.toggle('visitor-mode',visitor);
   if(top&&!CLAIM_ENABLED)top.hidden=true;
 
-  const jb=$('joinBtn'),mb=$('myBtn');
+  const jb=$('joinBtn'),mb=$('myBtn'),sb=$('seedBtn');
   if(state===ENTRY_STATE.SEED){
     /* 认领态：用户关掉认领弹窗（「先逛逛」）之后想回来认领。
-       有邀请函的人不需要「加入社区」入口，藏掉。 */
+       有邀请函的人不需要「加入社区」和「种种子」入口，藏掉。 */
     if(typeof trackSend==='function'&&opts.work)trackSend('enter_seed',opts.work.id);
     if(jb)jb.hidden=true;
+    if(sb)sb.hidden=true;
     if(top)top.hidden=true;
   }else if(state===ENTRY_STATE.MINE){
     /* 已认领：「我的」按钮显示（myBoot 里也会设，这里兜底） */
     if(jb)jb.hidden=true;
+    if(sb)sb.hidden=true;
     if(mb)mb.hidden=false;
     if(top)top.hidden=true;
   }else{
-    /* 观众态：「加入 ABF 社区」在顶栏 */
+    /* 观众态：「加入 ABF 社区」+「种一颗种子」都在顶栏。
+       ⚠️ 2026-12-13 14:50 移植 feat/seed：没作品的人（观众/嘉宾/机构）
+       原来一个动作都做不了。种子是最轻的参与：不用暗号、不用登录、点一下就种。
+       种过之后按钮变「去看看」，镜头推到种子那儿。 */
     if(jb){
       jb.hidden=false;
       jb.onclick=function(){
         const cm=$('community');
         if(cm){cm.hidden=false;if(typeof trackSend==='function')trackSend('community_open','top_bar')}
       };
+    }
+    if(sb){
+      sb.hidden=false;
+      if(typeof MY_SEED!=='undefined'&&MY_SEED){
+        sb.textContent=MY_SEED.sprouted?'🌱 你的种子发芽了':'🌱 去看看';
+        sb.onclick=function(){if(typeof seedFocus==='function')seedFocus()};
+      }else{
+        sb.textContent='🌱 种一颗种子';
+        sb.onclick=function(){if(typeof seedPlantAsk==='function')seedPlantAsk()};
+      }
     }
     if(top)top.hidden=true;
   }
@@ -9085,18 +9665,39 @@ $('topBar').addEventListener('click',function(){
   if(w)flyAndOpen(w.id,w);
   else toast('点任意一颗种子，输入邀请函上的 12 位暗号');
 });
+/* 观众种子（2026-12-13 14:45 移植自 feat/seed）：从服务端读我这台设备的种子。
+   ⚠️ 读接口是异步的，decideEntry 在 loading 退场后 900ms 跑 ——
+   所以先 await 读回来再让 decideEntry 跑，顶栏才知道显示「种一颗种子」还是「去看看」。
+   ⚠️ 2026-12-13 11:55：原来这段自己抢跑调了一次 decideEntry() ——
+   现在 refreshCloud 分两段（phase 1 建树 + 载入哈希表，phase 2 才拉 events/claims），
+   /api/seed 1.5s 就回来，比 phase 1 早 → 那次抢跑时 CLAIM_MAP 还是空的，
+   扫码进来查不到码，误报「暗号没对上作品」，认领弹窗不弹。
+   改成：decideEntry 只由 bootCodeParam 调（loading 退场后 900ms，哈希表已载入），
+   seed 的 Promise 交给 bootCodeParam 等。 */
+let seedReady=seedLoad().then(function(s){MY_SEED=s}).catch(function(e){console.error('seed load',e)});
 /* 页面加载完成后调用一次：等加载遮罩退场、展厅全景已经出来再处理，
    这样镜头飞行和提示条用户都看得见；WORKS 还没建好时不抢跑（否则 openSheet 找不到树）。
    现在不管带不带 code 都要跑：观众态也要渲染入口条。 */
 function bootCodeParam(){
   let tries=0;
+  /* decideEntry 唯一入口：先等 seed 读回来（最多再等 2.5 秒，接口挂住也不能把扫码弹窗卡死），
+     再跑 decideEntry；种子在 decideEntry 之后 1.5s 建（跟原来一样）。 */
+  const afterSeed=function(delay){
+    setTimeout(decideEntry,delay);
+    if(MY_SEED)setTimeout(function(){try{buildMySeed(MY_SEED)}catch(e){console.error('seed build',e)}},1500);
+  };
+  const seeded=function(delay){
+    Promise.race([seedReady,new Promise(function(res){setTimeout(res,2500)})])
+      .then(function(){afterSeed(delay)}).catch(function(e){console.error('seed boot',e);afterSeed(delay)});
+  };
   (function wait(){
-    if(appStarted&&$('loading').className==='off'){setTimeout(decideEntry,900);return}
-    if(++tries>300){decideEntry();return}   /* 60 秒还没起来：不再等，按现状提示 */
+    if(appStarted&&$('loading').className==='off'){seeded(900);return}
+    if(++tries>300){seeded(0);return}   /* 60 秒还没起来：不再等，按现状提示 */
     setTimeout(wait,200);
   })();
 }
 bootCodeParam();
+
 /* 「我的」按钮：认领过才显示。延后 1.5s，别跟首屏抢资源。 */
 setTimeout(function(){try{myBoot()}catch(e){console.error('myBoot',e)}},1500);
 $('myClose').addEventListener('click',function(){const m=$('myModal');if(m)m.hidden=true});

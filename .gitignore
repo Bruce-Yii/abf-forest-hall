@@ -34,3 +34,6 @@ hall/models-old/
 hall/models-center/
 
 qa-pw/
+
+.env
+.env.*
