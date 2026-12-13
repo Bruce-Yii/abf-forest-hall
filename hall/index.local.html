@@ -50,28 +50,27 @@ button{font:inherit;cursor:pointer;color:inherit}
   .ringFab .rfNote b{font-size:11px}
 }
 
-/* ---------- 引子小窗（2026-12-13 13:05 重做：原来 150px 窄条挤在左上角、压着品牌标，
-   用户说「丑的一批」。改成深色毛玻璃卡片，宽度 280，位置下移避开品牌标和「刻一轮」按钮） ---------- */
+/* ---------- 引子小窗：只到「回应」那么宽，一句话 + 一个方框 ---------- */
 .mask.ringMask{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
-.sheet.ringSheet{left:14px;right:auto;top:112px;bottom:auto;transform:none;animation:ringFade .18s ease-out;width:280px;max-height:calc(100vh - 130px);background:rgba(14,26,20,.82);color:#e6efe8;border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:16px 16px 14px;overflow:visible;box-shadow:0 16px 40px rgba(0,0,0,.42);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);cursor:pointer;transition:box-shadow .18s,border-color .18s}
-.sheet.ringSheet:hover{box-shadow:0 20px 48px rgba(0,0,0,.5);border-color:rgba(240,201,117,.45)}
+.sheet.ringSheet{left:12px;right:auto;top:100px;bottom:auto;transform:none;animation:ringFade .18s ease-out;width:150px;max-height:calc(100vh - 116px);background:#fffefb;color:#4a5a4c;border:1px solid rgba(212,178,94,.55);border-radius:15px;padding:11px 11px 10px;overflow:visible;box-shadow:0 12px 28px rgba(40,70,45,.16);cursor:pointer;transition:box-shadow .18s}
+.sheet.ringSheet:hover{box-shadow:0 16px 34px rgba(40,70,45,.22)}
 .sheet.ringSheet[hidden]{display:none}
-.rsX{position:absolute;right:-8px;top:-8px;width:24px;height:24px;border:1px solid rgba(255,255,255,.22);border-radius:50%;background:rgba(20,34,26,.92);color:rgba(236,242,238,.72);font-size:14px;line-height:1;cursor:pointer;z-index:3;box-shadow:0 4px 12px rgba(0,0,0,.35);transition:.15s}
-.rsX:hover{color:#f6d488;border-color:rgba(240,201,117,.7)}
-.rsTag{display:inline-flex;align-items:center;gap:6px;max-width:100%}
-.rsTag img{display:block;width:18px;height:18px;border-radius:50%;flex:0 0 auto;box-shadow:0 2px 6px rgba(30,80,180,.3)}
-.rsTag b{font-size:11px;font-weight:700;letter-spacing:1.6px;color:#f3cd7a;white-space:nowrap}
-.ringSheet h3{margin:10px 0 0;font-size:17px;font-weight:700;line-height:1.38;letter-spacing:0;color:#f4f8f5}
-.rsNote{margin:10px 0 0;padding:11px 12px;border:1px solid rgba(240,201,117,.3);border-radius:12px;background:rgba(255,255,255,.06);font-size:12.5px;line-height:1.75;color:rgba(232,240,234,.82);letter-spacing:.2px}
-.rsMore{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:11.5px;letter-spacing:.8px;color:#f3cd7a}
-.rsMore i{font-style:normal;font-size:14px;line-height:1;transform:translateY(-1px)}
+.rsX{position:absolute;right:-7px;top:-7px;width:22px;height:22px;border:1px solid rgba(212,178,94,.5);border-radius:50%;background:#fffefb;color:#a0937a;font-size:14px;line-height:1;cursor:pointer;z-index:3;box-shadow:0 2px 6px rgba(40,70,45,.12);transition:.15s}
+.rsX:hover{color:#7a5a1c;border-color:rgba(212,178,94,.9)}
+.rsTag{display:inline-flex;align-items:center;gap:5px;max-width:100%}
+.rsTag img{display:block;width:15px;height:15px;border-radius:50%;flex:0 0 auto;box-shadow:0 2px 6px rgba(30,80,180,.16)}
+.rsTag b{font-size:10px;font-weight:700;letter-spacing:1.4px;color:#c8952f;white-space:nowrap}
+.ringSheet h3{margin:7px 0 0;font-size:14px;font-weight:700;line-height:1.34;letter-spacing:0;color:#2b362d;white-space:nowrap}
+.rsNote{margin:7px 0 0;padding:8px 7px;border:1px solid rgba(212,178,94,.45);border-radius:9px;background:#fdfaf1;font-size:9.5px;line-height:1.72;color:#8b917f;letter-spacing:.1px}
+.rsMore{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:9px;letter-spacing:.6px;color:#b8861f}
+.rsMore i{font-style:normal;font-size:13px;line-height:1;transform:translateY(-1px)}
 .ringSheet .rsHintLine{display:none}
 @media (max-width:560px){
-  .sheet.ringSheet{padding:13px 13px 12px;border-radius:16px;width:min(280px,calc(100vw - 28px))}
-  .rsX{width:21px;height:21px;font-size:12px;right:-7px;top:-7px}
-  .ringSheet h3{font-size:15px;margin-top:8px}
-  .rsNote{padding:9px 10px;font-size:11.5px;line-height:1.7}
-  .rsMore{font-size:10.5px;margin-top:10px}
+  .sheet.ringSheet{padding:10px 9px 9px;border-radius:14px}
+  .rsX{width:19px;height:19px;font-size:11px;right:-6px;top:-6px}
+  .ringSheet h3{font-size:12px;margin-top:6px}
+  .rsNote{padding:7px 6px;font-size:8.8px;line-height:1.7}
+  .rsMore{font-size:8.5px;margin-top:7px}
 }
 @media (max-width:430px){
   .ringFab .rfNote+.rfNote{display:none}
@@ -1435,7 +1434,7 @@ function makeMineWork(d){
     x:MY_SLOT.x,y:MY_SLOT.y,
     wx:(MY_SLOT.x-WORLD_X0)/WORLD_K,
     wz:(MY_SLOT.y-WORLD_Z0)/WORLD_K,
-    baseScale:0.66,species:d.species||'oak',water:0,likes:0,
+    baseScale:0.78,species:d.species||'oak',water:0,likes:0,
     tagline:(d.version||'v1.0')+' · 我的展位',
     members:members,
     /* 台账字段（79/79 有）：人数 + 匿名分工。详情页成员栏用 */
@@ -2399,28 +2398,19 @@ const NIGHT={
 const FOG_NEAR=76,FOG_FAR=200;
 scene.fog=new THREE.Fog(NIGHT.fog,FOG_NEAR,FOG_FAR);
 (function makeSky(){
-  /* ⚠️ 2026-12-13 13:15 根因修复：原来 canvas 是 32×512，星星画成 1×1 像素。
-     scene.background 会把这张贴图铺满整个屏幕 —— 32 像素宽拉到 1440 像素，
-     每个星被横向拉伸 45 倍 → 变成一条细横线。90 颗星 = 90 条横纹（用户看到的「云出问题」，
-     实际是星星被拉伸）。
-
-     修：canvas 改成 2048×1280（接近 16:10 屏幕比例），每个星只放大 0.7 倍，看起来是点。
-     渐变是纵向的，宽度变大不影响它的平滑度。 */
-  const c=document.createElement('canvas');c.width=2048;c.height=1280;
+  const c=document.createElement('canvas');c.width=32;c.height=512;
   const g=c.getContext('2d');
-  const grd=g.createLinearGradient(0,0,0,1280);
+  const grd=g.createLinearGradient(0,0,0,512);
   grd.addColorStop(0,NIGHT.skyTop);
   grd.addColorStop(0.5,NIGHT.skyMid);
   grd.addColorStop(1,NIGHT.skyLow);
-  g.fillStyle=grd;g.fillRect(0,0,2048,1280);
-  /* 星星：夜空的点缀，只画在上半部分，远处会被雾吃掉。
-     ⚠️ 用 arc 画圆点（半径 1~2.2），不用 fillRect —— 方形拉伸后更容易看出是条纹。 */
-  for(let i=0;i<300;i++){
-    const x=Math.random()*2048,y=Math.random()*760;
-    const a=0.3+Math.random()*0.6;
-    const r=0.9+Math.random()*1.4;
+  g.fillStyle=grd;g.fillRect(0,0,32,512);
+  /* 星星：夜空的点缀，只画在上半部分，远处会被雾吃掉 */
+  for(let i=0;i<90;i++){
+    const y=Math.random()*300;
+    const a=0.25+Math.random()*0.55;
     g.fillStyle='rgba(255,255,255,'+a.toFixed(2)+')';
-    g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();
+    g.fillRect(Math.random()*32,y,1,1);
   }
   const tex=new THREE.CanvasTexture(c);
   tex.colorSpace=THREE.SRGBColorSpace;
@@ -2771,18 +2761,8 @@ float cVnoise(vec2 p){
       材质换成不透明黑色 —— 云不进的话，月亮 / 极光被云挡住的地方，辉光会被整块切掉。
       进了之后云在 bloom 通道里按真实透明度再画一遍，月亮透过云的辉光按 (1-α) 衰减，和底图一致。 */
 const CLOUD_Y=55;
-/* ⚠️ 2026-12-13 13:10 根因修复：原来 PlaneGeometry(400,400) 只有 2 个三角形。
-   400 单位的巨型三角形 + 掠射角（相机在 y≈10~38，云在 y=55）→ varying vW 的
-   透视校正插值精度崩掉。屏幕垂直方向 = 世界深度方向，深度每像素变化最大，
-   误差沿深度放大 → 屏幕上出现一堆横向细条纹（用户看到的「云出问题」）。
-
-   噪声频率只有 0.011/0.029（整块平面约 5 个噪声单元），本来就不可能产生细条纹 ——
-   所以那些条纹不是噪声画出来的，是插值误差。
-
-   修：细分成 64×64 段（8192 个三角形，代价可忽略），三角形变小后插值误差消失。
-   顺带保留仰角淡出：地平线附近（掠射最严重）仍然淡掉。 */
 const cloudMesh=new THREE.Mesh(
-  new THREE.PlaneGeometry(400,400,64,64),
+  new THREE.PlaneGeometry(400,400),
   new THREE.ShaderMaterial({
     name:'SkyClouds',
     uniforms:{uCloudTime:cloudU.uCloudTime,uCloudColor:{value:new THREE.Color('#6f819c')}},   /* 夜景深蓝灰 */
@@ -2808,15 +2788,6 @@ const cloudMesh=new THREE.Mesh(
         float a=smoothstep(0.44,0.62,n)*mix(0.25,0.5,smoothstep(0.58,0.82,n));   /* 云团：不透明度 0.25~0.5 */
         a*=1.0-smoothstep(110.0,185.0,length(p));
         a*=1.0-smoothstep(${CLOUD_Y-10}.0,${CLOUD_Y}.0,cameraPosition.y);
-        /* ⚠️ 2026-12-13 13:00 修复「云被压成横向细条纹」：
-           云是 y=55 的平面，相机最高到 y≈38，只高出 17 单位 ——
-           掠射角看过去，噪声被几何压扁成一条条平行横线（截图里那些细线）。
-
-           按视线仰角淡出：dir.y 是「视线与水平面的夹角正弦」，
-           0 = 地平线（掠射，条纹最严重），1 = 头顶。
-           仰角低于 ~7°（sin 0.12）全淡，25°（sin 0.42）以上正常显示。 */
-        vec3 cdir=normalize(vW-cameraPosition);
-        a*=smoothstep(0.12,0.42,cdir.y);
         gl_FragColor=vec4(uCloudColor,a);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -3778,7 +3749,7 @@ const GRASS=(function(){
   const lowSpec=isPhoneNow||cores<6;
 
   const CHUNKS=12;                                   /* 12×12 = 144 块，让视锥剔除生效 */
-  const PER_CHUNK=lowSpec?110:150;                   /* 每块丛数 */
+  const PER_CHUNK=lowSpec?110:240;                   /* 每块丛数 */
   const R=ISLAND_R0;                                 /* 展区半径 32 */
   /* ⚠️ 2026-12-13 12:10：草地只铺到最外圈树 + 2.5（原铺满整个 R=32）。
      树最外圈半径 22.7，铺到 32 会在外面空出一整圈草（占面积一半），
@@ -3836,7 +3807,7 @@ const GRASS=(function(){
   /* ── 草的几何：8 片平面，每片转 22.5° ── */
   function makeGeo(){
     const planes=8,positions=[],uvs=[],indices=[];
-    const w=0.5,h=0.26;
+    const w=0.5,h=0.55;
     for(let i=0;i<planes;i++){
       const a=(i/planes)*Math.PI*2;
       const cx=Math.cos(a)*w/2,cz=Math.sin(a)*w/2;
@@ -3931,42 +3902,6 @@ const GRASS=(function(){
     return false;
   }
 
-  /* ── 避让清单（2026-12-13 12:20）──────────────────────────────
-     原来只有 nearTree，草长在广场石板、踏脚石、栈道、机构石碑和树牌上，
-     把牌子底部和矮树埋掉。坐标都是 read 出来的实际值，不是猜的：
-       中心广场  islandPlazaAndDock：外台 CylinderGeometry(4.6,4.9) → 半径 5.0 内不种
-       踏脚石    stepInst：z = 5.4 + i*1.25（i=0..21，铺到 31.65），x = sin(i*0.65)*0.55，
-                 几何半径 0.46~0.52 × 实例缩放 0.75~1.05 → 按 0.6 宽的带避让
-       栈道      dockGroup：11 块 2.6 宽的木板，z = 31 ~ 38.78，x ∈ [-1.3, 1.3]
-       机构石碑  rocks()：ROCK_PLATES 里每块牌面 position (bx,1.06,bz+0.54)，
-                 碑身 wd=1.05；位置是 Math.random 推出来的 → 运行时读 ROCK_PLATES
-       树牌      makeSign：sign.position = (wx+signOffX, 0, wz+0.36)，signOffX = ±0.86
-     ⚠️ 只在 GRASS 这个 IIFE 里改，别的地方一行没动。 */
-  const signXZ=[];
-  for(let i=0;i<79;i++){
-    const s=petalSlot(i);
-    signXZ.push([s.wx+(Math.cos(s.angle)>=0?0.86:-0.86),s.wz+0.36]);
-  }
-  const plateXZ=[];
-  if(typeof ROCK_PLATES!=='undefined'&&ROCK_PLATES){
-    ROCK_PLATES.children.forEach(function(pl){plateXZ.push([pl.position.x,pl.position.z-0.54])});
-  }
-  const GRASS_BLOCK=[];
-  function blocked(x,z){
-    if(Math.hypot(x,z)<5.0)return true;                       /* 中心广场两层圆台 */
-    if(z>5.4-0.9&&z<31.65+0.9&&Math.abs(x)<0.6+0.55)return true; /* 踏脚石小径（带 0.55 摆幅 + 0.6 石宽） */
-    if(z>=30.5&&z<=39.2&&Math.abs(x)<1.45)return true;        /* 栈道 */
-    for(let i=0;i<plateXZ.length;i++){                        /* 16 块机构石碑 */
-      const dx=x-plateXZ[i][0],dz=z-plateXZ[i][1];
-      if(dx*dx+dz*dz<1.15*1.15)return true;
-    }
-    for(let i=0;i<signXZ.length;i++){                         /* 树牌：周围 0.6 内不种 */
-      const dx=x-signXZ[i][0],dz=z-signXZ[i][1];
-      if(dx*dx+dz*dz<0.6*0.6)return true;
-    }
-    return false;
-  }
-
   const group=new THREE.Group();
   group.name='grassField';
   const m4=new THREE.Matrix4(),q4=new THREE.Quaternion(),p4=new THREE.Vector3(),s4=new THREE.Vector3(),e4=new THREE.Euler();
@@ -3979,7 +3914,6 @@ const GRASS=(function(){
       const x=x0+Math.random()*CHUNK_SIZE,z=z0+Math.random()*CHUNK_SIZE;
       if(Math.hypot(x,z)>GRASS_R)continue;            /* 只铺到最外圈树外 2.5 */
       if(nearTree(x,z))continue;                      /* 避开树根 */
-      if(blocked(x,z))continue;                       /* 避开广场/踏脚石/栈道/石碑/树牌 */
       const y=groundH(x,z);
       const sc=0.7+Math.random()*0.6;
       e4.set(0,Math.random()*Math.PI*2,0);
@@ -4052,6 +3986,54 @@ const GRASS=(function(){
     const a=0.25*Math.PI+i*0.42,r=33.5+(i%3)*2.2;
     const fl=new THREE.Mesh(lntGeo,lntMat);fl.position.set(Math.cos(a)*r,-1.14,Math.sin(a)*r);fl.userData.waterKeep=true;scene.add(fl);
   }
+})();
+
+
+/* ================= v3: 树冠挂灯（取代地面光环）================= */
+/* 设计意图：地面上贴一圈 RingGeometry 像游戏选中圈，很违和；
+   改为把细小暖色灯珠挂到树冠枝叶外缘，像真实露营挂灯。 */
+const TREE_FAIRY_MAP=new Map();
+function syncTreeFairyLights(w,lit){
+  if(!w)return;
+  let obj=TREE_FAIRY_MAP.get(w.id);
+  if(!obj){
+    const fg=new THREE.Group();
+    fg.position.set(w.wx,0,w.wz);
+    const orbGeo=new THREE.SphereGeometry(0.045,8,6);
+    const warmA=new THREE.MeshBasicMaterial({color:0xffe29a,toneMapped:false});
+    const warmB=new THREE.MeshBasicMaterial({color:0xffc663,toneMapped:false});
+    for(let k=0;k<12;k++){
+      const ang=(k/12)*Math.PI*2+(w.wx*0.37);
+      const tier=k%3;
+      const h=1.55+tier*0.58+((k%2)*0.14);
+      const rr=0.52+(2-tier)*0.22;
+      const orb=new THREE.Mesh(orbGeo,k%2?warmA:warmB);
+      orb.position.set(Math.cos(ang)*rr,h,Math.sin(ang)*rr);
+      fg.add(orb);
+    }
+    scene.add(fg);obj=fg;TREE_FAIRY_MAP.set(w.id,obj);
+  }
+  obj.visible=!!lit;
+}
+
+(function enhanceCenterTree(){
+  /* 中心树（ABF 社区母树）放大 1.55x + 48 颗黄金角分布的暖金星灯挂满树冠外缘。
+     原来的地面光环已移除，改用树冠灯表达“这是母树”。 */
+  if(typeof centerTree!=='undefined'&&centerTree){centerTree.scale.multiplyScalar(1.55);}
+  const cg=new THREE.Group();
+  const cOrbGeo=new THREE.SphereGeometry(0.065,8,6);
+  const cWarmA=new THREE.MeshBasicMaterial({color:0xffe5a3,toneMapped:false});
+  const cWarmB=new THREE.MeshBasicMaterial({color:0xffc864,toneMapped:false});
+  for(let i=0;i<48;i++){
+    const t=i/47;
+    const ang=i*2.39996; /* 黄金角：自然错落，不出现螺旋带状 */
+    const h=2.2+t*6.4;
+    const rr=2.4*(1-t*0.65)+0.35;
+    const orb=new THREE.Mesh(cOrbGeo,i%2?cWarmA:cWarmB);
+    orb.position.set(Math.cos(ang)*rr,h,Math.sin(ang)*rr);
+    cg.add(orb);
+  }
+  scene.add(cg);
 })();
 
 const SNOW=(function(){
@@ -4286,7 +4268,7 @@ function mountCenterTree(){
   scene.add(centerTree);
   /* 树下光环：贴地一圈暖光，缓慢旋转 + 呼吸 */
   if(!centerRing){
-    centerRing=new THREE.Mesh(
+    centerRing=null; if(false)new THREE.Mesh(
       new THREE.RingGeometry(2.6,3.0,64),
       new THREE.MeshBasicMaterial({color:0xffd98a,transparent:true,opacity:0.5,side:THREE.DoubleSide,depthWrite:false,toneMapped:false,blending:THREE.AdditiveBlending})
     );
@@ -4652,6 +4634,7 @@ function makeSign(w){
     b.userData.phase=Math.random()*Math.PI*2;
     bulbs.add(b);
   });
+  bulbs.visible=false; /* v3: 牌边灯泡改用树冠挂灯 */
   pivot.add(bulbs);
   w.signBulbs=bulbs;
   w.signLit=false;
@@ -7799,6 +7782,7 @@ function refreshClaimSign(w){
    认领瞬间：1.2 秒过渡 + 一次爆闪（scale 冲到 1.8 再回落）
    ══════════════════════════════════════════════════════════════ */
 function setSignLit(w,lit,animate){
+  if(w&&typeof syncTreeFairyLights==='function')syncTreeFairyLights(w,lit);
   if(!w||!w.signBulbs)return;
   if(w.signLit===lit&&!animate)return;
   w.signLit=lit;
@@ -8740,7 +8724,7 @@ function claimFx(w){
   /* ── 光环：贴地一圈，扩散 + 渐隐 ── */
   let ring=null;
   try{
-    ring=new THREE.Mesh(
+    ring=null; if(false)new THREE.Mesh(
       new THREE.RingGeometry(0.75,1.0,48),
       new THREE.MeshBasicMaterial({color:0xffd98a,transparent:true,opacity:0,side:THREE.DoubleSide,
         depthWrite:false,toneMapped:false,blending:THREE.AdditiveBlending})
