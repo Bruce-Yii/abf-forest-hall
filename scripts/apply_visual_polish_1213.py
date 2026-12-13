@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-一键视觉重塑脚本 v3（针对 hall/index.local.html）：
-1. 彻底去掉树牌上“4+4”灯泡，改为干净深胡桃木底座（不挡字）
-2. 去掉地面像游戏选中圈的 RingGeometry 光环，改用「树冠垂挂暖光小树灯」（直径 0.045m 轻盈光珠挂在枝叶间）
-3. 中心树（ABF 社区母树）放大 1.55 倍 + 48 颗树冠暖金垂挂星灯（无地面光环）
-4. ABF 社区风车灯塔放大 1.5 倍（~8.5m 高）+ 蓝金 Logo 徽章
-5. 79 棵展品树适度放大（baseScale 0.66 -> 0.78）+ 脚下苔藓土丘与贴地草丛
-6. 草地去冷白霜点 + 220 颗暖金萤火虫 + 码头小木船与 12 盏河灯
+一键视觉重塑脚本 v4（幂等，可重复运行）：
+1. 彻底修复树牌刺眼白底 (#fbfdf6)：改为深墨绿木质铭牌底 + 象牙白/浅鼠尾草绿/暖金三层文字
+2. 彻底消灭“硬邦邦的黄色圆点球”：
+   - 隐藏牌边 4+4 灯泡，取消树干/树冠上的 SphereGeometry 黄球
+   - 改用「径向羽化柔光光晕粒子 (Points + AdditiveBlending)」做中心树星光与已认领树的微光唤醒
+3. 中心树放大 1.55x + 柔和流光微粒；风车放大 1.5x；79 棵树适度放大 0.78
+4. 79 棵树脚下苔藓土丘 + 贴地草丛 + 草地去冷白霜点 + 码头小木船
 """
 import os, re, shutil, subprocess, tempfile
 
@@ -22,8 +22,13 @@ def replace_once(text, old, new, label):
 def main():
     if not os.path.exists(TARGET):
         raise SystemExit(f"未找到 {TARGET}，请在仓库根目录运行本脚本。")
-    shutil.copy2(TARGET, BACKUP)
-    print(f"已备份原文件 -> {BACKUP}")
+    if os.path.exists(BACKUP):
+        shutil.copy2(BACKUP, TARGET)
+        print(f"检测到备份，已从 {BACKUP} 还原底稿后重新应用 v4 补丁")
+    else:
+        shutil.copy2(TARGET, BACKUP)
+        print(f"已备份原文件 -> {BACKUP}")
+
     with open(TARGET, "r", encoding="utf-8") as f:
         html = f.read()
 
@@ -46,66 +51,107 @@ def main():
     html = replace_once(html, "const signPostGeo=new THREE.CylinderGeometry(0.032,0.045,1,7);", "const signPostGeo=new THREE.CylinderGeometry(0.052,0.072,1,8);", "thicker sign post")
     html = replace_once(html, "const signBoardGeo=new THREE.BoxGeometry(1.12,0.5,0.05);", "const signBoardGeo=new THREE.BoxGeometry(1.16,0.54,0.10);", "thicker sign board")
     html = replace_once(html, "const signPivotY=1.55;", "const signPivotY=1.22;", "lower sign pivot")
-    html = replace_once(html, "const signFrameMat=new THREE.MeshStandardMaterial({color:0xf4f8ec,roughness:0.75});", "const signFrameMat=new THREE.MeshStandardMaterial({color:0x4a3525,roughness:0.86});", "dark wood sign frame")
+    html = replace_once(html, "const signFrameMat=new THREE.MeshStandardMaterial({color:0xf4f8ec,roughness:0.75});", "const signFrameMat=new THREE.MeshStandardMaterial({color:0x36281c,roughness:0.88});", "dark wood sign frame")
     html = replace_once(
         html,
         "  pivot.add(bulbs);\n  w.signBulbs=bulbs;",
-        "  bulbs.visible=false; /* 隐藏牌边 4+4 灯泡，改用树冠挂灯 */\n  pivot.add(bulbs);\n  w.signBulbs=bulbs;",
+        "  bulbs.visible=false;\n  pivot.add(bulbs);\n  w.signBulbs=bulbs;",
         "hide sign edge bulbs"
     )
+
+    html = replace_once(
+        html,
+        "  g.fillStyle='#fbfdf6';g.fillRect(0,0,SIGN_W,SIGN_H);\n  /* 边框固定绿色，不随认领变金 —— 牌面不随认领变化 */\n  g.strokeStyle=w.isMine?'#d9b25e':'#cfe0c4';g.lineWidth=7;g.strokeRect(4,4,SIGN_W-8,SIGN_H-8);",
+        "  const sg=g.createLinearGradient(0,0,0,SIGN_H);sg.addColorStop(0,'#1a2d24');sg.addColorStop(1,'#111f18');g.fillStyle=sg;g.fillRect(0,0,SIGN_W,SIGN_H);\n  g.strokeStyle=w.isMine?'#e7b85a':(w.claimed?'rgba(231,184,90,0.68)':'rgba(164,196,174,0.34)');g.lineWidth=4;g.strokeRect(6,6,SIGN_W-12,SIGN_H-12);",
+        "sign dark forest background"
+    )
+    html = replace_once(
+        html,
+        "    g.fillStyle='#173d29';\n    drawFitAt(g,team,170,58,46);",
+        "    g.fillStyle='#f4f0e4';\n    drawFitAt(g,team,170,58,46);",
+        "sign team text color"
+    )
+    html = replace_once(
+        html,
+        "  /* 第二层：题目 */\n  g.fillStyle='#3d6b52';",
+        "  /* 第二层：题目 */\n  g.fillStyle='#a8cbb5';",
+        "sign topic text color"
+    )
+    html = replace_once(
+        html,
+        "  /* 第三层：机构 */\n  if(org){\n    g.fillStyle='#7d937f';",
+        "  /* 第三层：机构 */\n  if(org){\n    g.fillStyle='#cbb88c';",
+        "sign org text color"
+    )
+
     html = replace_once(
         html,
         "function setSignLit(w,lit,animate){",
         "function setSignLit(w,lit,animate){\n  if(w&&typeof syncTreeFairyLights==='function')syncTreeFairyLights(w,lit);",
-        "hook tree fairy lights on claim"
+        "hook soft glow particles on claim"
     )
 
     POLISH = r"""
-/* ================= 视觉深度优化 v3（12/13）================= */
+/* ================= 视觉深度优化 v4（零硬黄点 · 柔光微粒 + 深色木牌）================= */
+const SOFT_GLOW_TEX=(function(){
+  const cv=document.createElement('canvas');cv.width=cv.height=64;
+  const g=cv.getContext('2d'),grd=g.createRadialGradient(32,32,0,32,32,32);
+  grd.addColorStop(0,'rgba(255,252,235,1)');
+  grd.addColorStop(0.22,'rgba(255,226,158,0.65)');
+  grd.addColorStop(0.55,'rgba(255,200,105,0.18)');
+  grd.addColorStop(1,'rgba(255,200,105,0)');
+  g.fillStyle=grd;g.fillRect(0,0,64,64);
+  const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t;
+})();
+
 const TREE_FAIRY_MAP=new Map();
 function syncTreeFairyLights(w,lit){
   if(!w)return;
   let obj=TREE_FAIRY_MAP.get(w.id);
   if(!obj){
-    const fg=new THREE.Group();
-    fg.position.set(w.wx,0,w.wz);
-    /* 12 颗细小暖色树冠挂灯，错落挂在枝叶外缘（无地面光环） */
-    const orbGeo=new THREE.SphereGeometry(0.045,8,6);
-    const warmA=new THREE.MeshBasicMaterial({color:0xffe29a,toneMapped:false});
-    const warmB=new THREE.MeshBasicMaterial({color:0xffc663,toneMapped:false});
-    for(let k=0;k<12;k++){
-      const ang=(k/12)*Math.PI*2+(w.wx*0.37);
-      const tier=k%3;
-      const h=1.55+tier*0.58+((k%2)*0.14);
-      const rr=0.52+(2-tier)*0.22;
-      const orb=new THREE.Mesh(orbGeo,k%2?warmA:warmB);
-      orb.position.set(Math.cos(ang)*rr,h,Math.sin(ang)*rr);
-      fg.add(orb);
+    const count=10,geo=new THREE.BufferGeometry(),pos=new Float32Array(count*3);
+    for(let k=0;k<count;k++){
+      const ang=(k/count)*Math.PI*2+(w.wx*0.4),h=1.7+(k%3)*0.65,rr=0.65+(k%2)*0.32;
+      pos[k*3]=w.wx+Math.cos(ang)*rr;pos[k*3+1]=h;pos[k*3+2]=w.wz+Math.sin(ang)*rr;
     }
-    scene.add(fg);obj=fg;TREE_FAIRY_MAP.set(w.id,obj);
+    geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    obj=new THREE.Points(geo,new THREE.PointsMaterial({
+      map:SOFT_GLOW_TEX,size:0.42,transparent:true,opacity:0.85,
+      blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:true,toneMapped:false
+    }));
+    scene.add(obj);TREE_FAIRY_MAP.set(w.id,obj);
   }
   obj.visible=!!lit;
 }
 
-(function enhanceCenterAndGround(){
-  /* A. 中心树放大 1.55x + 48 颗树冠暖金星灯（去掉生硬的地面光环） */
+const CENTER_MOTE=(function(){
   if(typeof centerTree!=='undefined'&&centerTree){centerTree.scale.multiplyScalar(1.55);}
-  const cg=new THREE.Group();
-  const cOrbGeo=new THREE.SphereGeometry(0.065,8,6);
-  const cWarmA=new THREE.MeshBasicMaterial({color:0xffe5a3,toneMapped:false});
-  const cWarmB=new THREE.MeshBasicMaterial({color:0xffc864,toneMapped:false});
-  for(let i=0;i<48;i++){
-    const t=i/47;
-    const ang=i*2.39996; /* 黄金角分布，自然挂满树冠外缘 */
-    const h=2.2+t*6.4;
-    const rr=2.4*(1-t*0.65)+0.35;
-    const orb=new THREE.Mesh(cOrbGeo,i%2?cWarmA:cWarmB);
-    orb.position.set(Math.cos(ang)*rr,h,Math.sin(ang)*rr);
-    cg.add(orb);
+  const COUNT=80,geo=new THREE.BufferGeometry(),pos=new Float32Array(COUNT*3),base=[];
+  for(let i=0;i<COUNT;i++){
+    const t=i/COUNT,ang=i*2.39996,h=1.4+t*7.8,rr=0.9+2.3*(1-t*0.55)+Math.random()*0.4;
+    base.push({ang:ang,h:h,rr:rr,sp:0.18+Math.random()*0.15,ph:Math.random()*Math.PI*2});
+    pos[i*3]=Math.cos(ang)*rr;pos[i*3+1]=h;pos[i*3+2]=Math.sin(ang)*rr;
   }
-  scene.add(cg);
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const pts=new THREE.Points(geo,new THREE.PointsMaterial({
+    map:SOFT_GLOW_TEX,size:0.52,color:0xffe9b3,transparent:true,opacity:0.78,
+    blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:true,toneMapped:false
+  }));
+  pts.frustumCulled=false;scene.add(pts);
+  return {
+    update:function(elapsed){
+      for(let i=0;i<COUNT;i++){
+        const b=base[i],a=b.ang+elapsed*b.sp;
+        pos[i*3]=Math.cos(a)*b.rr;
+        pos[i*3+1]=b.h+Math.sin(elapsed*0.9+b.ph)*0.28;
+        pos[i*3+2]=Math.sin(a)*b.rr;
+      }
+      geo.attributes.position.needsUpdate=true;
+    }
+  };
+})();
 
-  /* B. 79 棵树脚下苔藓土丘 + 贴地草丛 */
+(function groundTreesAndProps(){
   const moundGeo=new THREE.CylinderGeometry(0.42,0.78,0.16,10);
   const moundMat=new THREE.MeshStandardMaterial({color:0x223828,roughness:0.95,flatShading:true});
   const moundInst=new THREE.InstancedMesh(moundGeo,moundMat,79);
@@ -131,21 +177,12 @@ function syncTreeFairyLights(w,lit){
   if(tuftInst.instanceColor)tuftInst.instanceColor.needsUpdate=true;
   scene.add(moundInst);scene.add(tuftInst);
 
-  /* C. 南侧码头小木船 + 12 盏水面河灯 */
   const boat=new THREE.Group();boat.position.set(2.8,-1.12,30.5);boat.rotation.y=-0.32;
   const bWood=new THREE.MeshStandardMaterial({color:0x63422c,roughness:0.88});
   const hull=new THREE.Mesh(new THREE.BoxGeometry(1.1,0.34,2.8),bWood);hull.userData.waterKeep=true;boat.add(hull);
   const bow=new THREE.Mesh(new THREE.ConeGeometry(0.58,0.9,4),bWood);
   bow.rotation.x=-Math.PI/2;bow.rotation.z=Math.PI/4;bow.position.z=1.8;bow.scale.set(1,1,0.45);bow.userData.waterKeep=true;boat.add(bow);
-  const boatLnt=new THREE.Mesh(new THREE.SphereGeometry(0.11,10,8),new THREE.MeshBasicMaterial({color:0xffcf70,toneMapped:false}));
-  boatLnt.position.set(0,0.36,1.3);boatLnt.userData.waterKeep=true;boat.add(boatLnt);
   scene.add(boat);
-
-  const lntGeo=new THREE.CylinderGeometry(0.14,0.1,0.14,6),lntMat=new THREE.MeshBasicMaterial({color:0xffbe55,toneMapped:false});
-  for(let i=0;i<12;i++){
-    const a=0.25*Math.PI+i*0.42,r=33.5+(i%3)*2.2;
-    const fl=new THREE.Mesh(lntGeo,lntMat);fl.position.set(Math.cos(a)*r,-1.14,Math.sin(a)*r);fl.userData.waterKeep=true;scene.add(fl);
-  }
 })();
 
 const WINDMILL=(function(){
@@ -154,7 +191,7 @@ const WINDMILL=(function(){
   const wallMat=new THREE.MeshStandardMaterial({color:0xd8d3c4,roughness:0.85});
   const woodMat=new THREE.MeshStandardMaterial({color:0x5c3e2a,roughness:0.88});
   const roofMat=new THREE.MeshStandardMaterial({color:0x223847,roughness:0.78});
-  const warmGlow=new THREE.MeshBasicMaterial({color:0xffcf70,toneMapped:false});
+  const warmGlow=new THREE.MeshStandardMaterial({color:0xffdf9a,emissive:0xffb84d,emissiveIntensity:0.85,roughness:0.4});
 
   const base=new THREE.Mesh(new THREE.CylinderGeometry(1.75,2.05,0.45,8),stoneMat);base.position.y=0.22;base.castShadow=true;base.receiveShadow=true;g.add(base);
   const tower=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.48,3.9,8),wallMat);tower.position.y=2.35;tower.castShadow=true;tower.receiveShadow=true;g.add(tower);
@@ -182,7 +219,7 @@ const WINDMILL=(function(){
 
   const hubGroup=new THREE.Group();hubGroup.position.set(0,4.28,1.16);
   const axle=new THREE.Mesh(new THREE.CylinderGeometry(0.14,0.14,0.55,10),woodMat);axle.rotation.x=Math.PI/2;hubGroup.add(axle);
-  const sailMat=new THREE.MeshStandardMaterial({color:0xf6f0de,roughness:0.8,side:THREE.DoubleSide,emissive:0x3a2b14,emissiveIntensity:0.25});
+  const sailMat=new THREE.MeshStandardMaterial({color:0xf6f0de,roughness:0.8,side:THREE.DoubleSide,emissive:0x3a2b14,emissiveIntensity:0.2});
   for(let i=0;i<4;i++){
     const arm=new THREE.Group();arm.rotation.z=i*(Math.PI/2);
     const spar=new THREE.Mesh(new THREE.BoxGeometry(0.09,2.25,0.08),woodMat);spar.position.y=1.12;arm.add(spar);
@@ -190,40 +227,30 @@ const WINDMILL=(function(){
     hubGroup.add(arm);
   }
   g.add(hubGroup);
-
-  [-1.0,1.0].forEach(function(px){
-    const post=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.05,0.8,8),woodMat);post.position.set(px,0.4,1.95);g.add(post);
-    const bulb=new THREE.Mesh(new THREE.SphereGeometry(0.11,10,8),warmGlow);bulb.position.set(px,0.86,1.95);g.add(bulb);
-  });
   g.traverse(function(o){if(o.isMesh){o.userData.isCommunityBuilding=true;o.userData.waterKeep=true;}});
   scene.add(g);
   return {group:g,update:function(dt){hubGroup.rotation.z-=Math.min(dt,0.05)*0.38;}};
 })();
 
 const WARM_FLIES=(function(){
-  const COUNT=220,geo=new THREE.BufferGeometry();
+  const COUNT=180,geo=new THREE.BufferGeometry();
   const pos=new Float32Array(COUNT*3),col=new Float32Array(COUNT*3),base=[];
   for(let i=0;i<COUNT;i++){
-    const r=2.5+Math.random()*25,a=Math.random()*Math.PI*2;
-    const bx=Math.cos(a)*r,by=0.5+Math.random()*4.6,bz=Math.sin(a)*r;
-    base.push({x:bx,y:by,z:bz,ph:Math.random()*Math.PI*2,sp:0.6+Math.random()*0.9,warm:Math.random()>0.28});
+    const r=3.0+Math.random()*24,a=Math.random()*Math.PI*2;
+    const bx=Math.cos(a)*r,by=0.6+Math.random()*4.4,bz=Math.sin(a)*r;
+    base.push({x:bx,y:by,z:bz,ph:Math.random()*Math.PI*2,sp:0.55+Math.random()*0.75,warm:Math.random()>0.3});
     pos[i*3]=bx;pos[i*3+1]=by;pos[i*3+2]=bz;
   }
   geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));
-  const cv=document.createElement('canvas');cv.width=cv.height=32;
-  const g=cv.getContext('2d'),grd=g.createRadialGradient(16,16,0,16,16,16);
-  grd.addColorStop(0,'rgba(255,250,210,1)');grd.addColorStop(0.35,'rgba(255,217,125,0.8)');grd.addColorStop(1,'rgba(255,217,125,0)');
-  g.fillStyle=grd;g.fillRect(0,0,32,32);
-  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
-  const pts=new THREE.Points(geo,new THREE.PointsMaterial({map:tex,size:0.26,vertexColors:true,transparent:true,opacity:0.9,blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:true,toneMapped:false}));
+  const pts=new THREE.Points(geo,new THREE.PointsMaterial({map:SOFT_GLOW_TEX,size:0.32,vertexColors:true,transparent:true,opacity:0.85,blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:true,toneMapped:false}));
   pts.frustumCulled=false;pts.renderOrder=11;scene.add(pts);
   return {
     update:function(elapsed){
       for(let i=0;i<COUNT;i++){
         const b=base[i],t=elapsed*b.sp+b.ph;
         pos[i*3]=b.x+Math.sin(t)*0.75;pos[i*3+1]=b.y+Math.sin(t*1.3+0.5)*0.45;pos[i*3+2]=b.z+Math.cos(t*0.9)*0.75;
-        const p=0.35+0.65*(0.5+0.5*Math.sin(elapsed*2.1+b.ph*2));
-        if(b.warm){col[i*3]=p;col[i*3+1]=0.84*p;col[i*3+2]=0.45*p;}else{col[i*3]=0.55*p;col[i*3+1]=0.96*p;col[i*3+2]=0.72*p;}
+        const p=0.35+0.65*(0.5+0.5*Math.sin(elapsed*1.9+b.ph*2));
+        if(b.warm){col[i*3]=p;col[i*3+1]=0.86*p;col[i*3+2]=0.52*p;}else{col[i*3]=0.62*p;col[i*3+1]=0.96*p;col[i*3+2]=0.76*p;}
       }
       geo.attributes.position.needsUpdate=true;geo.attributes.color.needsUpdate=true;
     }
@@ -232,8 +259,8 @@ const WARM_FLIES=(function(){
 """
 
     html = replace_once(html, "const SNOW=(function(){", POLISH + "\nconst SNOW=(function(){", "insert polish")
-    html = replace_once(html, "SNOW.update(dt,elapsed);", "SNOW.update(dt,elapsed);\n    if(typeof WINDMILL!=='undefined')WINDMILL.update(dt);\n    if(typeof WARM_FLIES!=='undefined')WARM_FLIES.update(elapsed);", "animate")
-    html = replace_once(html, "opacity:0.85,\n    blending:THREE.AdditiveBlending", "opacity:0.32,\n    blending:THREE.AdditiveBlending", "soften snow")
+    html = replace_once(html, "SNOW.update(dt,elapsed);", "SNOW.update(dt,elapsed);\n    if(typeof WINDMILL!=='undefined')WINDMILL.update(dt);\n    if(typeof CENTER_MOTE!=='undefined')CENTER_MOTE.update(elapsed);\n    if(typeof WARM_FLIES!=='undefined')WARM_FLIES.update(elapsed);", "animate")
+    html = replace_once(html, "opacity:0.85,\n    blending:THREE.AdditiveBlending", "opacity:0.28,\n    blending:THREE.AdditiveBlending", "soften snow")
 
     with open(TARGET, "w", encoding="utf-8") as f:
         f.write(html)
@@ -249,7 +276,7 @@ const WARM_FLIES=(function(){
         os.unlink(tp)
         if res.returncode != 0:
             raise RuntimeError(f"JS syntax error in script #{idx}: {res.stderr}")
-    print("Done! Patched hall/index.local.html (v3) successfully.")
+    print("Done! Patched hall/index.local.html (v4) successfully.")
 
 if __name__ == "__main__":
     main()
