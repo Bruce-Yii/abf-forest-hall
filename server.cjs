@@ -39,7 +39,7 @@ const HASH_PREFIX = 'abf-island-claim-v1:';
 const TREE_MAX = 6;   /* 一棵树最多几个人挂名 */
 
 /* 连接串：优先环境变量，其次 .env 文件。
-   ⚠️ 2026-12-13 16:00：原来最后 fallback 到硬编码的 `postgres:123456` ——
+   ⚠️ 2026-12-13 16:00：原来最后 fallback 到硬编码的 `<用户>:<密码>` ——
    仓库转公开后任何人能看到这个密码。改成读不到就退出，必须显式配置。
    本机开发：在项目根建 .env 写 DATABASE_URL=postgresql://用户:密码@127.0.0.1:5432/库名
    （.env 已经在 .gitignore 里）。 */

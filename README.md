@@ -28,7 +28,7 @@ node server.cjs        # 8788
 | 变量 | 默认 | 说明 |
 |---|---|---|
 | `PORT` | `8788` | 服务端口 |
-| `DATABASE_URL` | `postgresql://postgres:123456@127.0.0.1:5432/abf_forest` | 数据库 |
+| `DATABASE_URL` | `postgresql://<用户>:<密码>@127.0.0.1:5432/abf_forest` | 数据库 |
 | `ADMIN_KEY` | 随机生成（每次重启都变） | 运营后台 key，**现场前必须固定** |
 | `CORS_ORIGIN` | `*` | 部署后设成正式域名 |
 | `PG_POOL_MAX` | `20` | 连接池 |
