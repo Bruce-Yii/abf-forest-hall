@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """
-一键视觉重塑脚本（针对 hall/index.local.html）：
-1. 树牌降高 + 加粗木柱 + 深木背框（告别“牙签上的发光白纸片”）
-2. 79 棵树脚下加苔藓土丘 + 贴地草丛（解决树与草 90° 硬切边）
-3. 草地着色器去冷白霜点 + 收敛为自然夜色苔藓绿
-4. 新增「ABF 社区风车驿站」（蓝底白字暖金弧线 Logo + 慢转扇叶 + 暖光拱门）
-5. 新增 220 颗暖金萤火虫 + 码头小木船 + 12 盏漂浮河灯
+一键视觉重塑脚本 v2（针对 hall/index.local.html）：
+1. 彻底去掉树牌上“上4点+下4点”的丑灯珠，改为干净深胡桃木/墨绿牌面；
+   认领后点亮改为「树身螺旋暖光树灯 + 树底光环」（不干扰文字！）
+2. 中心树（ABF 社区母树）放大 1.55 倍 + 螺旋暖金灯带 + 树冠星芒
+3. ABF 社区风车灯塔放大 1.5 倍（~8.5m 高），拉出岛屿天际线
+4. 79 棵展品树适度放大（baseScale 0.66 -> 0.78）
+5. 79 棵树脚下加苔藓土丘 + 贴地草丛 + 草地去冷白霜点
+6. 220 颗暖金萤火虫 + 码头小木船 + 12 盏漂浮河灯
 """
 import os, re, shutil, subprocess, tempfile
 
@@ -38,14 +40,71 @@ def main():
         "col+=vec3(0.02,0.04,0.03)*frost*(1.0-0.8*sandW);",
         "reduce frost"
     )
+
+    if "baseScale:0.66," in html:
+        html = replace_once(html, "baseScale:0.66,", "baseScale:0.78,", "scale up 79 trees")
+
     html = replace_once(html, "const signPostGeo=new THREE.CylinderGeometry(0.032,0.045,1,7);", "const signPostGeo=new THREE.CylinderGeometry(0.052,0.072,1,8);", "thicker sign post")
     html = replace_once(html, "const signBoardGeo=new THREE.BoxGeometry(1.12,0.5,0.05);", "const signBoardGeo=new THREE.BoxGeometry(1.16,0.54,0.10);", "thicker sign board")
     html = replace_once(html, "const signPivotY=1.55;", "const signPivotY=1.22;", "lower sign pivot")
     html = replace_once(html, "const signFrameMat=new THREE.MeshStandardMaterial({color:0xf4f8ec,roughness:0.75});", "const signFrameMat=new THREE.MeshStandardMaterial({color:0x4a3525,roughness:0.86});", "dark wood sign frame")
+    html = replace_once(
+        html,
+        "  pivot.add(bulbs);\n  w.signBulbs=bulbs;",
+        "  bulbs.visible=false; /* 隐藏牌边 4+4 灯泡，改用树身树灯 */\n  pivot.add(bulbs);\n  w.signBulbs=bulbs;",
+        "hide sign edge bulbs"
+    )
+    html = replace_once(
+        html,
+        "function setSignLit(w,lit,animate){",
+        "function setSignLit(w,lit,animate){\n  if(w&&typeof syncTreeFairyLights==='function')syncTreeFairyLights(w,lit);",
+        "hook tree fairy lights on claim"
+    )
 
     POLISH = r"""
-/* ================= 视觉深度优化（12/13 补丁）================= */
-(function groundTreesAndProps(){
+/* ================= 视觉深度优化 v2（12/13）================= */
+const TREE_FAIRY_MAP=new Map();
+function syncTreeFairyLights(w,lit){
+  if(!w)return;
+  let obj=TREE_FAIRY_MAP.get(w.id);
+  if(!obj){
+    const fg=new THREE.Group();
+    fg.position.set(w.wx,0,w.wz);
+    const ring=new THREE.Mesh(
+      new THREE.RingGeometry(0.68,0.88,28),
+      new THREE.MeshBasicMaterial({color:0xffcf6b,side:THREE.DoubleSide,transparent:true,opacity:0.78,toneMapped:false})
+    );
+    ring.rotation.x=-Math.PI/2;ring.position.y=0.07;fg.add(ring);
+    const orbGeo=new THREE.SphereGeometry(0.065,8,6);
+    const orbMat=new THREE.MeshBasicMaterial({color:0xffdf85,toneMapped:false});
+    for(let k=0;k<8;k++){
+      const ang=k*1.15,h=0.55+k*0.36,rr=0.28+(k%2)*0.08;
+      const orb=new THREE.Mesh(orbGeo,orbMat);
+      orb.position.set(Math.cos(ang)*rr,h,Math.sin(ang)*rr);
+      fg.add(orb);
+    }
+    scene.add(fg);obj=fg;TREE_FAIRY_MAP.set(w.id,obj);
+  }
+  obj.visible=!!lit;
+}
+
+(function enhanceCenterAndGround(){
+  if(typeof centerTree!=='undefined'&&centerTree){centerTree.scale.multiplyScalar(1.55);}
+  const cg=new THREE.Group();
+  const cOrbGeo=new THREE.SphereGeometry(0.095,10,8);
+  const cOrbMat=new THREE.MeshBasicMaterial({color:0xffd56e,toneMapped:false});
+  for(let i=0;i<36;i++){
+    const t=i/35,ang=t*Math.PI*6,h=0.6+t*6.8,rr=1.15*(1-t*0.62)+0.28;
+    const orb=new THREE.Mesh(cOrbGeo,cOrbMat);
+    orb.position.set(Math.cos(ang)*rr,h,Math.sin(ang)*rr);cg.add(orb);
+  }
+  const cHalo=new THREE.Mesh(
+    new THREE.RingGeometry(1.4,1.85,36),
+    new THREE.MeshBasicMaterial({color:0xffcf70,side:THREE.DoubleSide,transparent:true,opacity:0.65,toneMapped:false})
+  );
+  cHalo.rotation.x=-Math.PI/2;cHalo.position.y=0.14;cg.add(cHalo);
+  scene.add(cg);
+
   const moundGeo=new THREE.CylinderGeometry(0.42,0.78,0.16,10);
   const moundMat=new THREE.MeshStandardMaterial({color:0x223828,roughness:0.95,flatShading:true});
   const moundInst=new THREE.InstancedMesh(moundGeo,moundMat,79);
@@ -88,7 +147,7 @@ def main():
 })();
 
 const WINDMILL=(function(){
-  const g=new THREE.Group();g.position.set(-6.2,0,-5.8);g.rotation.y=0.38;
+  const g=new THREE.Group();g.position.set(-7.5,0,-6.8);g.rotation.y=0.38;g.scale.setScalar(1.5);
   const stoneMat=new THREE.MeshStandardMaterial({color:0x3e4c4a,roughness:0.9,flatShading:true});
   const wallMat=new THREE.MeshStandardMaterial({color:0xd8d3c4,roughness:0.85});
   const woodMat=new THREE.MeshStandardMaterial({color:0x5c3e2a,roughness:0.88});
@@ -188,7 +247,7 @@ const WARM_FLIES=(function(){
         os.unlink(tp)
         if res.returncode != 0:
             raise RuntimeError(f"JS syntax error in script #{idx}: {res.stderr}")
-    print("Done! Patched hall/index.local.html successfully.")
+    print("Done! Patched hall/index.local.html (v2) successfully.")
 
 if __name__ == "__main__":
     main()
