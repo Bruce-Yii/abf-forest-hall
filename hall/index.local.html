@@ -4016,25 +4016,6 @@ function syncTreeFairyLights(w,lit){
   obj.visible=!!lit;
 }
 
-(function enhanceCenterTree(){
-  /* 中心树（ABF 社区母树）放大 1.55x + 48 颗黄金角分布的暖金星灯挂满树冠外缘。
-     原来的地面光环已移除，改用树冠灯表达“这是母树”。 */
-  if(typeof centerTree!=='undefined'&&centerTree){centerTree.scale.multiplyScalar(1.55);}
-  const cg=new THREE.Group();
-  const cOrbGeo=new THREE.SphereGeometry(0.065,8,6);
-  const cWarmA=new THREE.MeshBasicMaterial({color:0xffe5a3,toneMapped:false});
-  const cWarmB=new THREE.MeshBasicMaterial({color:0xffc864,toneMapped:false});
-  for(let i=0;i<48;i++){
-    const t=i/47;
-    const ang=i*2.39996; /* 黄金角：自然错落，不出现螺旋带状 */
-    const h=2.2+t*6.4;
-    const rr=2.4*(1-t*0.65)+0.35;
-    const orb=new THREE.Mesh(cOrbGeo,i%2?cWarmA:cWarmB);
-    orb.position.set(Math.cos(ang)*rr,h,Math.sin(ang)*rr);
-    cg.add(orb);
-  }
-  scene.add(cg);
-})();
 
 const SNOW=(function(){
   const COUNT=900;
@@ -4225,6 +4206,31 @@ function buildMetasequoia(){
   return g;
 }
 let centerTree=null, centerSign=null;
+
+/* ⚠️ 2026-12-13：这段必须在 `let centerTree` 声明【之后】执行。
+   之前放在脚本靠前的位置，模块严格模式下访问未初始化的 let 会抛
+   ReferenceError: Cannot access 'centerTree' before initialization（TDZ），
+   整段脚本崩掉 → 页面白屏。 */
+(function enhanceCenterTree(){
+  /* 中心树（ABF 社区母树）放大 1.55x + 48 颗黄金角分布的暖金星灯挂满树冠外缘。
+     原来的地面光环已移除，改用树冠灯表达“这是母树”。 */
+  if(typeof centerTree!=='undefined'&&centerTree){centerTree.scale.multiplyScalar(1.55);}
+  const cg=new THREE.Group();
+  const cOrbGeo=new THREE.SphereGeometry(0.065,8,6);
+  const cWarmA=new THREE.MeshBasicMaterial({color:0xffe5a3,toneMapped:false});
+  const cWarmB=new THREE.MeshBasicMaterial({color:0xffc864,toneMapped:false});
+  for(let i=0;i<48;i++){
+    const t=i/47;
+    const ang=i*2.39996; /* 黄金角：自然错落，不出现螺旋带状 */
+    const h=2.2+t*6.4;
+    const rr=2.4*(1-t*0.65)+0.35;
+    const orb=new THREE.Mesh(cOrbGeo,i%2?cWarmA:cWarmB);
+    orb.position.set(Math.cos(ang)*rr,h,Math.sin(ang)*rr);
+    cg.add(orb);
+  }
+  scene.add(cg);
+})();
+
 /* 中心树的光环（模块严格模式下必须先声明） */
 let centerRing=null;
 
