@@ -293,10 +293,16 @@ body.cv-open .hud,body.cv-open .leaderCard,body.cv-open .ringFab,body.cv-open .s
 .entryBar{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);z-index:22;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.96);border:1px solid #d7e7cc;border-radius:999px;padding:6px 6px 6px 16px;font-size:12px;color:#33503f;box-shadow:0 6px 20px rgba(20,45,30,.14);max-width:calc(100vw - 20px);transition:opacity .3s}
 .entryBar[hidden]{display:none}
 .entryBar .ebText{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.entryBar .ebText[hidden]{display:none}
 .entryBar .ebBtn{flex:0 0 auto;border:0;border-radius:999px;padding:7px 16px;font-size:12px;font-weight:600;background:linear-gradient(135deg,#4e9c5f,#2e7d4f);color:#fff;cursor:pointer;white-space:nowrap}
 .entryBar .ebBtn.ghost{background:#f2f8ee;color:#2f7d4f;border:1px solid #cfe4c3}
 /* 没有按钮的态（观众态）：只留一句引导文字，左右留白对称 */
 .entryBar.noBtn{padding:6px 16px}
+/* ⚠️ 2026-12-13 用户：「加入社区那个东西不应该放在底下。影响视觉，只留加入就够了。然后下面有一行小字」
+   观众态专用垂直布局：按钮在上，一行小字在下。SEED / MINE 两态不加这个 class，保持横排。 */
+.entryBar.vstack{flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px 16px 9px;border-radius:20px}
+.entryBar .ebSub{font-size:11px;line-height:1.3;color:rgba(236,242,238,0.62);white-space:nowrap}
+.entryBar .ebSub[hidden]{display:none}
 /* 顶部常驻细条：有邀请函的人随时能找到入口，纯观众不会愣 */
 .topBar{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:21;background:rgba(27,42,33,.88);color:#fff;font-size:11px;padding:6px 14px;border-radius:999px;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden;text-overflow:ellipsis;cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(20,45,30,.18)}
 .topBar[hidden]{display:none}
@@ -676,6 +682,118 @@ body.cv-open .hud,body.cv-open .leaderCard,body.cv-open .ringFab,body.cv-open .s
   .vcNote .nu{font-size:10.5px}
 }
 </style>
+<style id="abf-p0-theme">
+  /* 今晚 P0（2026-12-13）：仅隐藏与规则冲突的投票/投稿入口，保留单棵刷展与登岛留一句。
+     来源：D:\12412\abf.html + docs/颁奖礼方案-1213.md 第二节。
+     ⚠️ 用户 12/13 09:15 确认「隐藏口是可以的」。 */
+  #rankBtn, #vpill, #submitBtn, #cloudBtn, #leaderCard,
+  .cvWater, .cvFert, .cvUndo, #sheet .water .acts {
+    display: none !important;
+  }
+
+  /* ⚠️ 2026-12-13 用户：「『来看看我』『浇水』这种气泡全都去掉」
+     气泡/浮动元素一律隐藏（JS 侧 updateSos / updateSay / treeSpeak 也已停用）。 */
+  #bubbleLayer, .miniBubble, #treeSay, .treeSay,
+  #wSay, .wSay, #cvSay, .cvSay,
+  .bubble, .say {
+    display: none !important;
+  }
+
+  /* 夜林微光：深色毛玻璃 HUD 与暖琥珀金主 CTA */
+  .hud .brand {
+    background: rgba(12, 22, 18, 0.74);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #ecf2ee;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+  .hud .brand em {
+    background: rgba(231, 184, 90, 0.16);
+    color: #f3cd7a;
+    border: 1px solid rgba(231, 184, 90, 0.3);
+  }
+  .hud .hbtn {
+    background: rgba(12, 22, 18, 0.74);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #ecf2ee;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+    transition: background .18s ease, transform .18s ease, border-color .18s ease;
+  }
+  .hud .hbtn:hover {
+    background: rgba(22, 38, 31, 0.88);
+    border-color: rgba(231, 184, 90, 0.45);
+    transform: translateY(-1px);
+  }
+
+  .ringFab {
+    top: 66px !important;
+    background: rgba(12, 22, 18, 0.72) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    color: #ecf2ee !important;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25) !important;
+  }
+  .ringFab .rfT { color: #f3cd7a !important; }
+  .ringFab .rfNote, .ringFab .rfHint { color: #b7c8be !important; }
+  .ringFab .rfNote b { color: #ffffff !important; }
+
+  .singleFab {
+    background: rgba(12, 22, 18, 0.76) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    color: #ecf2ee !important;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28) !important;
+  }
+  .singleFab:hover {
+    background: rgba(22, 38, 31, 0.9) !important;
+    border-color: rgba(231, 184, 90, 0.45) !important;
+  }
+
+  .hintbar {
+    background: rgba(12, 22, 18, 0.64) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: rgba(236, 242, 238, 0.88) !important;
+    backdrop-filter: blur(10px);
+  }
+
+  .entryBar {
+    background: rgba(12, 22, 18, 0.8) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    color: #ecf2ee !important;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34) !important;
+  }
+  .entryBar .ebText { color: #e2ece6 !important; }
+  /* 观众态垂直布局：按钮在上，小字在下（11px / 62% 白） */
+  .entryBar .ebSub { color: rgba(236, 242, 238, 0.62) !important; }
+  .entryBar.vstack { background: transparent !important; border-color: transparent !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  .entryBar .ebBtn {
+    background: linear-gradient(135deg, #f0c975 0%, #dfb052 100%) !important;
+    color: #15211a !important;
+    font-weight: 700 !important;
+    border: 0 !important;
+    box-shadow: 0 4px 14px rgba(231, 184, 90, 0.32);
+  }
+  .entryBar .ebBtn.ghost {
+    background: rgba(255, 255, 255, 0.12) !important;
+    color: #f3cd7a !important;
+    border: 1px solid rgba(243, 205, 122, 0.4) !important;
+    box-shadow: none;
+  }
+
+  .modal .card {
+    border-radius: 20px;
+    border: 1px solid rgba(47, 125, 79, 0.14);
+    box-shadow: 0 24px 60px rgba(8, 16, 12, 0.34);
+  }
+</style>
+</style>
 <script>
 var WorkBuddyCloud=(()=>{var ie=Object.defineProperty;var _t=Object.getOwnPropertyDescriptor;var Tt=Object.getOwnPropertyNames;var Ot=Object.prototype.hasOwnProperty;var a=(r,e)=>ie(r,"name",{value:e,configurable:!0});var At=(r,e)=>{for(var t in e)ie(r,t,{get:e[t],enumerable:!0})},Rt=(r,e,t,s)=>{if(e&&typeof e=="object"||typeof e=="function")for(let n of Tt(e))!Ot.call(r,n)&&n!==t&&ie(r,n,{get:()=>e[n],enumerable:!(s=_t(e,n))||s.enumerable});return r};var $t=r=>Rt(ie({},"__esModule",{value:!0}),r);var nr={};At(nr,{AuthModule:()=>D,CLOUD_MODULE_PATHS:()=>R,CLOUD_PATH_PREFIX:()=>j,CloudOpenAIError:()=>x,CloudStoragePathError:()=>w,DEFAULT_SIGNED_URL_TTL_SECONDS:()=>ge,LlmModule:()=>M,MAX_SIGNED_URL_TTL_SECONDS:()=>ye,PUBLISHABLE_KEY_HEADER:()=>be,RUNTIME_STORAGE_BUCKET:()=>W,WorkBuddyCloudClient:()=>se,WorkBuddyCloudConfigError:()=>T,WorkBuddyDatabaseModule:()=>J,WorkBuddyStorageBucket:()=>H,WorkBuddyStorageDownload:()=>te,WorkBuddyStorageModule:()=>re,anonymousTokenProvider:()=>oe,createMemoryStorage:()=>ke,createWorkBuddyCloud:()=>vt,getModelCapability:()=>Oe,getModelDisplayName:()=>Te,shouldClearCredentials:()=>Pt});var T=class extends Error{static{a(this,"WorkBuddyCloudConfigError")}constructor(e){super(e),this.name="WorkBuddyCloudConfigError"}};var Ut=/^wbpk_/;function Le(r,e){if(typeof r!="string"||r.trim()==="")throw new T(`${e} is required and must be a non-empty string.`);let t=r.trim(),s;try{s=new URL(t)}catch{throw new T(`${e} must be an absolute URL, received: ${t}`)}if(s.protocol!=="https:"&&s.protocol!=="http:")throw new T(`${e} must use http(s), received protocol: ${s.protocol}`);return t.replace(/\/+$/,"")}a(Le,"normalizeHttpUrl");function It(r){if(r!=null&&r!=="")return Le(r,"endpoint");let e=globalThis.location?.origin;if(typeof e!="string"||e==="")throw new T("endpoint is required outside browsers (no location.origin to fall back to).");return e.replace(/\/+$/,"")}a(It,"resolveEndpoint");function Ct(r){if(typeof r!="string"||r.trim()==="")throw new T("publishableKey is required and must be a non-empty string.");let e=r.trim();if(!Ut.test(e))throw new T('publishableKey must start with "wbpk_".');return e}a(Ct,"normalizePublishableKey");function Lt(r){if(r)return r;if(typeof globalThis.fetch!="function")throw new T("Global fetch is unavailable in this runtime; pass options.fetch explicitly.");return globalThis.fetch.bind(globalThis)}a(Lt,"resolveFetch");function je(r){if(!r||typeof r!="object")throw new T("createWorkBuddyCloud requires publishableKey.");return Object.freeze({endpoint:It(r.endpoint),oauthRelayBaseUrl:r.oauthRelayBaseUrl?Le(r.oauthRelayBaseUrl,"oauthRelayBaseUrl"):"",publishableKey:Ct(r.publishableKey),fetch:Lt(r.fetch)})}a(je,"resolveRuntimeConfig");var be="x-wb-webapp-access-key";function we(r,e){return async(t,s)=>{let n=new Headers(s?.headers);if(n.set(be,r.publishableKey),!n.has("Authorization")){let i=await e();i&&n.set("Authorization",`Bearer ${i}`)}return r.fetch(t,{...s,headers:n})}}a(we,"createCloudFetch");var oe=a(()=>Promise.resolve(void 0),"anonymousTokenProvider");var j="/.cloud",R=Object.freeze({auth:`${j}/auth`,database:`${j}/database/rest`,storage:`${j}/storage`,llm:`${j}/llm`});var jt="workbuddy-cloud.pkce.workbuddy.",Bt="workbuddy-cloud.pkce-done.workbuddy.";function Be(r){let e="";for(let t of r)e+=String.fromCharCode(t);return btoa(e).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}a(Be,"base64UrlEncode");function De(){let r=globalThis.crypto;return typeof r?.getRandomValues=="function"&&typeof r?.subtle?.digest=="function"&&typeof globalThis.btoa=="function"}a(De,"hasWebCrypto");function Ne(){let r=new Uint8Array(32);return globalThis.crypto.getRandomValues(r),Be(r)}a(Ne,"createCodeVerifier");async function Me(r){let e=new TextEncoder().encode(r),t=await globalThis.crypto.subtle.digest("SHA-256",e);return Be(new Uint8Array(t))}a(Me,"computeS256Challenge");var ae=class{static{a(this,"WorkBuddyPkceStore")}verifierKey;consumedKey;constructor(e){this.verifierKey=jt+e,this.consumedKey=Bt+e}usable(){let e=this.storage();if(!e)return!1;try{let t=`${this.verifierKey}.probe`;return e.setItem(t,"1"),e.removeItem(t),!0}catch{return!1}}saveVerifier(e){try{let t=this.storage();return t?(t.setItem(this.verifierKey,e),t.removeItem(this.consumedKey),!0):!1}catch{return!1}}readVerifier(){try{return this.storage()?.getItem(this.verifierKey)??null}catch{return null}}clearVerifier(){try{this.storage()?.removeItem(this.verifierKey)}catch{}}markConsumed(e){try{this.storage()?.setItem(this.consumedKey,e)}catch{}}isConsumed(e){try{return!!e&&this.storage()?.getItem(this.consumedKey)===e}catch{return!1}}storage(){try{return globalThis.sessionStorage??null}catch{return null}}};var b={signUp:"/v1/signup",signIn:"/v1/signin",signInWithProvider:"/v1/signin/with/provider",token:"/v1/token",loginWechat:"/v1/login-wechat",loginWechatWeb:"/v1/login-wechat-web",loginWorkBuddy:"/v1/login-workbuddy",loginWorkBuddyMiniProgram:"/v1/login-workbuddy-miniprogram",signOut:"/v1/user/signout",userMe:"/v1/user/me",verification:"/v1/verification",verificationVerify:"/v1/verification/verify",resetPassword:"/v1/reset",sudo:"/v1/user/sudo",userPassword:"/v1/user/password"};function Se(r,e){let t=r??{},s=typeof t.access_token=="string"?t.access_token:"";if(!s)throw Mt("response has no access_token");let n=typeof t.refresh_token=="string"?t.refresh_token:"",i=typeof t.expires_in=="number"?t.expires_in:0;return{accessToken:s,refreshToken:n,expiresAt:e+i*1e3,user:Dt(t)}}a(Se,"parseSession");function Dt(r){let e=r.is_anonymous===!0;return{id:typeof r.sub=="string"?r.sub:"",name:O(r.name),avatarUrl:O(r.avatar_url),isAnonymous:e,raw:r}}a(Dt,"userFromSessionPayload");function Fe(r){let e=r??{},t=typeof e.sub=="string"?e.sub:typeof e.uid=="string"?e.uid:"",s=e.user_metadata??{};return{id:t,email:O(e.email)??O(s.email),phone:O(e.phone_number)??O(e.phone),name:O(e.name),avatarUrl:O(e.avatar_url),isAnonymous:e.is_anonymous===!0||e.scope==="anonymous",raw:e}}a(Fe,"parseUser");function O(r){return typeof r=="string"&&r!==""?r:void 0}a(O,"pickString");function qe(r,e){let t=e??{},s=typeof t.error=="string"?t.error:void 0,n=O(t.error_description)??O(t.message)??O(t.msg)??`HTTP ${r}`;return{kind:Nt(r,s),message:n,status:r,code:s,cause:e}}a(qe,"normalizeHttpError");function Nt(r,e){if(e==="invalid_grant")return"unauthenticated";switch(r){case 400:return"invalid-request";case 401:return"unauthenticated";case 403:return"permission-denied";case 404:return"not-found";case 429:return"rate-limited";case 501:return"unimplemented";case 503:return"backend-unavailable";default:return r>=500?"backend-unavailable":"unknown"}}a(Nt,"errorKind");function K(r){return{kind:"network",message:`request failed before a response was received: ${r instanceof Error?r.message:String(r)}`,status:0,cause:r}}a(K,"normalizeNetworkError");function Mt(r){let e=new Error(`workbuddy-cloud auth: ${r}`);return e.kind="unknown",e.status=0,e}a(Mt,"sessionShapeError");var ce=class{static{a(this,"SessionManager")}store;refresh;emit;isCredentialsRejected;now;inflight=null;signOutEpoch=0;lastFailure=null;constructor(e){this.store=e.store,this.refresh=e.refresh,this.emit=e.emit,this.isCredentialsRejected=e.isCredentialsRejected,this.now=e.now??Date.now}peek(){return this.store.read()}async ensure(){let e=this.store.read();return e?this.isExpiring(e)?e.refreshToken?this.refreshOnce(e):this.abandon():e:null}async forceRefresh(){let e=this.store.read();return e?.refreshToken?this.refreshOnce(e,{ignoreCooldown:!0}):null}commitSignIn(e){return this.lastFailure=null,this.store.write(e),this.emit("SIGNED_IN",e),e}commitUserUpdate(e){return this.store.write(e),this.emit("USER_UPDATED",e),e}clear(){this.signOutEpoch+=1,this.lastFailure=null,this.inflight=null,this.store.clear(),this.emit("SIGNED_OUT",null)}isExpiring(e){return typeof e.expiresAt!="number"?!0:e.expiresAt-this.now()<9e4}refreshOnce(e,t={}){if(this.inflight)return this.inflight;if(!t.ignoreCooldown&&this.inCooldown(e.refreshToken))return Promise.resolve(null);let s=this.doRefresh(e).finally(()=>{this.inflight=null});return this.inflight=s,s}inCooldown(e){let t=this.lastFailure;return t!==null&&t.token===e&&this.now()-t.at<6e4}async doRefresh(e){let t=this.signOutEpoch,s=e.refreshToken,n;try{n=await this.refresh(s)}catch(o){return this.onRefreshFailed(s,o)}if(this.signOutEpoch!==t)return this.store.clear(),null;let i=this.store.read();return i&&i.refreshToken!==s?i:(this.lastFailure=null,this.store.write(n),this.emit("TOKEN_REFRESHED",n),n)}onRefreshFailed(e,t){return this.isCredentialsRejected(t)?this.abandon():(this.lastFailure={token:e,at:this.now()},null)}abandon(){return this.store.clear(),this.lastFailure=null,this.emit("SIGNED_OUT",null),null}};var Ft="workbuddy-cloud.session.";function ke(){let r=new Map;return{getItem:a(e=>r.get(e)??null,"getItem"),setItem:a((e,t)=>{r.set(e,t)},"setItem"),removeItem:a(e=>{r.delete(e)},"removeItem")}}a(ke,"createMemoryStorage");function We(r){if(r)return r;try{let e="__workbuddy_probe__";return globalThis.localStorage.setItem(e,"1"),globalThis.localStorage.removeItem(e),globalThis.localStorage}catch{return ke()}}a(We,"resolveStorage");var ue=class{static{a(this,"SessionStore")}storage;key;constructor(e,t){this.storage=e,this.key=Ft+t}read(){let e;try{e=this.storage.getItem(this.key)}catch{return null}if(!e)return null;try{let t=JSON.parse(e);return qt(t)?t:this.discard()}catch{return this.discard()}}write(e){try{this.storage.setItem(this.key,JSON.stringify(e))}catch{}}clear(){try{this.storage.removeItem(this.key)}catch{}}discard(){return this.clear(),null}};function qt(r){if(!r||typeof r!="object")return!1;let e=r;return typeof e.accessToken=="string"&&e.accessToken!==""&&typeof e.refreshToken=="string"&&typeof e.expiresAt=="number"&&!!e.user&&typeof e.user=="object"}a(qt,"isStoredSession");function B(r,e){let t=r.email??"",s=r.phone??"";return!!t==!!s?{data:null,error:{kind:"invalid-request",message:`${e} requires exactly one of email or phone`,status:0}}:{data:t?{kind:"email",value:t,username:t}:{kind:"phone",value:s,username:Wt(s)},error:null}}a(B,"resolveAuthIdentifier");function Wt(r){let t=r.replace(/\D/g,"");return t.startsWith("0086")?t=t.slice(4):t.startsWith("86")&&t.length===13&&(t=t.slice(2)),/^1\d{10}$/.test(t)?`+86 ${t}`:r}a(Wt,"normalizePhone");var He="wx907c65e5e107ddcf",Ht="subpackages/secondary/oauth-authorize/index";var de=class{static{a(this,"WorkBuddyMiniProgramAuth")}storage;platform;exchange;key;starting;exchanges=new Map;constructor(e,t,s,n){this.storage=t,this.platform=s,this.exchange=n,this.key=`workbuddy-cloud.miniprogram-workbuddy.${e}`}async signIn(e){if(this.starting)return this.starting;let t=this.start(e);this.starting=t;try{return await t}finally{this.starting=void 0}}async start(e){if(typeof e?.redirectPath!="string"||!e.redirectPath.trim())return P("invalid_request","WorkBuddy login requires redirectPath");let t=this.platform.applicationId;if(typeof t!="string"||!t.trim())return P("invalid_request","WorkBuddy login requires publicConfig.workBuddyOAuthClientId");try{let s=this.platform.getEnvVersion?.(),n=await this.platform.createState(),i={state:n,appId:He,expiresAt:Date.now()+6e5},o=JSON.stringify(i);if(this.storage.setItem(this.key,o),this.storage.getItem(this.key)!==o)return P("storage_unavailable","Could not persist WorkBuddy login; sign in again");let c=await this.platform.navigate({appId:He,path:`${Ht}?client_id=${encodeURIComponent(t)}&redirect_uri=${encodeURIComponent(e.redirectPath)}&state=${encodeURIComponent(n)}`+(s?`&envVersion=${s}`:""),envVersion:"release"});return c.error&&this.storage.removeItem(this.key),c}catch(s){return P("miniprogram_login_failed",xe(s))}}async handleCallback(e){let t=e?.referrerInfo,s=Ke(t?.extraData);if(!s||!s.code&&!s.error)return{data:null,error:null};let n=typeof s.state=="string"?this.exchanges.get(s.state):void 0;if(n)return t?.appId===n.appId?n.task:P("invalid_request","WorkBuddy callback does not match the login source");let i;try{i=this.readPending()}catch(c){return P("storage_unavailable",xe(c))}if(!i)return{data:null,error:null};if(typeof s.state!="string"||!s.state)return P("invalid_request","WorkBuddy callback requires state");if(t?.appId!==i.appId||s.state!==i.state)return P("invalid_request","WorkBuddy callback does not match the login source or state");if(!(typeof s.code=="string"&&s.code)&&!(typeof s.error=="string"&&s.error))return P("invalid_request","WorkBuddy callback has no authorization code");if(!s.error&&(typeof s.redirect_uri!="string"||!s.redirect_uri.trim()))return P("invalid_request","WorkBuddy callback requires redirect_uri");try{if(this.storage.removeItem(this.key),this.storage.getItem(this.key)!==null)return P("storage_unavailable","Could not consume WorkBuddy login; sign in again")}catch(c){return P("storage_unavailable",xe(c))}if(i.expiresAt<=Date.now())return P("invalid_grant","WorkBuddy login expired; sign in again","unauthenticated");if(s.error)return P(String(s.error),typeof s.error_description=="string"?s.error_description:"WorkBuddy authorization was not completed","permission-denied");let o=this.exchange({code:s.code,state:i.state,shortlink:s.redirect_uri});this.exchanges.set(i.state,{appId:i.appId,task:o});try{return await o}finally{this.exchanges.delete(i.state)}}readPending(){let e=this.storage.getItem(this.key);if(!e)return null;let t=Ke(JSON.parse(e));if(!t||typeof t.state!="string"||typeof t.appId!="string"||typeof t.expiresAt!="number")throw new Error("Invalid saved WorkBuddy login; sign in again");return t}};function Ke(r){return r!==null&&typeof r=="object"&&!Array.isArray(r)?r:null}a(Ke,"record");function P(r,e,t="invalid-request"){return{data:null,error:{kind:t,code:r,message:e,status:0}}}a(P,"failure");function xe(r){return r instanceof Error?r.message:String(r)}a(xe,"describe");var Ge=200;function Je(r,e){let t=Array.from(r);return t.length<=e?r:`${t.slice(0,e).join("")}\u2026`}a(Je,"truncateMessage");function Ee(r){let e=r.get("error");if(!e)return null;let t=r.get("error_description"),s=t?`oauth provider rejected the request: ${e}: ${t}`:`oauth provider rejected the request: ${e}`;return Je(s,Ge)}a(Ee,"oauthProviderRejectMessage");var D=class{static{a(this,"AuthModule")}fetch;baseUrl;sessions;storage;oauthRelayBaseUrl;workBuddyPkce;workBuddyMiniProgram;workBuddyExchanges=new Map;listeners=new Map;nextListenerId=1;constructor(e,t,s={}){this.fetch=t,this.baseUrl=`${e.endpoint}${R.auth}`,this.oauthRelayBaseUrl=e.oauthRelayBaseUrl,this.storage=We(s.storage),this.workBuddyPkce=new ae(e.publishableKey),this.sessions=new ce({store:new ue(this.storage,e.publishableKey),refresh:a(n=>this.exchangeRefreshHandle(n),"refresh"),emit:a((n,i)=>this.notify(n,i),"emit"),isCredentialsRejected:a(n=>le(n)&&Ve(n),"isCredentialsRejected")}),s.workBuddyMiniProgram&&(this.workBuddyMiniProgram=new de(e.publishableKey,this.storage,s.workBuddyMiniProgram,n=>this.postForSession(b.loginWorkBuddyMiniProgram,n)))}async getAccessToken(){return(await this.sessions.ensure())?.accessToken}async signInWithWorkBuddyMiniProgram(e){return this.workBuddyMiniProgram?this.workBuddyMiniProgram.signIn(e):h({kind:"unimplemented",status:0,message:"Use createMiniProgramWorkBuddyCloud for WorkBuddy mini program login"})}async handleWorkBuddyMiniProgramCallback(e){return this.workBuddyMiniProgram?this.workBuddyMiniProgram.handleCallback(e):h({kind:"unimplemented",status:0,message:"Use createMiniProgramWorkBuddyCloud for WorkBuddy mini program login"})}async signInWithPassword(e){if(!e.password)return h(p("signInWithPassword requires a password"));let t=B(e,"signInWithPassword");return t.error?h(t.error):this.postForSession(b.signIn,{username:t.data.username,password:e.password})}async signInWithWechat(e,t){return e?t?this.postForSession(b.loginWechat,{code:e,appid:t}):h(p("signInWithWechat requires appid")):h(p("signInWithWechat requires code"))}async signUp(e){let t=B(e,"signUp");if(t.error)return h(t.error);if(!e.verificationToken)return h(p("signUp requires a verificationToken; run sendOtp + verifyOtp first (the provider rejects username+password-only signup)"));let s={verification_token:e.verificationToken};return t.data.kind==="phone"?s.phone_number=t.data.username:s.email=t.data.username,e.password&&(s.password=e.password),this.postForSession(b.signUp,s)}async sendOtp(e){let t=B(e,"sendOtp");if(t.error)return h(t.error);let s={};t.data.kind==="phone"?(s.phone_number=t.data.username,s.target="ANY"):(s.email=t.data.username,s.usage="email",e.emailRedirectTo&&(s.email_redirect_to=e.emailRedirectTo));let n=await this.request(b.verification,{method:"POST",body:s});if(n.error)return h(n.error);let i=n.data??{},o=typeof i.verification_id=="string"?i.verification_id:"";return o?S({verificationId:o,isExistingUser:i.is_user===!0}):h(p("provider returned no verification_id"))}async signInWithOtp(e){let t=B(e,"signInWithOtp");if(t.error)return h(t.error);let s=await this.sendOtp(e);if(s.error)return h(s.error);let{verificationId:n,isExistingUser:i}=s.data,o=t.data.kind==="phone"?{phone:t.data.username}:{email:t.data.username};return S({verificationId:n,isExistingUser:i,isUser:i,verify:a(({token:c,password:u})=>this.verifyOtp({verificationId:n,token:c,...o,isExistingUser:i,password:u}),"verify")})}async verifyOtp(e){let t=B(e,"verifyOtp");if(t.error)return h(t.error);if(!e.verificationId||!e.token)return h(p("verifyOtp requires verificationId and token"));let s=await this.request(b.verificationVerify,{method:"POST",body:{verification_id:e.verificationId,verification_code:e.token}});if(s.error)return h(s.error);let n=s.data??{},i=typeof n.verification_token=="string"?n.verification_token:"";if(!i)return h(p("provider returned no verification_token"));if(e.isExistingUser)return this.postForSession(b.signIn,{username:t.data.username,verification_token:i});let o=t.data.kind==="phone"?{phone:t.data.value,password:e.password}:{email:t.data.value,password:e.password};return this.signUp({...o,verificationToken:i})}async signInWithOAuth(e){if(!this.oauthRelayBaseUrl)return h(p("signInWithOAuth requires oauthRelayBaseUrl"));if(e.provider!=="google"&&e.provider!=="wechat"&&e.provider!=="workbuddy")return h(p("\u5F53\u524D SDK \u4E0D\u652F\u6301\u8BE5\u767B\u5F55\u65B9\u5F0F\uFF0C\u8BF7\u68C0\u67E5 SDK \u7248\u672C\u4E0E\u767B\u5F55\u914D\u7F6E\u3002"));let t=e.redirectTo??zt();return t?this.startRelayOAuth(e,t):h(p("signInWithOAuth requires redirectTo outside a browser environment"))}parseCallbackQuery(e){try{let t=/^https?:\/\//i.test(e)?new URL(e).search:e;return S(new URLSearchParams(t))}catch{return h(p("oauth callback URL is invalid"))}}async handleOAuthCallback(e){let t=this.parseCallbackQuery(e??ve());if(t.error||!t.data)return h(t.error??p("oauth callback URL is invalid"));let s=t.data,n=Ee(s);if(n)return h({kind:"unauthenticated",message:n,status:0});let i=s.get("code");if(!i)return S(null);let o=s.get("state")??"";if(!o)return h(p("oauth callback requires state"));let c=s.get("provider_id");if(c!=="custom-oauth")return h(p("oauth callback requires provider_id=custom-oauth"));let u={provider_id:c,provider_code:i,state:o,provider_params:{state:o}};return this.postForSession(b.signInWithProvider,u)}async handleWechatWebCallback(e){let t=this.parseCallbackQuery(e??ve());if(t.error||!t.data)return h(t.error??p("oauth callback URL is invalid"));let s=t.data,n=Ee(s);if(n)return h({kind:"unauthenticated",message:n,status:0});let i=s.get("code");if(!i)return S(null);let o=s.get("state")??"";if(!o)return h(p("oauth callback requires state"));let c=s.get("provider");return c&&c!=="wechat"?h(p("wechat callback requires provider=wechat")):s.get("provider_id")==="custom-oauth"?h(p("wechat callback must not use provider_id=custom-oauth")):this.postForSession(b.loginWechatWeb,{code:i,state:o})}async handleWorkBuddyCallback(e){let t=this.parseCallbackQuery(e??ve());if(t.error||!t.data)return h(t.error??p("oauth callback URL is invalid"));let s=t.data,n=s.get("provider");if(n&&n!=="workbuddy")return S(null);let i=Ee(s);if(i)return this.workBuddyPkce.clearVerifier(),h({kind:"unauthenticated",message:i,status:0});let o=s.get("code");if(!o)return S(null);let c=s.get("state")??"";if(!c)return h(p("workbuddy callback requires state"));if(s.get("provider_id")==="custom-oauth")return h(p("workbuddy callback must not use provider_id=custom-oauth"));if(this.workBuddyPkce.isConsumed(c))return S(null);let u=this.workBuddyExchanges.get(c);if(u)return u;let d=this.workBuddyPkce.readVerifier();if(!d)return h(p("workbuddy callback has no local PKCE verifier; sign in again in this tab"));this.workBuddyPkce.clearVerifier();let l=this.exchangeWorkBuddyCode(o,c,d);this.workBuddyExchanges.set(c,l);try{return await l}finally{this.workBuddyExchanges.delete(c)}}async exchangeWorkBuddyCode(e,t,s){let n=await this.postForSession(b.loginWorkBuddy,{code:e,state:t,code_verifier:s});return n.data&&this.workBuddyPkce.markConsumed(t),n}async resetPasswordForEmail(e){if(!e)return h(p("resetPasswordForEmail requires email"));let t=await this.request(b.verification,{method:"POST",body:{email:e,usage:"PASSWORD_RESET",target:"USER"}});if(t.error)return h(t.error);let s=t.data??{},n=typeof s.verification_id=="string"?s.verification_id:"";return n?S({updateUser:a(async({nonce:i,password:o})=>{let c=await this.request(b.verificationVerify,{method:"POST",body:{verification_id:n,verification_code:i}});if(c.error)return h(c.error);let u=c.data??{},d=typeof u.verification_token=="string"?u.verification_token:"";if(!d)return h(p("provider returned no verification_token"));let l=await this.request(b.resetPassword,{method:"POST",body:{email:e,new_password:o,verification_token:d}});if(l.error)return h(l.error);let f=await this.signInWithPassword({email:e,password:o});return f.error||this.notify("PASSWORD_RECOVERY",f.data),f},"updateUser")}):h(p("provider returned no verification_id"))}async resetPasswordForOld(e){let t=await this.getAccessToken();if(!t)return h({kind:"unauthenticated",message:"no active session",status:0});let s=await this.request(b.sudo,{method:"POST",token:t,body:{password:e.oldPassword}});if(s.error)return h(s.error);let n=s.data??{},i=typeof n.sudo_token=="string"?n.sudo_token:"";if(!i)return h(p("provider returned no sudo_token"));let o=await this.request(b.userPassword,{method:"PATCH",token:t,body:{sudo_token:i,new_password:e.newPassword}});if(o.error)return h(o.error);let c=await this.getSession();return c.data?(this.notify("USER_UPDATED",c.data),S(c.data)):h(c.error??{kind:"unauthenticated",message:"no active session",status:0})}async getSession(){try{return S(await this.sessions.ensure())}catch(e){return h(le(e)?e:K(e))}}async refreshSession(){try{return S(await this.sessions.forceRefresh())}catch(e){return h(le(e)?e:K(e))}}async getUser(){let e=await this.getAccessToken();if(!e)return h({kind:"unauthenticated",message:"no active session",status:0});let t=await this.request(b.userMe,{method:"GET",token:e});return t.error?(Ve(t.error)&&this.sessions.clear(),h(t.error)):S(Fe(t.data))}async signOut(){let e=this.sessions.peek();return e?.accessToken&&await this.request(b.signOut,{method:"POST",body:{},token:e.accessToken}),this.sessions.clear(),S(null)}onAuthStateChange(e){let t=this.nextListenerId++;return this.listeners.set(t,e),ze(e,"INITIAL_SESSION",this.sessions.peek()),()=>{this.listeners.delete(t)}}async startRelayOAuth(e,t){let s;try{s=new URL(t)}catch{return h(p("signInWithOAuth requires an absolute redirectTo URL"))}let n=new URL(`${this.oauthRelayBaseUrl}/authorize`);if(n.searchParams.set("provider",e.provider),n.searchParams.set("callback_url",s.toString()),e.provider==="workbuddy"){let i=await this.createWorkBuddyProof();if(i.error||!i.data)return h(i.error??p("signInWithOAuth could not create PKCE"));n.searchParams.set("code_challenge",i.data),n.searchParams.set("code_challenge_method","S256")}return S({url:n.toString()})}async createWorkBuddyProof(){if(!De())return h(p("workbuddy sign-in requires WebCrypto; it is unavailable in this runtime (an insecure http:// origin disables it \u2014 serve the app over https)"));if(!this.workBuddyPkce.usable())return h(p("workbuddy sign-in requires sessionStorage to keep the PKCE verifier across the redirect; it is unavailable in this runtime"));let e,t;try{e=Ne(),t=await Me(e)}catch(s){return h(p(`workbuddy sign-in could not create a PKCE proof: ${Kt(s)}`))}return this.workBuddyPkce.saveVerifier(e)?S(t):h(p("workbuddy sign-in could not persist the PKCE verifier"))}async exchangeRefreshHandle(e){let t=await this.request(b.token,{method:"POST",body:{grant_type:"refresh_token",refresh_token:e}});if(t.error)throw t.error;return Se(t.data,Date.now())}async postForSession(e,t,s={}){let n=await this.request(e,{method:"POST",body:t,headers:s.headers});if(n.error)return h(n.error);try{return S(this.sessions.commitSignIn(Se(n.data,Date.now())))}catch(i){return h(le(i)?i:K(i))}}async request(e,t){let s={...t.headers};t.body!==void 0&&(s["Content-Type"]="application/json"),t.token&&(s.Authorization=`Bearer ${t.token}`);let n;try{n=await this.fetch(this.baseUrl+e,{method:t.method,headers:s,body:t.body===void 0?void 0:JSON.stringify(t.body)})}catch(o){return h(K(o))}let i=await Vt(n);return n.ok?S(i):h(qe(n.status,i))}notify(e,t){for(let s of this.listeners.values())ze(s,e,t)}};function S(r){return{data:r,error:null}}a(S,"ok");function h(r){return{data:null,error:r}}a(h,"fail");function p(r){return{kind:"invalid-request",message:r,status:0}}a(p,"badRequest");function Kt(r){return Je(r instanceof Error?r.message:String(r),Ge)}a(Kt,"describeError");function le(r){return!!r&&typeof r=="object"&&typeof r.kind=="string"}a(le,"isCloudError");function Ve(r){return r.kind==="unauthenticated"||r.code==="invalid_grant"}a(Ve,"rejectedCredentials");async function Vt(r){let e=await r.text();if(!e)return null;try{return JSON.parse(e)}catch{return{message:e}}}a(Vt,"readBody");function ze(r,e,t){try{r(e,t)}catch{}}a(ze,"safeInvoke");function zt(){let r=globalThis.location;return r?r.origin+r.pathname:""}a(zt,"currentPageUrl");function ve(){return globalThis.location?.search??""}a(ve,"currentPageSearch");var Pe=a(r=>Math.min(1e3*2**r,3e4),"getRetryDelay"),Ye=[520,503],_e=["GET","HEAD","OPTIONS"];var I=class extends Error{static{a(this,"PostgrestError")}details;hint;code;constructor(e){super(e.message),this.name="PostgrestError",this.details=e.details,this.hint=e.hint,this.code=e.code}toJSON(){return{name:this.name,message:this.message,details:this.details,hint:this.hint,code:this.code}}};function Xe(r,e){return new Promise(t=>{if(e?.aborted){t();return}let s=setTimeout(()=>{e?.removeEventListener("abort",n),t()},r);function n(){clearTimeout(s),t()}a(n,"onAbort"),e?.addEventListener("abort",n)})}a(Xe,"sleep");function Gt(r,e,t,s){return!(!s||t>=3||!_e.includes(r)||!Ye.includes(e))}a(Gt,"shouldRetry");var V=class{static{a(this,"PostgrestBuilder")}method;url;headers;schema;body;shouldThrowOnError=!1;signal;fetch;isMaybeSingle;shouldStripNulls;urlLengthLimit;retryEnabled=!0;constructor(e){this.method=e.method,this.url=e.url,this.headers=new Headers(e.headers),this.schema=e.schema,this.body=e.body,this.shouldThrowOnError=e.shouldThrowOnError??!1,this.signal=e.signal,this.isMaybeSingle=e.isMaybeSingle??!1,this.shouldStripNulls=e.shouldStripNulls??!1,this.urlLengthLimit=e.urlLengthLimit??8e3,this.retryEnabled=e.retry??!0,e.fetch?this.fetch=e.fetch:this.fetch=fetch}throwOnError(){return this.shouldThrowOnError=!0,this}stripNulls(){if(this.headers.get("Accept")==="text/csv")throw new Error("stripNulls() cannot be used with csv()");return this.shouldStripNulls=!0,this}setHeader(e,t){return this.headers=new Headers(this.headers),this.headers.set(e,t),this}retry(e){return this.retryEnabled=e,this}then(e,t){if(this.schema===void 0||(["GET","HEAD"].includes(this.method)?this.headers.set("Accept-Profile",this.schema):this.headers.set("Content-Profile",this.schema)),this.method!=="GET"&&this.method!=="HEAD"&&this.headers.set("Content-Type","application/json"),this.shouldStripNulls){let o=this.headers.get("Accept");o==="application/vnd.pgrst.object+json"?this.headers.set("Accept","application/vnd.pgrst.object+json;nulls=stripped"):(!o||o==="application/json")&&this.headers.set("Accept","application/vnd.pgrst.array+json;nulls=stripped")}let s=this.fetch,i=a(async()=>{let o=0;for(;;){let c={};this.headers.forEach((d,l)=>{c[l]=d}),o>0&&(c["X-Retry-Count"]=String(o));let u;try{u=await s(this.url.toString(),{method:this.method,headers:c,body:JSON.stringify(this.body,(d,l)=>typeof l=="bigint"?l.toString():l),signal:this.signal})}catch(d){if(d?.name==="AbortError"||d?.code==="ABORT_ERR"||!_e.includes(this.method))throw d;if(this.retryEnabled&&o<3){let l=Pe(o);o++,await Xe(l,this.signal);continue}throw d}if(Gt(this.method,u.status,o,this.retryEnabled)){let d=u.headers?.get("Retry-After")??null,l=d!==null?Math.max(0,parseInt(d,10)||0)*1e3:Pe(o);await u.text(),o++,await Xe(l,this.signal);continue}return await this.processResponse(u)}},"executeWithRetry")();return this.shouldThrowOnError||(i=i.catch(o=>{let c="",u="",d="",l=o?.cause;if(l){let g=l?.message??"",y=l?.code??"";c=`${o?.name??"FetchError"}: ${o?.message}`,c+=`
 
@@ -759,6 +877,7 @@ ${l.stack}`)}else c=o?.stack??"";let f=this.url.toString().length;return o?.name
 <div class="entryBar" id="entryBar" hidden>
   <span class="ebText" id="ebText"></span>
   <button class="ebBtn" id="ebBtn" type="button"></button>
+  <span class="ebSub" id="ebSub" hidden></span>
 </div>
 <div class="vpill" id="vpill">浇水＝投票 · 施肥＝点赞</div>
 <div class="mask" id="mask" hidden></div>
@@ -1151,10 +1270,12 @@ const MY_SLOT={x:180,y:1200};
 /* ⚠️ 2026-12-13 06:10 放宽：原来 ARC=DR=2.6，最近邻只有 2.28，
    而树冠直径约 2.0 —— 几乎贴着，俯视角下后排被前排完全挡住。
    改成 3.4：树冠之间留 1.4 的空隙，79 棵排 5 圈（8/14/21/27/9），最外半径 17.9。
-   ⚠️ 相机上限 maxD 和雾 FOG_NEAR 要跟着放宽（见 clampCam 的注释）。 */
+   ⚠️ 2026-12-13 用户：「太乱了，太挤了，把岛扩大吧，然后稍微稀疏一点」
+   → RING_DR / RING_ARC 从 3.4 放到 4.6：最外半径 17.9 → 约 22.6，圈间距 4.6。
+   ⚠️ 相机上限 maxD、雾 FOG_NEAR、clampCam、ISLAND_R0/R1 必须同步（见各处注释）。 */
 const RING_R0=4.3;     // 第一圈半径
-const RING_DR=3.4;     // 圈与圈的间距
-const RING_ARC=3.4;    // 每棵树占的弧长：加大 → 每圈装更少 → 圈数变多 → 反而更宽
+const RING_DR=4.6;     // 圈与圈的间距
+const RING_ARC=4.6;    // 每棵树占的弧长：加大 → 每圈装更少 → 圈数变多 → 反而更宽
 const RING_ZFLAT=0.9;  // z 方向压扁系数
 function petalSlot(i){
   let lv=0,start=0,r=RING_R0,cap=10;
@@ -2278,17 +2399,21 @@ const NIGHT={
   fog:0x2f4d6b,
   /* ⚠️ 2026-12-13 05:50 调亮：第一版（hemi 0.62 / sun 1.55）树被压成黑块。
      夜景要「暗但看得清」—— 树本身有饱和度，不是剪影。 */
-  hemiSky:0xb8d4f5, hemiGround:0x3d6b52, hemiInt:1.25,
-  sunColor:0xdfeaff, sunInt:2.1,
-  fillColor:0x9fc0ee, fillInt:0.9,
+  /* ⚠️ 2026-12-13（ground-pro）压暗：天光 1.25 → 0.85，更蓝更暗；
+     地面反射 0x3d6b52 → 0x1a2f24。主光改冷白月光 + 侧逆光（见下方 sun.position）。 */
+  hemiSky:0x8fb0d8, hemiGround:0x1a2f24, hemiInt:0.85,
+  sunColor:0xc8dcf5, sunInt:1.6,
+  fillColor:0x9fc0ee, fillInt:0.45,
   ground:0x4a7a62, groundDark:'rgba(24,52,40,.3)', groundLight:'rgba(110,170,140,.18)',
-  farTree:0x2f5a48
+  farTree:0x16261f     /* ⚠️ 2026-12-13（ground-pro）：0x2f5a48 → 0x16261f，让远景林带退到背景里 */
 };
 /* ⚠️ 2026-12-13 06:10：FOG_NEAR 从 34 推到 48 ——
    间距放宽到 3.4 后最外圈半径 17.9，全景需要 dist 约 43，
    雾起点必须大于它，否则全景整屏泡在雾里。
-   FOG_FAR 96 → 130（雾的过渡段保持原来的比例）。 */
-const FOG_NEAR=48,FOG_FAR=130;
+   FOG_FAR 96 → 130（雾的过渡段保持原来的比例）。
+   ⚠️ 2026-12-13 岛扩大：RING_DR/ARC 3.4 → 4.6，最外半径 22.6，
+   FOG_NEAR 48 → 58、FOG_FAR 130 → 160。 */
+const FOG_NEAR=58,FOG_FAR=160;
 scene.fog=new THREE.Fog(NIGHT.fog,FOG_NEAR,FOG_FAR);
 (function makeSky(){
   const c=document.createElement('canvas');c.width=32;c.height=512;
@@ -2414,8 +2539,9 @@ function panoramaTarget(){
   t.tx=(minX+maxX)/2;
   t.ty=phone?4.4:3.4;
   /* ⚠️ 2026-12-13 06:10：上限从 40/52 放宽到 50/60 ——
-     间距 3.4 后最外半径 17.9，全景需要 dist 约 43，原来的 40 装不下。 */
-  t.dist=Math.max(9,Math.min(phone?60:50,viewDist/Math.sqrt(1+TILT_WIDE*TILT_WIDE)));
+     间距 3.4 后最外半径 17.9，全景需要 dist 约 43，原来的 40 装不下。
+     ⚠️ 2026-12-13 岛扩大：间距 4.6 后最外半径 22.6，上限 phone 60 → 72 / desktop 50 → 62。 */
+  t.dist=Math.max(9,Math.min(phone?72:62,viewDist/Math.sqrt(1+TILT_WIDE*TILT_WIDE)));
   return t;
 }
 function fitCameraToWorks(){
@@ -2430,19 +2556,26 @@ const hemi=new THREE.HemisphereLight(NIGHT.hemiSky,NIGHT.hemiGround,NIGHT.hemiIn
 scene.add(hemi);
 
 const sun=new THREE.DirectionalLight(NIGHT.sunColor,NIGHT.sunInt);
-sun.position.set(9,17,9);
+/* ⚠️ 2026-12-13（ground-pro）主光改侧逆光：原来 (9,17,9) 右前上方是顺光，
+   树和地面都均匀受光，没有立体感。改成左后上方打过来 ——
+   树的受光面在左后（朝月亮那一侧），背光面暗，立体感出来。 */
+sun.position.set(-14,15,-11);
 sun.castShadow=true;
+/* ⚠️ 2026-12-13 岛扩大（RING_DR/ARC 3.4→4.6，最外半径 22.6）：
+   阴影相机原来只覆盖 ±16，够不着外圈 —— 放到 ±26，far 70 → 85。 */
 sun.shadow.mapSize.set(2048,2048);
-sun.shadow.camera.left=-16;sun.shadow.camera.right=16;
-sun.shadow.camera.top=16;sun.shadow.camera.bottom=-16;
-sun.shadow.camera.near=1;sun.shadow.camera.far=70;
+sun.shadow.camera.left=-26;sun.shadow.camera.right=26;
+sun.shadow.camera.top=26;sun.shadow.camera.bottom=-26;
+sun.shadow.camera.near=1;sun.shadow.camera.far=85;
 sun.shadow.bias=-0.0009;
 sun.shadow.normalBias=0.02;
 scene.add(sun);
 scene.add(sun.target);
 
 const fill=new THREE.DirectionalLight(NIGHT.fillColor,NIGHT.fillInt);
-fill.position.set(-11,7,-7);
+/* ⚠️ 2026-12-13（ground-pro）补光挪到右前方，配合主光的侧逆光：
+   强度 0.9 → 0.45，别把暗部全填平（暗部要留住才有立体感）。 */
+fill.position.set(11,7,9);
 scene.add(fill);
 
 /* ══════════════════════════════════════════════════════════════
@@ -2453,7 +2586,7 @@ scene.add(fill);
 
    ⚠️ 高度场：r<26 是展区，79 棵树 / 树牌 / 热区全部站在 y=0 —— 这一圈必须绝对平整。
    ══════════════════════════════════════════════════════════════ */
-const ISLAND_R0=26, ISLAND_R1=52, ISLAND_DEPTH=-3, WATER_Y=-1.2;
+const ISLAND_R0=32, ISLAND_R1=60, ISLAND_DEPTH=-3, WATER_Y=-1.2;
 function islandHash(ix,iz){const h=Math.sin(ix*127.1+iz*311.7)*43758.5453;return h-Math.floor(h)}
 function islandNoise(x,z){
   const ix=Math.floor(x),iz=Math.floor(z);
@@ -2482,14 +2615,15 @@ float tVnoise(vec2 p){
   float a=tHash21(i), b=tHash21(i+vec2(1.0,0.0)), c=tHash21(i+vec2(0.0,1.0)), d=tHash21(i+vec2(1.0,1.0));
   return mix(mix(a,b,f.x), mix(c,d,f.x), f.y);
 }`;
-/* ⚠️ 2026-12-13 07:32 拉开对比：原来 #2f5a48 / #4f8068 太接近，
-   混出来是一片均匀的青绿，看不出地面有变化。
-   拉开明暗 + 提亮 —— 夜景下地面要「暗但看得出起伏和草色深浅」。 */
+/* ⚠️ 2026-12-13 地面重配色（ground-pro）：原来 #6fa888 太亮，混出来是荧光青绿，
+   像早期 Flash 小游戏；而且全场只有「青绿 + 蓝」两个色相，没有对比。
+   现在：草压到深墨绿（夜景要压住），沙改成暖棕 —— 这是画面里唯一的暖色点缀，
+   跟冷色地面形成冷暖对比。 */
 const terrainU={
-  uGrassA:{value:new THREE.Color('#1f4a3a')},            /* 深草 */
-  uGrassB:{value:new THREE.Color('#6fa888')},            /* 亮草 */
-  uSandC:{value:new THREE.Color('#93a5b0')},           /* 夜色沙滩 */
-  uRockC:{value:new THREE.Color('#5a6878')}
+  uGrassA:{value:new THREE.Color('#0f2419')},            /* 深墨绿 —— 阴影处的草 */
+  uGrassB:{value:new THREE.Color('#2f5a3c')},            /* 受光处的草（比原来暗一半） */
+  uSandC:{value:new THREE.Color('#7a6a55')},           /* 暖棕沙 —— 唯一的暖色点缀 */
+  uRockC:{value:new THREE.Color('#3a4450')}
 };
 const terrainMat=new THREE.MeshStandardMaterial({roughness:0.94,metalness:0});
 terrainMat.onBeforeCompile=function(sh){
@@ -2514,7 +2648,7 @@ terrainMat.onBeforeCompile=function(sh){
       /* 沙滩：水线附近 + 水下 */
       float sandW=1.0-smoothstep(-1.12,-0.42,th+(n2-0.5)*0.2);
       /* 坡上零星岩块 */
-      float rockW=smoothstep(0.58,0.76,tVnoise(vWPos.xz*0.21+7.3))*smoothstep(26.5,33.0,tr)*(1.0-sandW);
+      float rockW=smoothstep(0.58,0.76,tVnoise(vWPos.xz*0.21+7.3))*smoothstep(32.5,39.0,tr)*(1.0-sandW);
       float grassW=max(0.0,1.0-sandW-rockW);
       /* 草色：先按大斑块定深浅，再叠中尺度和高频颗粒 */
       float gt=clamp(n0*1.15+n1*0.4-0.25+(n3-0.5)*0.12,0.0,1.0);
@@ -2586,12 +2720,55 @@ float cVnoise(vec2 p){
   };
 }
 
+/* ══════════════════════════════════════════════════════════════
+   湿沙过渡（2026-12-13 shore-pro）
+   ══════════════════════════════════════════════════════════════
+   做法参考 cgr-ai/terrain_world_fable 的地面 shader：
+     float wet = smoothstep(1.3, 0.15, abs(vWPos.y - uWater - 0.45));
+     col *= 1.0 - wet * 0.30;
+     roughnessFactor = mix(roughnessFactor, 0.3, wet * 0.85);
+
+   ⚠️ 链式调用：把「当时已有的」terrainMat.onBeforeCompile 原样包一层（terrain2 的配色、
+      water-cloud 的云影、之后 grass-pro 的草地注入都不会被冲掉）。
+   ⚠️ 变暗挂在 #include <opaque_fragment> 之前压 outgoingLight（最终受光颜色），**不是** color_fragment：
+      terrain2 在它自己那段里整体覆盖 diffuseColor.rgb（`diffuseColor.rgb=col;`），
+      挂在 color_fragment 后面会被它整个盖掉（water-cloud 的云影踩过同一个坑）。
+      压 outgoingLight 也不依赖任何人的注入体，谁改地面配色都盖不掉它。
+   ⚠️ 自带 varying（vShoreW），不依赖 terrain2 的 vWPos：将来别人把注入体换掉也不会编译失败。
+   ⚠️ 水面 y = WATER_Y(-1.2)。-1.25 以下已经在水下（算全湿），往上到 -0.75 逐渐变干 ——
+      对应岸线 r≈43.3 往岛内约 3 个单位（r≈40.5）的一圈。
+   ⚠️ 粗糙度只压到 0.45（参考里是 0.3）：夜景主光是侧逆光，太光滑的话远岸会整圈发白。 */
+{
+  const shoreInject=terrainMat.onBeforeCompile;
+  terrainMat.onBeforeCompile=function(sh){
+    if(shoreInject)shoreInject.call(this,sh);
+    sh.vertexShader=sh.vertexShader
+      .replace('#include <common>','#include <common>\nvarying vec3 vShoreW;')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nvShoreW=(modelMatrix*vec4(transformed,1.0)).xyz;');
+    sh.fragmentShader=sh.fragmentShader
+      .replace('#include <common>','#include <common>\nvarying vec3 vShoreW;')
+      .replace('#include <opaque_fragment>',`{
+      /* 湿沙：水面附近的沙变暗 */
+      float wetShore=1.0-smoothstep(-1.25,-0.75,vShoreW.y);
+      outgoingLight*=1.0-wetShore*0.38;
+    }
+    #include <opaque_fragment>`)
+      .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+    {
+      /* 湿沙反光：按同一高度算一遍（opaque_fragment 那段在花括号里，变量出不来） */
+      float wetShoreR=1.0-smoothstep(-1.25,-0.75,vShoreW.y);
+      roughnessFactor=mix(roughnessFactor,0.45,wetShoreR*0.85);
+    }`);
+  };
+}
+
 /* ── 天上薄云（任务三）：y=55 一块大平面，vnoise 画云团、缓慢滚动，和地面云影共用 uCloudTime ──
    ⚠️ 单面朝下（FrontSide）：相机升到云层上方时整块被背面剔除，不会糊在岛和树上面；
       接近云层高度时再淡出一段，避免「咔」一下消失。
    ⚠️ 边缘按半径淡出到 0：相机 far=220，平面铺到裁剪面会出现一条硬边。
-   ⚠️ 挂到 bloom 层（= BLOOM_LAYER，定义在后面，这里只能写字面量）：bloom 通道会把不在该层的
-      网格材质换成不透明黑色，云层挡在月亮 / 极光前面会把它们的辉光吃掉。 */
+   ⚠️ 要进 bloom 层（BLOOM_LAYER 定义在后面，这里不能直接引用）：bloom 通道会把不在该层的网格
+      材质换成不透明黑色 —— 云不进的话，月亮 / 极光被云挡住的地方，辉光会被整块切掉。
+      进了之后云在 bloom 通道里按真实透明度再画一遍，月亮透过云的辉光按 (1-α) 衰减，和底图一致。 */
 const CLOUD_Y=55;
 const cloudMesh=new THREE.Mesh(
   new THREE.PlaneGeometry(400,400),
@@ -2630,46 +2807,149 @@ const cloudMesh=new THREE.Mesh(
 cloudMesh.name='cloudLayer';                           /* 倒影里保留（见水面 onBeforeRender 的 KEEP） */
 cloudMesh.rotation.x=Math.PI/2;                        /* 法线朝下：只有从下往上看得到 */
 cloudMesh.position.y=CLOUD_Y;
-cloudMesh.layers.enable(2);                             /* = BLOOM_LAYER */
+/* 等模块顶层跑完再挂 bloom 层（那时 BLOOM_LAYER 已初始化）；拿不到就保持默认层 */
+queueMicrotask(function(){try{cloudMesh.layers.enable(BLOOM_LAYER)}catch(e){}});
 scene.add(cloudMesh);
 
+/* ══════════════════════════════════════════════════════════════
+   月亮 + 极光（2026-12-13 08:35）
+   ⚠️ sky-pro 只落盘了云层，月亮/极光/星空没写就满了。
+
+   月亮：一轮满月挂在左后上方（跟主光方向一致 —— 主光在 (-14,15,-11)）。
+   极光：绕岛外围的开口圆筒，AdditiveBlending，亮度克制。
+   两者都 fog:false（雾会把它们吃掉）。
+   ══════════════════════════════════════════════════════════════ */
+(function skyObjects(){
+  /* ── 月亮 ── */
+  const cv=document.createElement('canvas');cv.width=cv.height=512;
+  const g=cv.getContext('2d');
+  const cx=256,cy=256,R=150;
+  /* 外圈柔光晕 */
+  const halo=g.createRadialGradient(cx,cy,R*0.9,cx,cy,R*1.7);
+  halo.addColorStop(0,'rgba(255,244,214,0.42)');
+  halo.addColorStop(0.45,'rgba(210,228,255,0.16)');
+  halo.addColorStop(1,'rgba(180,210,255,0)');
+  g.fillStyle=halo;g.fillRect(0,0,512,512);
+  /* 月面：中心亮、边缘略暗 */
+  const disc=g.createRadialGradient(cx-R*0.2,cy-R*0.2,R*0.1,cx,cy,R);
+  disc.addColorStop(0,'#fffaf0');
+  disc.addColorStop(0.6,'#f5ead0');
+  disc.addColorStop(1,'#dccfb0');
+  g.fillStyle=disc;
+  g.beginPath();g.arc(cx,cy,R,0,Math.PI*2);g.fill();
+  /* 月海：几块不规则浅灰 */
+  const seas=[[-0.32,-0.28,0.30,0.22,0.4],[0.18,-0.34,0.20,0.16,0.6],[0.30,0.10,0.24,0.30,0.7],
+              [-0.22,0.24,0.22,0.18,0.55],[-0.02,-0.02,0.14,0.12,0.5],[0.05,0.42,0.16,0.12,0.65]];
+  seas.forEach(function(s){
+    g.fillStyle='rgba(150,140,120,'+(0.16+s[4]*0.14).toFixed(2)+')';
+    g.beginPath();
+    g.ellipse(cx+s[0]*R,cy+s[1]*R,s[2]*R,s[3]*R,s[4]*Math.PI,0,Math.PI*2);
+    g.fill();
+  });
+  const moonTex=new THREE.CanvasTexture(cv);
+  moonTex.colorSpace=THREE.SRGBColorSpace;
+  const moon=new THREE.Sprite(new THREE.SpriteMaterial({map:moonTex,depthWrite:false,fog:false,toneMapped:false,transparent:true}));
+  moon.name='moonSprite';
+  /* ⚠️ 2026-12-13 08:45：原来放在 (-34,44,-72)，平视时月亮在屏幕上方外面。
+     降到 y=22、往前挪到 z=-58 —— 平视（tilt≈0.3）时月亮在画面上三分之一处。 */
+  moon.position.set(-30,22,-58);
+  moon.scale.setScalar(15);
+  moon.renderOrder=1;
+  scene.add(moon);
+
+  /* ── 极光 ── */
+  const aurora=new THREE.Mesh(
+    new THREE.CylinderGeometry(96,96,44,64,1,true),
+    new THREE.ShaderMaterial({
+      name:'Aurora',
+      uniforms:{uTime:cloudU.uCloudTime},
+      vertexShader:`varying vec2 vUv;
+        void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+      fragmentShader:`uniform float uTime;
+        varying vec2 vUv;
+        float aHash21(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+        float aVnoise(vec2 p){
+          vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
+          float a=aHash21(i), b=aHash21(i+vec2(1.0,0.0)), c=aHash21(i+vec2(0.0,1.0)), d=aHash21(i+vec2(1.0,1.0));
+          return mix(mix(a,b,f.x), mix(c,d,f.x), f.y);
+        }
+        void main(){
+          float t=uTime*0.05;
+          float a=0.0;
+          for(int i=0;i<3;i++){
+            float fi=float(i);
+            float n=aVnoise(vec2(vUv.x*14.0+fi*7.3,t+fi));
+            float wave=sin(vUv.x*40.0+t*3.0+fi*1.7)*0.5+(n-0.5)*0.8;
+            float y=vUv.y-0.5-wave*0.18;
+            a+=smoothstep(0.0,0.10,y)*smoothstep(0.38,0.10,y)*(0.55-fi*0.12);
+          }
+          a*=0.6+0.4*aVnoise(vec2(vUv.x*90.0,t*4.0));      /* 竖向光柱条纹 */
+          a*=smoothstep(0.0,0.2,vUv.y)*smoothstep(1.0,0.55,vUv.y);
+          vec3 c1=vec3(0.22,1.0,0.58), c2=vec3(0.18,0.78,1.0), c3=vec3(0.62,0.32,1.0);
+          vec3 col=mix(c1,c2,smoothstep(0.25,0.55,vUv.y));
+          col=mix(col,c3,smoothstep(0.55,0.92,vUv.y));
+          /* ⚠️ 2026-12-13 08:50：亮度 0.5 → 0.85，原来被云层吃掉看不出来 */
+          gl_FragColor=vec4(col*a*0.85,a*0.7);
+        }`,
+      transparent:true,depthWrite:false,fog:false,side:THREE.BackSide,blending:THREE.AdditiveBlending
+    })
+  );
+  aurora.name='auroraBand';
+  /* ⚠️ 2026-12-13 08:45：圆筒高 44、中心 y=34 → 范围 y=12..56。
+     平视时上沿（56）在屏幕外。降到 y=26（范围 4..48），平视能看到整条极光带。 */
+  aurora.position.y=26;
+  aurora.layers.enable(2);      /* bloom 层：极光要有点辉光 */
+  aurora.renderOrder=0;
+  scene.add(aurora);
+})();
+
 /* 远景林带 */
+/* ⚠️ 2026-12-13 08:20 改造：原来是 icosahedron 球 + 圆柱棍子，
+   剪影下就是一颗颗「黑色棒棒糖」，跟 79 棵带贴图的 ez-tree 树完全不搭。
+
+   改成：分层圆锥叠出来的松树剪影（3 层），深色、flatShading，
+   远处只做背景，不抢主体。 */
 (function backgroundForest(){
   const n=64;
-  const crownGeo=new THREE.IcosahedronGeometry(1,1);
+  /* 三层圆锥从下到上叠：下大上小，像云杉 */
+  const tier1=new THREE.ConeGeometry(1.0,1.4,7);
+  const tier2=new THREE.ConeGeometry(0.78,1.2,7);
+  const tier3=new THREE.ConeGeometry(0.52,1.0,7);
   const crownMat=new THREE.MeshStandardMaterial({color:NIGHT.farTree,roughness:1,flatShading:true});
-  const trunkGeo=new THREE.CylinderGeometry(0.14,0.22,1,5);
-  const trunkMat=new THREE.MeshStandardMaterial({color:0x6d5741,roughness:1});
-  const crowns=new THREE.InstancedMesh(crownGeo,crownMat,n);
+  const trunkGeo=new THREE.CylinderGeometry(0.09,0.14,1,5);
+  const trunkMat=new THREE.MeshStandardMaterial({color:0x3a2f25,roughness:1});
+  const t1=new THREE.InstancedMesh(tier1,crownMat,n);
+  const t2=new THREE.InstancedMesh(tier2,crownMat,n);
+  const t3=new THREE.InstancedMesh(tier3,crownMat,n);
   const trunks=new THREE.InstancedMesh(trunkGeo,trunkMat,n);
   const m=new THREE.Matrix4();
   const q=new THREE.Quaternion();
   const p=new THREE.Vector3();
   const s=new THREE.Vector3();
+  const e=new THREE.Euler();
   for(let i=0;i<n;i++){
     let a,r;
     do{
       a=Math.random()*Math.PI*2;
-      r=30+Math.random()*16;                // 30..46：站在缓坡上（原 36..58 落在水面以下看不见）
+      r=36+Math.random()*16;                // 36..52：站在缓坡上（ISLAND_R0 26→32 同步外移）
     }while(Math.sin(a)*r>-10);
     const x=Math.cos(a)*r,z=Math.sin(a)*r;
-    const gy=groundH(x,z);                  // 跟着地形高度落位
-    const h=1.4+Math.random()*1.8;
-    const wd=0.45+Math.random()*0.55;
-    p.set(x,gy+h,z);
-    s.set(wd,wd*1.15,wd);
-    m.compose(p,q,s);
-    crowns.setMatrixAt(i,m);
-    p.set(x,gy+h*0.3,z);
-    s.set(1,h*0.62,1);
-    m.compose(p,q,s);
-    trunks.setMatrixAt(i,m);
+    const gy=groundH(x,z);
+    const h=1.5+Math.random()*1.9;          /* 树高 */
+    const wd=0.55+Math.random()*0.5;        /* 冠幅 */
+    e.set(0,Math.random()*Math.PI*2,0);
+    q.setFromEuler(e);
+    /* 三层：底、中、顶 */
+    p.set(x,gy+h*0.42,z);s.set(wd,wd*0.95,wd);m.compose(p,q,s);t1.setMatrixAt(i,m);
+    p.set(x,gy+h*0.72,z);s.set(wd*0.85,wd*0.9,wd*0.85);m.compose(p,q,s);t2.setMatrixAt(i,m);
+    p.set(x,gy+h*1.0,z);s.set(wd*0.68,wd*0.85,wd*0.68);m.compose(p,q,s);t3.setMatrixAt(i,m);
+    p.set(x,gy+h*0.14,z);s.set(1,h*0.3,1);m.compose(p,q,s);trunks.setMatrixAt(i,m);
   }
-  crowns.instanceMatrix.needsUpdate=true;
-  trunks.instanceMatrix.needsUpdate=true;
-  crowns.castShadow=false;crowns.receiveShadow=false;
-  trunks.castShadow=false;trunks.receiveShadow=false;
-  scene.add(crowns);scene.add(trunks);
+  [t1,t2,t3,trunks].forEach(function(mesh){
+    mesh.instanceMatrix.needsUpdate=true;
+    mesh.castShadow=false;mesh.receiveShadow=false;
+    scene.add(mesh);
+  });
 })();
 
 /* 少量外围灌木：只放在展区外圈，避开作品树群，不遮挡树 */
@@ -2712,7 +2992,7 @@ scene.add(cloudMesh);
 const WATER_RT=256;                                   /* 帧率掉到 30fps 以下就降到 128 */
 const waterTexLoader=new THREE.TextureLoader();
 const waterMesh=new Water(new THREE.PlaneGeometry(400,400),{
-  color:0x0a2a3a,                                     /* 夜景深蓝绿 */
+  color:0x061820,                                     /* 夜景墨蓝（2026-12-13 shore-pro：原 0x0a2a3a 再压暗一档） */
   scale:4,
   flowDirection:new THREE.Vector2(0.6,0.3),
   flowSpeed:0.03,
@@ -2722,9 +3002,14 @@ const waterMesh=new Water(new THREE.PlaneGeometry(400,400),{
   normalMap0:waterTexLoader.load('vendor/three/examples/textures/water/Water_1_M_Normal.jpg'),
   normalMap1:waterTexLoader.load('vendor/three/examples/textures/water/Water_2_M_Normal.jpg')
 });
-/* ⚠️ Water2 的最终色 = color × mix(折射, 反射)。0x0a2a3a 的线性值只有 (0.003,0.023,0.042)，
-   直接乘出来是纯黑（实测：整片水死黑、看不出波纹）。色相不变、亮度 ×12 → 夜景深蓝绿。 */
-waterMesh.material.uniforms.color.value.multiplyScalar(12);
+/* ⚠️ Water2 的最终色 = color × mix(折射, 反射)。0x061820 的线性值只有 (0.002,0.009,0.014)，
+   直接乘出来是纯黑（实测：整片水死黑、看不出波纹）。色相不变、亮度 ×12 → 夜景墨蓝。
+   ⚠️ 2026-12-13 shore-pro：颜色压暗后，反射（月亮 / 极光）也跟着一起乘了这个更小的数；
+   要让倒影更亮，改这个倍数，不要再改 color 的色相。
+   ⚠️ 2026-12-13 09:10（water-cloud 实测）：×12 时水面在全景里几乎纯黑，
+   波纹只剩 0.6% 像素在动（之前 0x0a2a3a×12 是 7.4%）。
+   改成 ×20：亮度比现在高 67%，倒影（极光/月亮）更明显，波纹回来。 */
+waterMesh.material.uniforms.color.value.multiplyScalar(20);
 /* ⚠️ 必须用 mesh 旋转，不能把旋转烘进几何 —— Reflector 靠 matrixWorld 里的 (0,0,1) 算水面法线 */
 waterMesh.rotation.x=-Math.PI/2;
 waterMesh.position.y=WATER_Y;
@@ -2771,6 +3056,114 @@ waterMesh.renderOrder=-1;
 }
 scene.add(waterMesh);
 
+/* ══════════════════════════════════════════════════════════════
+   浪花泡沫带（2026-12-13 shore-pro）
+   ══════════════════════════════════════════════════════════════
+   做法参考 Qiuner/island-sea 的贴岸浅滩泡沫：按「离岸距离」画一圈白色泡沫带，随时间往岸上推。
+   这里单独加一块半透明环面，不碰 Water2 自己的 ShaderMaterial（它的 uniforms 动不得）。
+
+   ⚠️ 岸线不是正圆：groundH 在 r 32..60 平滑降到 -3，水面 y=-1.2 切在 r≈43.3（没有噪声时）。
+      所以泡沫不能写死半径 —— 环面内圈故意做小（r=36），泡沫「贴岸」那半边靠 depthTest
+      让地形自己把泡沫挡住：环面在水面上 0.06，岛面高过它的地方自然把它盖掉。
+      代价是泡沫只会出现在岸线外侧（r>43.3）—— 这正是要的。
+   ⚠️ 泡沫是纯白 × 夜景：直接输出 0.86/0.93/1.0 会过曝成一块白斑。加了 tonemapping /
+      colorspace，亮度压到 moonlight 级别（0.55 灰）。
+   ⚠️ 不进 bloom 层：bloom 通道给不在该层的网格换不透明黑材质，泡沫在那边会变成黑环。
+   ⚠️ 倒影里不留它（名字不匹配水面 onBeforeRender 的 KEEP，折射预渲染时会被藏掉）。
+   ⚠️ renderOrder=2：水面是 -1（透明队列最先画），泡沫要在它之后。 */
+(function shoreFoam(){
+  const foam=new THREE.Mesh(
+    new THREE.RingGeometry(36,52,128,10),
+    new THREE.ShaderMaterial({
+      name:'ShoreFoam',
+      uniforms:{uTime:cloudU.uCloudTime,uShoreR:{value:43.3}},
+      vertexShader:`varying vec3 vW;
+        void main(){ vec4 wp=modelMatrix*vec4(position,1.0); vW=wp.xyz; gl_Position=projectionMatrix*viewMatrix*wp; }`,
+      fragmentShader:`uniform float uTime; uniform float uShoreR;
+        varying vec3 vW;
+        float fHash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+        float fNoise(vec2 p){
+          vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
+          float a=fHash(i), b=fHash(i+vec2(1.0,0.0)), c=fHash(i+vec2(0.0,1.0)), d=fHash(i+vec2(1.0,1.0));
+          return mix(mix(a,b,f.x), mix(c,d,f.x), f.y);
+        }
+        void main(){
+          float r=length(vW.xz);
+          /* 岸线往外 6 个单位内画泡沫，越靠近岸越浓 */
+          float d=r-uShoreR;
+          float band=smoothstep(6.0,0.0,d)*smoothstep(-2.0,0.4,d);
+          /* 泡沫纹理：两层噪声，随时间往岸上推 */
+          float n=fNoise(vW.xz*0.9+vec2(0.0,-uTime*0.35))*0.6
+                 +fNoise(vW.xz*2.3+vec2(uTime*0.2,-uTime*0.6))*0.4;
+          /* 浪头：一条亮带周期性往岸上推（d 越小越靠岸，所以 +uTime 让波峰往岛内走） */
+          float wave=fract(d*0.35+uTime*0.22);
+          float crest=smoothstep(0.0,0.12,wave)*smoothstep(0.35,0.12,wave);
+          float a=band*(smoothstep(0.25,0.75,n)*0.55+crest*0.6);
+          if(a<0.004)discard;
+          gl_FragColor=vec4(vec3(0.50,0.57,0.64),clamp(a,0.0,0.8));
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`,
+      transparent:true,depthWrite:false,fog:false
+    })
+  );
+  foam.rotation.x=-Math.PI/2;
+  foam.position.y=WATER_Y+0.06;      /* 略高于水面 -1.2 */
+  foam.renderOrder=2;
+  foam.name='shoreFoam';
+  scene.add(foam);
+})();
+
+/* ══════════════════════════════════════════════════════════════
+   岸边礁石（2026-12-13 shore-pro）：14 块深色低多边形礁石，打破岸线的平整
+   ══════════════════════════════════════════════════════════════
+   ⚠️ 位置用固定种子的伪随机（不是 Math.random）：每次刷新礁石都在同一处，
+      构图稳定、截图可复现。
+   ⚠️ 礁石落在岸线两侧 r 39..46。地面在 r≈43.3 降到水面(-1.2)以下，再往外就是水下 ——
+      放在水下的那些用 max(地面高度, 水面 - 半个石高) 托起来，保证每块都露出水面。
+   ⚠️ 礁石不进拾取列表（不设 userData.workId），点了不会打开树。
+   ⚠️ 倒影里不留它（名字不匹配水面 onBeforeRender 的 KEEP）；主光阴影相机只覆盖 ±16，
+      礁石在 r≥33，本来就在阴影范围外，castShadow 只是留个开关、不花钱。 */
+(function shoreRocks(){
+  const n=14;
+  let seed=20261213;
+  const rnd=function(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+  const geo=new THREE.IcosahedronGeometry(1,0);
+  const mat=new THREE.MeshStandardMaterial({color:0x2a3238,roughness:0.95,flatShading:true});
+  const inst=new THREE.InstancedMesh(geo,mat,n);
+  const m=new THREE.Matrix4(),q=new THREE.Quaternion(),p=new THREE.Vector3(),s=new THREE.Vector3(),e=new THREE.Euler();
+  const placed=[];
+  for(let i=0;i<n;i++){
+    let x=0,z=0,gy=0;
+    /* 两块礁石之间至少隔 2.4，免得互相穿插 */
+    for(let tries=0;tries<24;tries++){
+      const a=rnd()*Math.PI*2;
+      const r=39+rnd()*7;                 /* 岸线 r≈43.3，礁石散在两侧 */
+      x=Math.cos(a)*r;z=Math.sin(a)*r;gy=groundH(x,z);
+      let ok=true;
+      for(let k=0;k<placed.length;k++){
+        const dx=x-placed[k][0],dz=z-placed[k][1];
+        if(dx*dx+dz*dz<2.4*2.4){ok=false;break}
+      }
+      if(ok)break;
+    }
+    placed.push([x,z]);
+    const wd=0.6+rnd()*1.0;
+    const sy=wd*(0.5+rnd()*0.4);
+    /* 水下的托到「水面 - 0.25 个石高」，石顶至少露出水面 0.75 个石高 */
+    p.set(x,Math.max(gy+wd*0.2,WATER_Y-sy*0.25),z);
+    e.set(rnd()*0.6,rnd()*6.28,rnd()*0.6);
+    q.setFromEuler(e);
+    s.set(wd*(0.8+rnd()*0.5),sy,wd*(0.8+rnd()*0.5));
+    m.compose(p,q,s);
+    inst.setMatrixAt(i,m);
+  }
+  inst.instanceMatrix.needsUpdate=true;
+  inst.castShadow=true;inst.receiveShadow=true;
+  inst.name='shoreRocks';
+  scene.add(inst);
+})();
+
 /* ── 石头：30~40 块低多边形石头，撒在展区里树与树之间的空地上 ──
    位置用 petalSlot(i) 推出来（和树同一套布局函数，但只读不改），
    离最近一棵树 > 1.2，且离其他石头 > 0.9 —— 树牌不会被埋。
@@ -2780,24 +3173,24 @@ let ROCK_PLATES=null;
 
 (function rocks(){
   /* ══════════════════════════════════════════════════════════════
-     石头（2026-12-13 07:40）：机构铭牌石
-     16 个机构，每个机构一块大石头，石面刻机构名，放在它那些树之间。
-     其余 20 块小石头做点缀，不刻字。
-
-     ⚠️ 机构名从 forest_works_79.json 的 payload.institution 读（79/79 有）。
-     ⚠️ 石头不进拾取列表（没有 userData.workId），点了不会打开树。
+     16 家机构「刻字巨石碑 + 暖色地灯」（2026-12-13 09:40）
+     来源：docs/颁奖礼方案-1213.md 第一节第 1 条。
+     替换原来的小灰石 + depthTest:false 浮空黑框：
+       - 1.5–1.9m 立式风化巨石碑（wd 1.05 / hy 1.25）
+       - 陪衬底座岩
+       - 碑脚暖色地灯（MeshBasicMaterial，不加 Light）
+       - 暖金阴刻铭文 + 「公益共建机构 · N 支共创队伍」
+     ⚠️ 机构名从内联的 WORKS79[i].institution 读（79/79 有，16 个不同机构）。
+     ⚠️ 石头/碑/灯都不参与拾取（不设 userData.workId）。
      ══════════════════════════════════════════════════════════════ */
   const N=36;
   const treePts=[];
-  /* 机构 → 它的树的位置（按 WORKS 的顺序，petalSlot(i) 跟 applyRanking 同一套） */
   const instTrees={};
   for(let i=0;i<79;i++){
     const s=petalSlot(i);
     treePts.push([s.wx,s.wz]);
     /* 树牌也占位 */
     treePts.push([s.wx+(Math.cos(s.angle)>=0?0.86:-0.86),s.wz+0.36]);
-    /* ⚠️ 机构名从内联的 WORKS79[i].institution 读（79/79 有，16 个不同机构）。
-       不要读 w.institution / w.payload.institution —— applyPayload 的字段白名单里没有它。 */
     const inst=(typeof WORKS79!=='undefined'&&WORKS79[i]&&WORKS79[i].institution)||'';
     if(inst)(instTrees[inst]=instTrees[inst]||[]).push([s.wx,s.wz]);
   }
@@ -2810,129 +3203,100 @@ let ROCK_PLATES=null;
   };
   const placed=[];
   const geo=new THREE.IcosahedronGeometry(1,0);
-  const m=new THREE.Matrix4();
-  const q=new THREE.Quaternion();
-  const e=new THREE.Euler();
-  const p=new THREE.Vector3();
-  const s=new THREE.Vector3();
-  const inst=new THREE.InstancedMesh(geo,new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.95,metalness:0,flatShading:true}),N);
+  const m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),p=new THREE.Vector3(),s=new THREE.Vector3();
+  const inst=new THREE.InstancedMesh(geo,new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.92,metalness:0.04,flatShading:true}),N+20);
   const col=new THREE.Color();
-  let n=0,guard=0;
 
-  /* ── 前 16 块：机构铭牌石（放在该机构那几棵树的质心，避开树）── */
+  const lanternGeo=new THREE.SphereGeometry(0.11,10,8);
+  const lanternMat=new THREE.MeshBasicMaterial({color:0xffca6b,toneMapped:false});
+  const lanternGroup=new THREE.Group();
+
+  let n=0,guard=0;
   const instNames=Object.keys(instTrees);
   const plateGroup=new THREE.Group();
+
   for(let k=0;k<instNames.length&&n<N;k++){
-    const name=instNames[k];
-    const pts=instTrees[name];
+    const name=instNames[k],pts=instTrees[name];
     if(!pts||!pts.length)continue;
-    /* 质心 */
+    /* 该机构那几棵树的质心 */
     let cx=0,cz=0;
     pts.forEach(function(t){cx+=t[0];cz+=t[1]});
     cx/=pts.length;cz/=pts.length;
-    /* 质心可能被树占着：往旁边找空位，最多试 24 个方向 */
+    /* 质心可能被树占着：往旁边找空位 */
     let bx=cx,bz=cz,found=false;
     for(let a=0;a<24&&!found;a++){
-      const ang=(a/24)*Math.PI*2;
-      const rr=0.6+Math.floor(a/8)*0.7;
+      const ang=(a/24)*Math.PI*2,rr=0.8+Math.floor(a/8)*0.75;
       const tx=cx+Math.cos(ang)*rr,tz=cz+Math.sin(ang)*rr;
-      if(Math.hypot(tx,tz)<3.2)continue;              /* 离中心水杉远点 */
-      if(farFromTrees(tx,tz,1.25)){
+      if(Math.hypot(tx,tz)<5.4)continue;                 /* 离中心广场远点 */
+      if(farFromTrees(tx,tz,1.35)){
         let ok=true;
         for(let i=0;i<placed.length;i++){
           const dx=tx-placed[i][0],dz=tz-placed[i][1];
-          if(dx*dx+dz*dz<1.6*1.6){ok=false;break}
+          if(dx*dx+dz*dz<1.9*1.9){ok=false;break}
         }
         if(ok){bx=tx;bz=tz;found=true}
       }
     }
     if(!found)continue;
     placed.push([bx,bz]);
-    /* 铭牌石：扁一点、宽一点，正面朝 +z（镜头方向） */
-    const wd=0.95,hy=0.5;
-    p.set(bx,hy*0.42,bz);
-    e.set((Math.random()-0.5)*0.12,(Math.random()-0.5)*0.5,(Math.random()-0.5)*0.12);
-    q.setFromEuler(e);
-    s.set(wd,hy,wd*0.6);
-    m.compose(p,q,s);
-    inst.setMatrixAt(n,m);
-    col.setHex(0x6a7888).multiplyScalar(0.9+Math.random()*0.3);
-    inst.setColorAt(n,col);
-    n++;
 
-    /* 刻字：一块贴地的扁平面片，写机构名。
-       ⚠️ 2026-12-13 07:48：第一版放在石头 +z 方向 0.42，被石头挡住一半。
-       改成放在石头「上方」—— 斜靠石头上沿，镜头从斜上方看不会被挡。 */
-    const cv=document.createElement('canvas');cv.width=512;cv.height=160;
+    /* 主立式风化巨石碑 */
+    const wd=1.05,hy=1.25;
+    p.set(bx,hy*0.48,bz);
+    e.set((Math.random()-0.5)*0.08,(Math.random()-0.5)*0.22,(Math.random()-0.5)*0.08);
+    q.setFromEuler(e);s.set(wd,hy,wd*0.58);m.compose(p,q,s);
+    inst.setMatrixAt(n,m);col.setHex(0x495b63).multiplyScalar(0.9+Math.random()*0.18);inst.setColorAt(n,col);n++;
+
+    /* 底座陪衬小岩 */
+    p.set(bx-0.78,0.22,bz+0.18);e.set(0.2,0.7,0.1);q.setFromEuler(e);s.set(0.42,0.34,0.38);m.compose(p,q,s);
+    inst.setMatrixAt(n,m);col.setHex(0x3f4f57);inst.setColorAt(n,col);n++;
+
+    /* 碑脚暖色地灯 */
+    const lMesh=new THREE.Mesh(lanternGeo,lanternMat);
+    lMesh.position.set(bx+0.68,0.14,bz+0.42);
+    lanternGroup.add(lMesh);
+
+    /* 石纹底色 + 暖金阴刻铭文 */
+    const cv=document.createElement('canvas');cv.width=512;cv.height=200;
     const g=cv.getContext('2d');
-    g.clearRect(0,0,512,160);
-    /* 半透明深色底，保证字在任何光照下都读得清 */
-    g.fillStyle='rgba(16,28,40,0.72)';
-    const rr=26,W=512,H=160;
-    g.beginPath();
-    g.moveTo(rr,0);g.lineTo(W-rr,0);g.quadraticCurveTo(W,0,W,rr);
-    g.lineTo(W,H-rr);g.quadraticCurveTo(W,H,W-rr,H);
-    g.lineTo(rr,H);g.quadraticCurveTo(0,H,0,H-rr);
-    g.lineTo(0,rr);g.quadraticCurveTo(0,0,rr,0);
-    g.closePath();g.fill();
-    /* 字：自适应字号，最长机构名 9 字 */
-    let fs=68;
-    g.font='600 '+fs+'px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
-    while(g.measureText(name).width>W-56&&fs>28){fs-=4;g.font='600 '+fs+'px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif'}
+    g.fillStyle='#2a373d';g.fillRect(0,0,512,200);
+    for(let d=0;d<240;d++){
+      g.fillStyle=Math.random()>0.5?'rgba(255,255,255,0.04)':'rgba(0,0,0,0.08)';
+      g.fillRect(Math.random()*512,Math.random()*200,2+Math.random()*5,2+Math.random()*4);
+    }
+    g.strokeStyle='rgba(231,184,90,0.55)';g.lineWidth=4;g.strokeRect(14,14,484,172);
+    let fs=52;
+    g.font='700 '+fs+'px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+    while(g.measureText(name).width>440&&fs>26){fs-=3;g.font='700 '+fs+'px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif'}
     g.textAlign='center';g.textBaseline='middle';
-    g.fillStyle='rgba(240,248,255,0.98)';
-    g.fillText(name,W/2,H/2+2);
-    const tex=new THREE.CanvasTexture(cv);
-    tex.colorSpace=THREE.SRGBColorSpace;
-    tex.anisotropy=4;
-    const plate=new THREE.Mesh(
-      new THREE.PlaneGeometry(1.9,0.59),
-      new THREE.MeshBasicMaterial({map:tex,toneMapped:false,transparent:true,depthWrite:false,depthTest:false})
-    );
-    /* 立在石头上方（y=0.78），略微仰起对着镜头。
-       depthTest:false 保证字永远在石头前面，不会被挡。 */
-    plate.position.set(bx,0.78,bz+0.1);
-    plate.rotation.x=-0.35;
-    plate.renderOrder=6;
+    g.fillStyle='rgba(10,16,18,0.75)';g.fillText(name,256,88);
+    g.fillStyle='#f6e7c1';g.fillText(name,256,85);
+    g.font='600 24px -apple-system,"PingFang SC",sans-serif';g.fillStyle='#e7b85a';
+    g.fillText('公益共建机构 · '+pts.length+' 支共创队伍',256,144);
+
+    const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
+    const plate=new THREE.Mesh(new THREE.PlaneGeometry(1.72,0.67),new THREE.MeshBasicMaterial({map:tex,toneMapped:false}));
+    plate.position.set(bx,1.06,bz+0.54);plate.rotation.x=-0.18;
     plateGroup.add(plate);
   }
 
-  /* ── 剩余：小石头点缀，不刻字 ── */
-  while(n<N&&guard++<4000){
-    const r=5+Math.random()*19;
-    const a=Math.random()*Math.PI*2;
-    const x=Math.cos(a)*r,z=Math.sin(a)*r*0.92;
+  /* 剩余：小石头点缀，不刻字 */
+  while(n<N+16&&guard++<4000){
+    const r=6+Math.random()*24,a=Math.random()*Math.PI*2,x=Math.cos(a)*r,z=Math.sin(a)*r*0.92;
     if(!farFromTrees(x,z,1.2))continue;
     let ok=true;
-    for(let i=0;i<placed.length;i++){
-      const dx=x-placed[i][0],dz=z-placed[i][1];
-      if(dx*dx+dz*dz<1.1*1.1){ok=false;break}
-    }
+    for(let i=0;i<placed.length;i++){const dx=x-placed[i][0],dz=z-placed[i][1];if(dx*dx+dz*dz<1.2*1.2){ok=false;break}}
     if(!ok)continue;
     placed.push([x,z]);
-    const big=Math.random()<0.22;
-    const wd=big?0.5+Math.random()*0.32:0.2+Math.random()*0.26;
-    const hy=wd*(0.5+Math.random()*0.3);
-    p.set(x,hy*0.42,z);
-    e.set((Math.random()-0.5)*0.5,(Math.random()-0.5)*0.7,(Math.random()-0.5)*0.5);
-    q.setFromEuler(e);
-    s.set(wd*(0.85+Math.random()*0.4),hy,wd*(0.85+Math.random()*0.4));
-    m.compose(p,q,s);
-    inst.setMatrixAt(n,m);
-    const lum=0.72+Math.random()*0.5;
-    col.setHex(0x5a6875);
-    col.multiplyScalar(lum);
-    inst.setColorAt(n,col);
-    n++;
+    const wd=0.22+Math.random()*0.32,hy=wd*(0.5+Math.random()*0.3);
+    p.set(x,hy*0.4,z);e.set((Math.random()-0.5)*0.5,(Math.random()-0.5)*0.7,(Math.random()-0.5)*0.5);q.setFromEuler(e);
+    s.set(wd*(0.85+Math.random()*0.4),hy,wd*(0.85+Math.random()*0.4));m.compose(p,q,s);
+    inst.setMatrixAt(n,m);col.setHex(0x4b5c66).multiplyScalar(0.75+Math.random()*0.4);inst.setColorAt(n,col);n++;
   }
-  inst.count=n;
-  inst.instanceMatrix.needsUpdate=true;
+  inst.count=n;inst.instanceMatrix.needsUpdate=true;
   if(inst.instanceColor)inst.instanceColor.needsUpdate=true;
-  inst.castShadow=true;
-  inst.receiveShadow=true;
-  inst.computeBoundingSphere();
-  scene.add(inst);
-  scene.add(plateGroup);
+  inst.castShadow=true;inst.receiveShadow=true;inst.computeBoundingSphere();
+  scene.add(inst);scene.add(plateGroup);scene.add(lanternGroup);
   ROCK_PLATES=plateGroup;
 })();
 
@@ -2946,6 +3310,117 @@ let ROCK_PLATES=null;
    ⚠️ CPU 更新位置（900 个粒子每帧算一次），中低端机也能跑。
    ⚠️ 雪一直在动 → tick() 里只要 SNOW.on 就强制重绘（见 tick 的注释）。
    ══════════════════════════════════════════════════════════════ */
+(function islandPlazaAndDock(){
+  /* ══════════════════════════════════════════════════════════════
+     今晚 P0 升级：中心水杉广场 + 南侧登岛木栈道 + 踏脚石路径 + 岸线灌木
+     ══════════════════════════════════════════════════════════════ */
+  const g=new THREE.Group();
+
+  /* 1. 中心水杉广场 (0,0) 两层同心石板圆台 */
+  const outerRing=new THREE.Mesh(
+    new THREE.CylinderGeometry(4.6,4.9,0.08,36),
+    new THREE.MeshStandardMaterial({color:0x303e3b,roughness:0.9,metalness:0.05})
+  );
+  outerRing.position.y=0.04;
+  outerRing.receiveShadow=true;
+  g.add(outerRing);
+
+  const innerRing=new THREE.Mesh(
+    new THREE.CylinderGeometry(3.1,3.25,0.07,32),
+    new THREE.MeshStandardMaterial({color:0x4a5751,roughness:0.86,metalness:0.04})
+  );
+  innerRing.position.y=0.10;
+  innerRing.receiveShadow=true;
+  g.add(innerRing);
+
+  /* 广场边缘 10 盏暖色地灯柱 */
+  const postGeo=new THREE.CylinderGeometry(0.045,0.06,0.34,8);
+  const postMat=new THREE.MeshStandardMaterial({color:0x232d2b,roughness:0.8});
+  const bulbGeo=new THREE.SphereGeometry(0.08,10,8);
+  const bulbMat=new THREE.MeshBasicMaterial({color:0xffcf70,toneMapped:false});
+  for(let i=0;i<10;i++){
+    const a=(i/10)*Math.PI*2;
+    const lx=Math.cos(a)*4.25,lz=Math.sin(a)*4.25;
+    const pm=new THREE.Mesh(postGeo,postMat);pm.position.set(lx,0.21,lz);g.add(pm);
+    const bm=new THREE.Mesh(bulbGeo,bulbMat);bm.position.set(lx,0.40,lz);g.add(bm);
+  }
+
+  /* 2. 南侧登岛木栈道小码头 (z = +31 ~ +39)，进 Water2 倒影
+     ⚠️ 2026-12-13 岛扩大：岛面平整半径 26 → 32、岸线 37.3 → 43.3，栈桥整体外移 5.4。 */
+  const dockGroup=new THREE.Group();
+  const woodMat=new THREE.MeshStandardMaterial({color:0x6d4c35,roughness:0.88});
+  const pileMat=new THREE.MeshStandardMaterial({color:0x4a3222,roughness:0.92});
+  for(let i=0;i<11;i++){
+    const plank=new THREE.Mesh(new THREE.BoxGeometry(2.6,0.09,0.58),woodMat);
+    plank.position.set(0,-0.15,31+i*0.72);
+    plank.userData.waterKeep=true;
+    plank.castShadow=true;plank.receiveShadow=true;
+    dockGroup.add(plank);
+  }
+  const pileGeo=new THREE.CylinderGeometry(0.11,0.13,1.8,8);
+  [[-1.15,31.8],[1.15,31.8],[-1.15,35.0],[1.15,35.0],[-1.15,38.2],[1.15,38.2]].forEach(function(pt){
+    const pile=new THREE.Mesh(pileGeo,pileMat);
+    pile.position.set(pt[0],-0.65,pt[1]);
+    pile.userData.waterKeep=true;
+    dockGroup.add(pile);
+  });
+  /* 码头前端两盏迎宾灯笼 */
+  [-1.15,1.15].forEach(function(px){
+    const post=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.08,1.35,8),pileMat);
+    post.position.set(px,0.55,38.2);post.userData.waterKeep=true;dockGroup.add(post);
+    const lnt=new THREE.Mesh(new THREE.SphereGeometry(0.16,12,10),bulbMat);
+    lnt.position.set(px,1.25,38.2);lnt.userData.waterKeep=true;dockGroup.add(lnt);
+  });
+  g.add(dockGroup);
+
+  /* 3. 码头 → 中心广场 踏脚石小径（⚠️ 2026-12-13 岛扩大：16 块 → 22 块，从 z=5.4 铺到栈桥 z=31） */
+  const stepGeo=new THREE.CylinderGeometry(0.46,0.52,0.06,7);
+  const stepMat=new THREE.MeshStandardMaterial({color:0x6c7a77,roughness:0.92,flatShading:true});
+  const STEPS=22;
+  const stepInst=new THREE.InstancedMesh(stepGeo,stepMat,STEPS);
+  const sm=new THREE.Matrix4(),sq=new THREE.Quaternion(),se=new THREE.Euler(),sp=new THREE.Vector3(),ss=new THREE.Vector3();
+  for(let i=0;i<STEPS;i++){
+    const z=5.4+i*1.25;
+    const x=Math.sin(i*0.65)*0.55;
+    sp.set(x,0.03,z);
+    se.set(0,i*0.9,0);sq.setFromEuler(se);
+    ss.set(0.85+Math.sin(i)*0.2,1,0.75+Math.cos(i)*0.15);
+    sm.compose(sp,sq,ss);
+    stepInst.setMatrixAt(i,sm);
+  }
+  stepInst.receiveShadow=true;
+  g.add(stepInst);
+
+  /* 4. 岸线与广场边缘低多边形苔藓灌木 (96 簇)
+     ⚠️ 2026-12-13 岛扩大：岸线灌木半径 23.2 → 28.5；南侧小径的留空范围跟着栈桥外移。 */
+  const bushGeo=new THREE.DodecahedronGeometry(0.36,0);
+  const bushMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.9,flatShading:true});
+  const bushInst=new THREE.InstancedMesh(bushGeo,bushMat,96);
+  const bCol=new THREE.Color();
+  const greens=[0x2e5c3e,0x3a6f49,0x254b33];
+  for(let i=0;i<96;i++){
+    const onShore=i<72;
+    const r=onShore?(28.5+Math.random()*3.0):(4.8+Math.random()*1.1);
+    const a=Math.random()*Math.PI*2;
+    const bx=Math.cos(a)*r,bz=Math.sin(a)*r;
+    if(Math.abs(bx)<2.0&&bz>4&&bz<34)continue; /* 留出南侧小径 */
+    sp.set(bx,0.16,bz);
+    se.set(Math.random()*0.4,Math.random()*3.14,Math.random()*0.4);sq.setFromEuler(se);
+    const sc=0.65+Math.random()*0.75;
+    ss.set(sc*1.15,sc*0.75,sc);
+    sm.compose(sp,sq,ss);
+    bushInst.setMatrixAt(i,sm);
+    bCol.setHex(greens[i%greens.length]).multiplyScalar(0.85+Math.random()*0.3);
+    bushInst.setColorAt(i,bCol);
+  }
+  bushInst.instanceMatrix.needsUpdate=true;
+  if(bushInst.instanceColor)bushInst.instanceColor.needsUpdate=true;
+  bushInst.castShadow=true;bushInst.receiveShadow=true;
+  g.add(bushInst);
+
+  scene.add(g);
+})();
+
 const SNOW=(function(){
   const COUNT=900;
   const BOUNDS={yMin:-2,yMax:26,xRange:60,zRange:60};
@@ -3034,7 +3509,9 @@ const flies=new THREE.Points(flyGeo,new THREE.PointsMaterial({
 scene.add(flies);
 
 /* ---------------- 树：种子 / 幼苗 / GLB ---------------- */
-const moundMat=new THREE.MeshStandardMaterial({color:0x7b5a3b,roughness:1});
+/* ⚠️ 2026-12-13 08:25：土堆从亮棕 #7b5a3b 改成深色，跟夜景地面融合。
+   原来 79 个亮棕色圆饼在深绿地面上像棋子。 */
+const moundMat=new THREE.MeshStandardMaterial({color:0x2a2219,roughness:1});
 const seedMat=new THREE.MeshStandardMaterial({color:0x4a3120,roughness:.85});
 const stemMat=new THREE.MeshStandardMaterial({color:0x5c8f4e,roughness:.9});
 const sproutLeafMat=new THREE.MeshStandardMaterial({color:0x74b268,roughness:.8,side:THREE.DoubleSide});
@@ -3133,17 +3610,58 @@ function buildMetasequoia(){
   return g;
 }
 let centerTree=null, centerSign=null;
+/* 中心树的光环（模块严格模式下必须先声明） */
+let centerRing=null;
+
+/* 中心树（北京 ABF 青年社区的代表树）
+   ⚠️ 2026-12-13 08:30：原来用 buildMetasequoia()（纯色圆柱+圆锥的程序化水杉），
+   跟 79 棵带贴图的 ez-tree 树风格完全不搭。改成用 ez-tree 的 center.glb。
+   模型没到之前先不建（centerTree 留 null），到了由 onProtoReady 补建。 */
 function createCenterTree(){
   if(centerTree)return;
-  centerTree=buildMetasequoia();
-  centerTree.position.set(0,0,0);
-  /* 水杉约为普通作品树的两倍高（约 5.3 vs 2.7），明显但不至于挡住身后一圈 */
-  centerTree.scale.setScalar(0.72);
-  scene.add(centerTree);
-  // 中心水杉代表北京 ABF 青年社区
-  const fake={id:CENTER_ID,name:'北京 ABF 青年社区',group:'ABF',award:'中心树 · 水杉',isMine:false,wx:0,wz:0,signOffX:1.5};
+  const fake={id:CENTER_ID,name:'北京 ABF 青年社区',group:'ABF',award:'中心树',isMine:false,wx:0,wz:0,signOffX:1.5};
   makeSign(fake);
   centerSign=fake.sign;
+  if(PROTO.center){
+    mountCenterTree();
+  }
+  /* 模型还没到：等 onProtoReady('center') */
+}
+function mountCenterTree(){
+  if(centerTree||!PROTO.center)return;
+  centerTree=PROTO.center.clone(true);
+  centerTree.position.set(0,0,0);
+  /* 普通作品树缩到 4.2 高；中心树放大约 1.75 倍 → 7.35 高，明显但不挡身后一圈 */
+  centerTree.scale.setScalar(1.75);
+  centerTree.traverse(function(o){
+    if(!o.isMesh)return;
+    o.userData.workId=CENTER_ID;
+    /* ⚠️ 2026-12-13 08:35：中心树代表 ABF 社区，要一眼认出来。
+       叶片加暖色自发光（夜里像灯塔），比普通树亮一档。
+       ⚠️ 不能太亮：emissiveIntensity 超过 1 会过曝成一片白。 */
+    const mats=Array.isArray(o.material)?o.material:[o.material];
+    mats.forEach(function(m){
+      if(!m||!m.map||!m.emissive)return;
+      m=m.clone();
+      m.emissive=new THREE.Color(0xffc878);
+      m.emissiveMap=m.map;
+      m.emissiveIntensity=0.55;
+      if(Array.isArray(o.material)){o.material[o.material.indexOf(m)]=m}
+      else{o.material=m}
+    });
+  });
+  scene.add(centerTree);
+  /* 树下光环：贴地一圈暖光，缓慢旋转 + 呼吸 */
+  if(!centerRing){
+    centerRing=new THREE.Mesh(
+      new THREE.RingGeometry(2.6,3.0,64),
+      new THREE.MeshBasicMaterial({color:0xffd98a,transparent:true,opacity:0.5,side:THREE.DoubleSide,depthWrite:false,toneMapped:false,blending:THREE.AdditiveBlending})
+    );
+    centerRing.rotation.x=-Math.PI/2;
+    centerRing.position.y=0.06;
+    centerRing.renderOrder=4;
+    scene.add(centerRing);
+  }
 }
 let proto=null;
 let curT=null;
@@ -3175,14 +3693,20 @@ const bloomLayer=new THREE.Layers();bloomLayer.set(BLOOM_LAYER);
    未认领的灯用「暗」材质，颜色分量 < 0.85，不触发 bloom。 */
 /* ⚠️ 2026-12-13 07:30 调暗：原来 4.2 的 HDR 太亮，12 个灯绕牌子一圈把字都糊了。
    阈值 0.85，所以分量要 > 1 才发光；1.6~2.0 够「看得出是灯」又不糊字。 */
+/* ⚠️ 2026-12-13（sign-pro）灯串颜色跟树牌协调：去掉红和绿（绿在夜景里显脏，
+   红跟暖金边框抢色），5 个全是暖黄系 —— 暖黄 / 亮暖白 / 琥珀 / 暖黄 / 浅金。
+   只改颜色：数量还是 5 个材质，BULB_POS（灯的位置）和每块牌子 8 个灯都没动。 */
 const BULB_HDR=[
   new THREE.Color(1.9,1.45,0.62),   /* 暖黄 */
   new THREE.Color(2.1,1.7,0.95),    /* 亮暖白 */
-  new THREE.Color(1.8,0.7,0.55),    /* 红 */
+  new THREE.Color(1.9,1.2,0.55),    /* 琥珀 */
   new THREE.Color(1.9,1.45,0.62),   /* 暖黄 */
-  new THREE.Color(0.75,1.8,1.05)    /* 绿 */
+  new THREE.Color(2.0,1.55,0.8)     /* 浅金 */
 ];
-const BULB_DIM=new THREE.Color(0.32,0.27,0.18);   /* 未认领：暗，不发光 */
+/* ⚠️ 2026-12-13 09:27：原来 (0.32,0.27,0.18) 太暗，8 个暗点围一圈像黑框上的灰点。
+   提到 0.62 左右 —— 仍然低于 bloom 阈值 0.85（不发光），但看得出是灯珠。
+   认领后换成 BULB_HDR（1.9+）会真的发光，对比仍然明显。 */
+const BULB_DIM=new THREE.Color(0.62,0.5,0.3);   /* 未认领：微亮，不触发 bloom */
 
 const signBulbGeo=new THREE.SphereGeometry(0.05,10,8);
 /* 已认领的灯：HDR 亮度 + 进 bloom 层 */
@@ -3245,6 +3769,18 @@ function drawFitAt(g,text,x,y,size){
     s-=1;
   }
   g.fillText(text,x,y);
+}
+/* 圆角矩形路径：ctx.roundRect 在 Chrome 99+/Safari 16+/Firefox 112+ 才有，
+   不支持就手动画（moveTo + arcTo）。只加路径，不 fill/stroke。 */
+function roundRectPath(g,x,y,w,h,r){
+  g.beginPath();
+  if(typeof g.roundRect==='function'){g.roundRect(x,y,w,h,r);return}
+  g.moveTo(x+r,y);
+  g.arcTo(x+w,y,x+w,y+h,r);
+  g.arcTo(x+w,y+h,x,y+h,r);
+  g.arcTo(x,y+h,x,y,r);
+  g.arcTo(x,y,x+w,y,r);
+  g.closePath();
 }
 
 /* ---------- 牌面三档排版（文档 UC86dYQNwoF30XxvixCcdxQEn2c 第 5 节）----------
@@ -3319,9 +3855,38 @@ function makeSignTexture(w){
   c.width=SIGN_W*SIGN_TEX_SCALE;c.height=SIGN_H*SIGN_TEX_SCALE;
   const g=c.getContext('2d');
   g.scale(SIGN_TEX_SCALE,SIGN_TEX_SCALE);
-  g.fillStyle='#fbfdf6';g.fillRect(0,0,SIGN_W,SIGN_H);
-  /* 边框固定绿色，不随认领变金 —— 牌面不随认领变化 */
-  g.strokeStyle=w.isMine?'#d9b25e':'#cfe0c4';g.lineWidth=7;g.strokeRect(4,4,SIGN_W-8,SIGN_H-8);
+  /* ⚠️ 2026-12-13（sign-pro）白底 → 深墨绿底：79 个白矩形在夜景里太刺眼。
+     深底 + 暖白字更护眼；拉近后牌面 103px 宽文字照样清楚（对比度更高）。
+
+     牌面 = 深墨绿圆角牌 + 暖金金属包边：
+       · 底色从左到右细微渐变 #1a2e24 → #14231c（不是纯平）
+       · 顶部 2px 亮暖金细线（金属包边的高光）
+       · 四个角小圆角（roundRect，不支持时手动画）
+       · 圆角外面那一点点用更深的墨绿垫底 —— 牌面材质不透明，
+         不垫底的话圆角外会是透明黑（贴图 alpha 被忽略） */
+  const SIGN_BODY_R=14;
+  /* ⚠️ 2026-12-13 09:25 提亮：原来 #1a2e24→#14231c 太暗，
+     跟夜景地面融成一片，看不出是牌子（用户：「树牌是黑的，看不见都」）。
+     改成暖木色：比地面亮两档，在深绿地面上能一眼看出是一块牌子。 */
+  g.fillStyle='#3a2c1c';g.fillRect(0,0,SIGN_W,SIGN_H);
+  const bodyGrad=g.createLinearGradient(0,0,SIGN_W,0);
+  bodyGrad.addColorStop(0,'#5c4a34');
+  bodyGrad.addColorStop(1,'#4a3b28');
+  g.fillStyle=bodyGrad;
+  roundRectPath(g,0,0,SIGN_W,SIGN_H,SIGN_BODY_R);
+  g.fill();
+  /* 顶部 2px 暖金细线（金属包边的高光）：裁在圆角牌面内，四角不留头。
+     ⚠️ 画在边框「之后」—— 边框线宽 7、贴着四边，顶边那 2px 会被 7px 的边框盖住，
+     先画的话等于看不见。 */
+  g.strokeStyle=w.isMine?'#ffd27a':'rgba(255,214,130,0.75)';
+  g.lineWidth=7;
+  roundRectPath(g,4,4,SIGN_W-8,SIGN_H-8,Math.max(2,SIGN_BODY_R-4));
+  g.stroke();
+  g.save();
+  roundRectPath(g,0,0,SIGN_W,SIGN_H,SIGN_BODY_R);
+  g.clip();
+  g.fillStyle='#e9c877';g.fillRect(0,0,SIGN_W,2);
+  g.restore();
   g.textAlign='center';
   const FONT='"PingFang SC","Microsoft YaHei",sans-serif';
   /* ⚠️ 2026-12-13 用户纠正：树牌内容不随认领变化。
@@ -3339,11 +3904,11 @@ function makeSignTexture(w){
 
   /* 第一层：队名（最大） */
   if(team){
-    g.fillStyle='#173d29';
+    g.fillStyle='#fffaf0';                                   /* 亮暖白 —— 暖木底上最清楚 */
     drawFitAt(g,team,170,58,46);
   }
   /* 第二层：题目 */
-  g.fillStyle='#3d6b52';
+  g.fillStyle='#e8dcc0';
   if(tl.length===1){
     drawFitAt(g,tl[0],170,team?96:58,30);
   }else{
@@ -3352,7 +3917,7 @@ function makeSignTexture(w){
   }
   /* 第三层：机构 */
   if(org){
-    g.fillStyle='#7d937f';
+    g.fillStyle='#c9b898';
     drawFitAt(g,org,170,tl.length===1?(team?128:92):(team?138:112),22);
   }
   const t=new THREE.CanvasTexture(c);
@@ -3429,8 +3994,11 @@ function makeSign(w){
   sign.add(post);
   w.signPost=post;
 
-  /* 牌面贴图按需生成（cullSignTextures 控制），这里先给空材质 */
-  const front=new THREE.MeshBasicMaterial({map:null,toneMapped:false});
+  /* 牌面贴图按需生成（cullSignTextures 控制），这里先给空材质。
+     ⚠️ 2026-12-13 09:02：map:null 时 MeshBasicMaterial 默认白色 ——
+     分帧建树时贴图晚一帧生成，那一帧牌面渲染成纯白矩形（sign-pro 实测首屏 8 秒内有 6 块）。
+     给暖木色底（跟牌面同色系），首屏就不会闪白。贴图生成后 map 会盖掉 color。 */
+  const front=new THREE.MeshBasicMaterial({map:null,toneMapped:false,color:0x54432e});
   const board=new THREE.Mesh(signBoardGeo,[signFrameMat,signFrameMat,signFrameMat,signFrameMat,front,signFrameMat]);
   board.castShadow=true;
   board.userData.workId=w.id;
@@ -3505,9 +4073,11 @@ function createTree(w){
   visual.add(hit);
   w.hit=hit;
 
+  /* ⚠️ 2026-12-13 08:25：土堆压扁到 0.12（原来 0.22）+ 半径缩小，
+     79 个土堆原来像棋子，现在只是树根处一圈很矮的深色土。 */
   const mound=new THREE.Mesh(moundGeo,moundMat);
-  mound.scale.set(1,0.22,1);
-  mound.position.y=0.02;
+  mound.scale.set(0.8,0.12,0.8);
+  mound.position.y=0.01;
   mound.receiveShadow=true;
   mound.userData.workId=w.id;
   visual.add(mound);
@@ -3737,7 +4307,10 @@ function b64ToBuffer(b64){
    ⚠️ 2026-12-13：原来 5 个 GLB 全内联在 HTML 里（base64，1.93 MB），
    首屏必须下完 3.42 MB 才能开始渲染。抽成独立文件后 HTML 降到 0.88 MB。
    路径相对于 index.local.html（hall/models/*.glb）。 */
-const SPECIES_SRC={oak:'oak.glb',maple:'maple.glb',willow:'willow.glb',pine:'pine.glb',ginkgo:'ginkgo.glb'};
+/* 6 个模型：5 个树种 + 1 个中心树（center）。
+   ⚠️ 2026-12-13 08:30：中心树从程序化水杉换成 ez-tree 的模型 ——
+   原来那个是纯色材质的圆柱+圆锥，跟 79 棵带贴图的 ez-tree 树风格完全不搭。 */
+const SPECIES_SRC={oak:'oak.glb',maple:'maple.glb',willow:'willow.glb',pine:'pine.glb',ginkgo:'ginkgo.glb',center:'center.glb'};
 const MODEL_DIR='models/';
 const PROTO={};
 function prepProto(gltf){
@@ -3807,6 +4380,11 @@ function start(){
       refresh(list[k],false);
     }
     i=end;
+    /* ⚠️ 2026-12-13 08:35：每批建完都要标记牌面贴图待生成。
+       原来 signTexDirty 只在首帧为 true —— 第 2~14 批建的树牌永远拿不到贴图，
+       首帧显示成 79 个纯白矩形（ground-pro 实测），要等相机动了才补上。
+       500 人打开第一眼就是一片白块，必须修。 */
+    if(typeof signTexDirty!=='undefined')signTexDirty=true;
     if(i<list.length){
       /* 还没建完：下一帧继续。loading 已经退场，用户看到树陆续长出来 */
       requestAnimationFrame(step);
@@ -3858,6 +4436,7 @@ if(renderer){
         loader.load(MODEL_DIR+src,function(gltf){
           try{PROTO[key]=prepProto(gltf)}catch(e){console.error('species '+key,e)}
           onProtoReady(key);   /* 模型到了，把等它的树补建 */
+          if(key==='center')mountCenterTree();
           resolve();
         },undefined,function(err){
           console.error('species '+key+' 加载失败',err);
@@ -3891,23 +4470,30 @@ let camAnim=null;
    修法：滚轮缩放以鼠标指向的地面点为中心（见 wheel 处理），
    这样放大哪儿就凑近哪儿，不会出现「凑近了但前面那排掉到脚底下」。
    tilt 也放宽到 0.3~1.25，允许抬头低头。 */
-const TILT_MIN=0.3,TILT_MAX=1.25;
+/* ⚠️ 2026-12-13 08:40：TILT_MIN 从 0.3 放到 0.05 ——
+   tilt 越小视角越平。原来最小 0.3（约 17° 俯角）还能看到一点天，
+   但月亮/极光在 y=44 那个高度，0.3 的俯角下月亮在屏幕上方外面。
+   放到 0.05 后用户能把镜头压到几乎水平，抬头看到月亮和极光。 */
+const TILT_MIN=0.05,TILT_MAX=1.25;
 
 function clampCam(){
   /* ⚠️ 2026-12-13 06:10：间距放宽到 3.4，最外圈半径 12.1 → 17.9。
-     tx/tz 的 clamp 跟着放宽（原来 ±14 / ±24，够不着最外圈）。 */
-  cam.tx=Math.max(-21,Math.min(21,cam.tx));
+     tx/tz 的 clamp 跟着放宽（原来 ±14 / ±24，够不着最外圈）。
+     ⚠️ 2026-12-13 岛扩大：RING_DR/ARC 3.4 → 4.6，最外半径 22.6，
+     tx ±21 → ±27、tz ±27 → ±33。 */
+  cam.tx=Math.max(-27,Math.min(27,cam.tx));
   /* ⚠️ 2026-12-13：tz 原来没有 clamp。滚轮改成「沿视线前进/后退」之后，
      tz 会跟着视线方向一直漂，不 clamp 的话相机会走出场景、整屏起雾。
-     场景半径约 21（最外圈 17.9 + 树冠），留 6 的余量 → ±27。 */
-  cam.tz=Math.max(-27,Math.min(27,cam.tz));
+     场景半径约 22.6（最外圈）+ 树冠，留足余量 → ±33。 */
+  cam.tz=Math.max(-33,Math.min(33,cam.tz));
   const minTy=cvOpen?-2:1.0,minD=cvOpen?5:9;
   cam.ty=Math.max(minTy,Math.min(5.2,cam.ty));
   /* dist 上限跟着雾起点走：上限 = 雾起点，最远也是清晰的全景。
      ⚠️ 2026-12-13 06:10：间距 3.4 后 79 棵需要 dist 约 43，
      雾起点 FOG_NEAR 从 34 推到 48，上限同步。
-     原来上限 44 而雾从 24 起，滚轮缩到最远时整屏泡在浓雾里。 */
-  const maxD=Math.min(isPhone()?78:52, FOG_NEAR);
+     ⚠️ 2026-12-13 岛扩大：间距 4.6 后最外半径 22.6，全景需要 dist 约 56，
+     上限 phone 78 / desktop 52 → phone 72 / desktop 62（不超 FOG_NEAR 58 的口径由 min 兜住）。 */
+  const maxD=Math.min(isPhone()?72:62, FOG_NEAR);
   cam.dist=Math.max(minD,Math.min(maxD,cam.dist));
   if(!cvOpen)cam.tilt=Math.max(TILT_MIN,Math.min(TILT_MAX,cam.tilt));
 }
@@ -4021,8 +4607,11 @@ function pick(e){
   /* 热区在 layer 1（不参与渲染），拾取时临时启用 */
   raycaster.layers.enable(1);
 
-  if(CENTER_HITS.length){
-    const ch=raycaster.intersectObjects(CENTER_HITS,true);
+  /* ⚠️ 2026-12-13 08:30：中心树换成 ez-tree 的 glb 后，CENTER_HITS 是空的
+     （那个数组是 buildMetasequoia 填的，现在不用它了）。
+     改成直接对 centerTree 求交。 */
+  if(centerTree&&centerTree.visible){
+    const ch=raycaster.intersectObject(centerTree,true);
     if(ch.length){openCenterIntro();return;}
   }
 
@@ -4130,12 +4719,15 @@ function updateFocus(dt){
 
 /* ---------------- 循环 ---------------- */
 const clock=new THREE.Clock();
-const SOS_MSGS=[
-  '看看我吧 👀',
-  '看看我呀～',
-  '浇我一下吧 💧',
-  '我也想被看见～'
-];
+/* ══════════════════════════════════════════════════════════════
+   ⚠️ 2026-12-13 用户：「你把那些『来看看我』『浇水』这种气泡全都去掉」
+   → updateSos() / bubbleWorks() / bubbleCoversOthers() 的调用全部删掉，
+     气泡 DOM（#bubbleLayer / .miniBubble / #treeSay / #wSay / #cvSay）
+     由 CSS 统一 display:none 兜底（见 abf-p0-theme）。
+   函数体保留（不删定义）：别的逻辑（lowestWork / sayScreenOf）还在引用，
+     删定义容易连带炸掉别的调用点。
+   ══════════════════════════════════════════════════════════════ */
+const SOS_MSGS=[];
 function lowestWork(){
   return WORKS.filter(function(w){return !w.isMine&&!w.isPlaceholder}).sort(function(a,b){return b.rank-a.rank})[0];
 }
@@ -4174,72 +4766,26 @@ function bubbleCoversOthers(b,w){
   return false;
 }
 let bubEls={},bubKey='',sosRot=0;
+/* ⚠️ 2026-12-13：气泡全去掉 —— 函数体留空，不再往 #bubbleLayer 里塞按钮 */
 function updateSos(){
   const layer=$('bubbleLayer');
-  if(!layer)return;
-  if(cvOpen||!$('sheet').hidden||$('panel').hidden===false||$('rankPanel').hidden===false){layer.hidden=true;return}
-  layer.hidden=false;
-  const list=bubbleWorks();
-  const key=list.map(function(w){return w.id}).join('|');
-  if(key!==bubKey){
-    bubKey=key;bubEls={};layer.innerHTML='';
-    list.forEach(function(w,i){
-      const b=document.createElement('button');
-      b.className='miniBubble';
-      b.dataset.wid=w.id;
-      b.innerHTML=SOS_MSGS[i%SOS_MSGS.length];
-      b.addEventListener('click',function(){
-        if(innerWidth<=760)openCarousel(w.id);
-        else flyAndOpen(w.id,w);
-      });
-      layer.appendChild(b);
-      bubEls[w.id]=b;
-    });
-  }
-  list.forEach(function(w,i){
-    const b=bubEls[w.id];if(!b)return;
-    const p=screenOf(w);
-    if(p.x<58||p.x>innerWidth-58||p.y<100||p.y>innerHeight-72){b.hidden=true;return}
-    b.hidden=false;
-    b.style.left=p.x+'px';
-    b.style.top=(p.y-50-(i%2)*24)+'px';
-    /* 盖住别的树就不显示 —— 宁可少一个气泡，也不能让点击跳错树 */
-    if(bubbleCoversOthers(b,w))b.hidden=true;
-  });
+  if(layer)layer.hidden=true;
+  return;
 }
 setInterval(function(){
-  if(!$('bubbleLayer')||$('bubbleLayer').hidden)return;
-  sosRot++;
-  const bs=$('bubbleLayer').querySelectorAll('.miniBubble');
-  for(let i=0;i<bs.length;i++)bs[i].innerHTML=SOS_MSGS[(sosRot+i)%SOS_MSGS.length];
+  /* 气泡已停用：不再轮换「看看我吧」文案 */
 },6000);
 
 let sayWork=null,sayUntil=0,wSayTimer=null,cvSayTimer=null;
+/* ⚠️ 2026-12-13：浇水/施肥反馈气泡（「收到甘霖，精神抖擞!」之类）也一起去掉 ——
+   投票入口已隐藏，这些气泡只会变成噪音。函数体留空，调用点（water/fertilize）不用改。 */
 function treeSpeak(text,w){
-  const el=document.getElementById('treeSay');
-  if(el){el.textContent=text;el.hidden=false;sayWork=w;sayUntil=Date.now()+3600}
-  const ws=document.getElementById('wSay');
-  if(ws){
-    ws.textContent=text;ws.hidden=false;
-    clearTimeout(wSayTimer);
-    wSayTimer=setTimeout(function(){ws.hidden=true},3600);
-  }
-  const cs=document.getElementById('cvSay');
-  if(cs){
-    cs.textContent=text;cs.hidden=false;
-    clearTimeout(cvSayTimer);
-    cvSayTimer=setTimeout(function(){cs.hidden=true},3600);
-  }
+  return;
 }
 function updateSay(){
   const el=document.getElementById('treeSay');
-  if(!el)return;
-  if(Date.now()>sayUntil||!sayWork||!$('sheet').hidden){el.hidden=true;return}
-  const p=sayScreenOf(sayWork);
-  if(p.x<50||p.x>innerWidth-50||p.y<80||p.y>innerHeight-80){el.hidden=true;return}
-  el.style.left=p.x+'px';
-  el.style.top=(p.y-24)+'px';
-  el.hidden=false;
+  if(el)el.hidden=true;
+  return;
 }
 
 /* ================= 按需渲染 =================
@@ -4343,6 +4889,13 @@ function tick(){
 
   /* 灯串：已认领的牌子要闪烁 + 认领瞬间的过渡动画 */
   if(updateSignBulbs(now))needsRender=true;
+
+  /* 中心树光环：缓慢旋转 + 呼吸（opacity 0.3~0.6） */
+  if(centerRing){
+    centerRing.rotation.z=elapsed*0.25;
+    centerRing.material.opacity=0.45+Math.sin(elapsed*1.4)*0.15;
+    needsRender=true;
+  }
 
   /* 树牌贴图按需生成：视锥外的牌面不占显存（79 棵时全量 15.7 MB）。
      只在相机动过之后跑，不每帧跑。 */
@@ -4467,6 +5020,7 @@ function openWorkPage(w,anchor){
 function openSheet(id){
   const w=WORKS.find(function(x){return x.id===id});
   if(!w)return;
+  if(typeof trackSend==='function')trackSend('tree_open',w.id+(w.isMine?':mine':''));
   curT=id;
   w.focused=true;
   logVisit(w);
@@ -5964,7 +6518,7 @@ $('rankBody').addEventListener('click',function(e){
 });
 $('rulesBtn').addEventListener('click',function(){$('rules').hidden=false});
 $('rulesOk').addEventListener('click',function(){$('rules').hidden=true});
-$('rulesCommunity').addEventListener('click',function(){$('community').hidden=false});
+  $('rulesCommunity').addEventListener('click',function(){$('community').hidden=false;if(typeof trackSend==='function')trackSend('community_open','rules')});
 $('communityOk').addEventListener('click',function(){$('community').hidden=true});
 $('community').addEventListener('click',function(e){if(e.target===$('community'))$('community').hidden=true});
 /* ---------- 大图查看器（#imgView）----------
@@ -6810,6 +7364,7 @@ function showClaimOk(w,name){
   const nx=$('okNextText');
   if(nx)nx.textContent=NEXT_EVENT_TEXT||'';
   m.hidden=false;
+  if(typeof trackSend==='function')trackSend('ok_view',w.id);
 }
 function closeClaimOk(){
   const m=$('okModal');
@@ -7139,6 +7694,7 @@ document.addEventListener('change',function(e){
 
 /* 打开「我的」 */
 async function myOpen(){
+  if(typeof trackSend==='function')trackSend('my_open',MY?MY.work_key:'');
   const m=$('myModal');
   if(!m)return;
   m.hidden=false;
@@ -7301,7 +7857,9 @@ function claimSyncBtn(){
       「从哪个输入框取值、提示写到哪、按钮是哪个」。
    ⚠️ 详情页里的认领框（claimBoxHTML）原样保留：手动找树的人还能用。 */
 const CLAIM_FLY_MS=1200;   /* 镜头飞行（flyTo dur=750）+ 余量，到位后才弹认领框 */
-const CLAIM_FX_MS=1500;    /* 认领演出时长：演完才弹成功窗。ritual 改完调这一个常量即可 */
+/* ⚠️ 2026-12-13 08:52：演出从 1.5s 拉长到 3.2s（claimFx 的 DUR 同步改成 3200）。
+   时序：蓄力下沉 → 光环扩散 → 光粒螺旋上升 → 炸开 → 弹跳 → 余晖。 */
+const CLAIM_FX_MS=3200;    /* 认领演出时长：演完才弹成功窗 */
 let claimModalWork=null;   /* 认领弹窗当前对着哪棵树 */
 let claimModalTimer=0;     /* 「镜头到位后弹框」的定时器 */
 let claimOkTimer=0;        /* 「演出完弹成功窗」的定时器 */
@@ -7328,6 +7886,7 @@ function claimModalHint(txt,isErr){
 function openClaimModal(w){
   const e=claimModalEls();
   if(!w||!e.m)return;
+  if(typeof trackSend==='function')trackSend('claim_open',w.id);
   clearTimeout(claimModalTimer);claimModalTimer=0;
   claimModalWork=w;
   claimSubmitting=false;
@@ -7465,6 +8024,20 @@ document.addEventListener('keydown',function(e){
    触发全场景材质重新编译 shader，30 棵树一起卡。
    ⚠️ 树材质是 PROTO[species].clone(true) 共享的（实测 19 个材质被多棵树共用），
    所以动画前必须给这棵树克隆一份材质，否则同树种的所有树会一起亮。 */
+/* ══════════════════════════════════════════════════════════════
+   认领演出（2026-12-13 08:50）
+   ⚠️ ritual / ritual2 两个子代理都没写出来，我自己做了。
+
+   时序（3.2 秒）：
+     0.0s  树身下沉 8%（蓄力）+ 地面光环扩散
+     0.3s  树冠暖光渐强
+     0.6s  光粒螺旋上升
+     1.2s  光粒到顶炸开成星点
+     1.6s  树弹跳（scale 1.0 → 1.06 → 1.0）
+     2.2s  暖光稳定成余晖
+     3.2s  结束（CLAIM_FX_MS 同步改成 3200）
+   ⚠️ 不要做「名字飞上去刻在牌子上」—— 用户 12/13 明确说太土。
+   ══════════════════════════════════════════════════════════════ */
 function claimFx(w){
   if(!w||!w.root)return;
   /* 克隆这棵树的材质（只克隆一次，重复认领复用） */
@@ -7483,25 +8056,120 @@ function claimFx(w){
       o.material=Array.isArray(o.material)?cloned:cloned[0];
     });
   }
-  const t0=performance.now(),dur=1500,from=w.root.rotation.y,turn=Math.PI*2;
+  const DUR=3200;
+  const t0=performance.now();
+  const baseScale=w.tree?w.tree.scale.x:1;
   if(typeof markInteract==='function')markInteract();
+
+  /* ── 光环：贴地一圈，扩散 + 渐隐 ── */
+  let ring=null;
+  try{
+    ring=new THREE.Mesh(
+      new THREE.RingGeometry(0.75,1.0,48),
+      new THREE.MeshBasicMaterial({color:0xffd98a,transparent:true,opacity:0,side:THREE.DoubleSide,
+        depthWrite:false,toneMapped:false,blending:THREE.AdditiveBlending})
+    );
+    ring.rotation.x=-Math.PI/2;
+    ring.position.set(w.root.position.x,0.05,w.root.position.z);
+    ring.renderOrder=5;
+    scene.add(ring);
+  }catch(e){ring=null}
+
+  /* ── 光粒：螺旋上升，到顶炸开 ── */
+  let pts=null,pp=null,pn=null;
+  try{
+    pn=72;
+    pp=new Float32Array(pn*3);
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.BufferAttribute(pp,3));
+    /* 粒子贴图：径向渐变 */
+    const cv=document.createElement('canvas');cv.width=cv.height=32;
+    const g=cv.getContext('2d');
+    const grd=g.createRadialGradient(16,16,0,16,16,16);
+    grd.addColorStop(0,'rgba(255,255,255,1)');
+    grd.addColorStop(0.4,'rgba(255,230,170,0.7)');
+    grd.addColorStop(1,'rgba(255,200,100,0)');
+    g.fillStyle=grd;g.fillRect(0,0,32,32);
+    const tex=new THREE.CanvasTexture(cv);
+    pts=new THREE.Points(geo,new THREE.PointsMaterial({map:tex,size:0.34,sizeAttenuation:true,
+      transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));
+    pts.frustumCulled=false;
+    pts.renderOrder=6;
+    scene.add(pts);
+  }catch(e){pts=null}
+
+  /* 每个粒子的随机相位（决定螺旋的起点和炸开的方向） */
+  const seeds=[];
+  for(let i=0;i<(pn||0);i++)seeds.push({a:Math.random()*Math.PI*2,r:0.5+Math.random()*0.7,d:Math.random(),s:0.6+Math.random()*0.8});
+
   (function frame(){
-    const p=Math.min(1,(performance.now()-t0)/dur);
-    const ease=1-Math.pow(1-p,3);
-    w.root.rotation.y=from+turn*ease;
-    const k=Math.sin(p*Math.PI);
+    const el=performance.now()-t0;
+    const p=Math.min(1,el/DUR);
+
+    /* 树身：0~0.3s 下沉蓄力 → 1.6s 弹跳 → 复位 */
+    if(w.tree){
+      let sc=baseScale;
+      if(el<300){ sc=baseScale*(1-0.08*Math.sin(el/300*Math.PI*0.5)); }
+      else if(el<1600){ sc=baseScale*0.92; }
+      else if(el<2400){
+        const q=(el-1600)/800;
+        /* easeOutBack 弹跳 */
+        const c1=1.70158,c3=c1+1;
+        const e=1+c3*Math.pow(q-1,3)+c1*Math.pow(q-1,2);
+        sc=baseScale*(0.92+0.14*e);
+      } else { sc=baseScale*(1+0.06*Math.sin((el-2400)/800*Math.PI)); }
+      w.tree.scale.setScalar(Math.max(sc,0.001));
+    }
+
+    /* 树冠暖光：0.3s 渐强 → 2.2s 稳定成余晖 */
+    const glow = el<300?0 : el<2200? Math.min(1,(el-300)/700) : Math.max(0.15,1-(el-2200)/1000*0.85);
     for(let i=0;i<w.fxMats.length;i++){
       const m=w.fxMats[i];
       m.emissive.setHex(0xffd27a);
-      m.emissiveIntensity=k*2.4;
+      m.emissiveIntensity=glow*2.2;
     }
+
+    /* 光环：0~1.2s 扩散 */
+    if(ring){
+      const q=Math.min(1,el/1200);
+      const e=1-Math.pow(1-q,3);
+      ring.scale.setScalar(0.6+e*4.4);
+      ring.material.opacity=(1-q)*0.85;
+      if(q>=1){ scene.remove(ring); ring.geometry.dispose(); ring.material.dispose(); ring=null; }
+    }
+
+    /* 光粒：0.6~1.2s 螺旋上升 → 1.2~2.4s 炸开飘散 */
+    if(pts){
+      const rise=Math.max(0,Math.min(1,(el-600)/600));
+      const burst=Math.max(0,Math.min(1,(el-1200)/1200));
+      for(let i=0;i<pn;i++){
+        const s=seeds[i];
+        const i3=i*3;
+        if(el<600||el>2600){ pp[i3]=pp[i3+1]=pp[i3+2]=0; continue; }
+        /* 螺旋上升：角度递增 + 高度递增 */
+        const ang=s.a+rise*4.2+s.d*2.0;
+        const rr=s.r*(1-burst*2.6);
+        const yy=rise*(3.6+s.d*1.2)-burst*burst*1.6;
+        pp[i3]=w.root.position.x+Math.cos(ang)*rr;
+        pp[i3+1]=0.2+yy;
+        pp[i3+2]=w.root.position.z+Math.sin(ang)*rr;
+      }
+      pts.geometry.attributes.position.needsUpdate=true;
+      pts.material.opacity = el<1200 ? rise*0.95 : (1-burst)*0.95;
+      pts.material.size = 0.34*(1+burst*0.8);
+    }
+
     if(typeof requestRender==='function')requestRender();
     if(p<1){requestAnimationFrame(frame);return}
-    w.root.rotation.y=from;
+
+    /* 收尾：恢复原状 */
+    if(w.tree)w.tree.scale.setScalar(baseScale);
     for(let i=0;i<w.fxMats.length;i++){
       w.fxMats[i].emissiveIntensity=0;
       w.fxMats[i].emissive.copy(w.fxMats[i].userData.baseEmissive);
     }
+    if(ring){scene.remove(ring);ring.geometry.dispose();ring.material.dispose();}
+    if(pts){scene.remove(pts);pts.geometry.dispose();pts.material.map&&pts.material.map.dispose();pts.material.dispose();}
     if(typeof requestShadow==='function')requestShadow();
   })();
 }
@@ -7655,10 +8323,13 @@ $('codeBannerX').addEventListener('click',function(){hideCodeBanner()});
 /* 按当前状态渲染入口条 */
 function renderEntry(state,opts){
   opts=opts||{};
-  const bar=$('entryBar'),txt=$('ebText'),btn=$('ebBtn'),top=$('topBar');
+  const bar=$('entryBar'),txt=$('ebText'),btn=$('ebBtn'),top=$('topBar'),sub=$('ebSub');
   if(!bar||!txt||!btn)return;
   entryState=state;
-  const set=function(t,b,primary,onclick){
+  /* ⚠️ 2026-12-13 用户：「只留加入就够了，然后下面有一行小字」。
+     vstack=true → 入口条改成垂直布局：只留按钮 + 下面一行小字（ebText 藏掉）。
+     SEED / MINE 两态的文案是给有邀请函的人看的，保持原来的横排。 */
+  const set=function(t,b,primary,onclick,vstack){
     txt.textContent=t;
     btn.textContent=b;
     btn.className='ebBtn'+(primary?'':' ghost');
@@ -7667,6 +8338,15 @@ function renderEntry(state,opts){
        按钮藏掉，入口条退化成一句引导文字；原来空的胶囊按钮还会留一块右侧留白。 */
     btn.hidden=!b;
     bar.classList.toggle('noBtn',!b);
+    bar.classList.toggle('vstack',!!vstack);
+    if(vstack){
+      /* 垂直态：长文字不显示，挪到按钮下面的小字里 */
+      txt.hidden=true;
+      if(sub){sub.textContent=t;sub.hidden=false}
+    }else{
+      txt.hidden=false;
+      if(sub){sub.textContent='';sub.hidden=true}
+    }
     bar.hidden=false;
   };
   /* 观众态：详情页里不显示认领输入框（PRD「无认证码的人不出现认领入口」）。
@@ -7679,8 +8359,11 @@ function renderEntry(state,opts){
   if(state===ENTRY_STATE.SEED){
     /* 认领态：用户已经关掉认领弹窗（「先逛逛」）之后想回来认领，
        点入口条 = 重新弹认领框（详情页仍然不开，树在背后看得见）。
-       详情页的认领框还在：用户自己点树进去也能认领。 */
-    set('找到你的树了','认领我的树',true,function(){
+       详情页的认领框还在：用户自己点树进去也能认领。
+       ⚠️ 2026-12-13 09:38：文案换成颁奖礼方案（docs/颁奖礼方案-1213.md 第二节）的口径，
+       加 enter_seed 埋点。 */
+    if(typeof trackSend==='function'&&opts.work)trackSend('enter_seed',opts.work.id);
+    set('属于你的队伍展位已就位 · 点亮 ABF 社区树牌','点亮我的 AI 名片',true,function(){
       const w=opts.work;
       if(!w)return;
       hideCodeBanner();
@@ -7689,26 +8372,25 @@ function renderEntry(state,opts){
     });
     if(top)top.hidden=true;
   }else if(state===ENTRY_STATE.MINE){
-    /* PRD 表 7：已认领 → 主按钮是「去逛逛」，不是「去看我的树」 */
-    set('你的树在这片林子里','去逛逛',false,function(){
+    /* PRD 表 7：已认领 → 主按钮不是「去看我的树」。
+       ⚠️ 2026-12-13 09:38：改成「管理展位 / 进社区」—— 直接开「我的」页，
+       没认领过的人看不到这个态，所以不会误开。 */
+    set('我的展位已点亮 · 可随时更新 Demo 与展示信息','管理展位 / 进社区',false,function(){
+      if(typeof myOpen==='function'){myOpen();return}
       const w=opts.work;
-      /* 自己的树高亮 + 镜头落位，然后可以继续逛 */
       if(w)flyAndOpen(w.id,w);
     });
     if(top)top.hidden=true;
   }else{
-    /* 无作品：展厅全貌，无认领入口。
-       ⚠️ 2026-12-13：观众态不给了按钮。页面一打开就是全景，「逛展」点下去是
-       fitCameraToWorks()（镜头复位到已经在的地方）+ toast，纯多余。
-       只留一句引导文字；认领态 / 已认领态的按钮保留（那是有邀请函的人用的）。 */
-    const n=WORKS.filter(function(w){return w.isCloud}).length;
-    set(n+' 棵树 · 拖动漫游，点任意一棵树','',false,null);
-    /* ⚠️ 2026-12-13：观众态隐藏顶栏。
-       原来显示「有邀请函？输入 12 位暗号认领你的种子」，但观众态详情页没有输入框
-       （PRD：「没有认证码的人不出现认领入口，避免现场反复解释」）——
-       观众点顶栏 → 打开一棵树 → 没输入框 → 死路。
-       观众不需要码，顶栏对观众是多余的引导，直接隐藏。
-       有邀请函的人是扫码进来的（地址栏带 code），不靠这条顶栏。 */
+    /* 无作品（观众态）：展厅全貌 + 进社区入口。
+       ⚠️ 2026-12-13 09:38：原来观众态不给按钮（只留引导文字），
+       但颁奖礼方案要求观众也有转化出口 ——「加入 ABF 社区」弹社群二维码。
+       这个不是认领入口，不违反 PRD「观众态不出现认领入口」。
+       ⚠️ 2026-12-13 用户反馈「影响视觉」：长文字挪到按钮下面做小字，入口条只留一个按钮。 */
+    set('79 支向善队伍的 AI 实践 · 欢迎公益伙伴','加入 ABF 社区',true,function(){
+      const cm=$('community');
+      if(cm){cm.hidden=false;if(typeof trackSend==='function')trackSend('community_open','entry_bar')}
+    },true);
     if(top)top.hidden=true;
   }
 }

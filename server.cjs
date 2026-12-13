@@ -722,7 +722,13 @@ async function apiEvents(res, url) {
 
 /* ── 埋点（PRD F7：访问量 / 峰值 / 加载失败率，当晚就要能出数）── */
 
-const TRACK_KINDS = ['pageview', 'load_fail', 'claim_ok', 'claim_fail', 'error'];
+/* ⚠️ 2026-12-13 09:35：白名单扩容 —— 颁奖礼方案（docs/颁奖礼方案-1213.md 第四节）要求
+   6 个转化漏斗埋点。不加的话后端会 400 拦掉新事件，前端埋点等于白发。 */
+const TRACK_KINDS = [
+  'pageview', 'load_fail', 'claim_ok', 'claim_fail', 'error',
+  /* 转化漏斗：看展 → 点树 → 认领 → 成功窗 → 进社区 → 我的 */
+  'enter_seed', 'tree_open', 'claim_open', 'ok_view', 'community_open', 'my_open'
+];
 const TRACK_PREFIX = 'abf-island-track-v1:';   /* 加盐，免得拿彩虹表反推 IP */
 
 /* IP → 哈希。只存哈希，不存原文（脱敏）。

@@ -154,6 +154,12 @@ function tintTo(img, hex) {
    willow     ≈ 160 根三级枝（ash 预设 children 7/4/3）      → sections[3]=3 + count 11 → ~13k
    pine       ≈ 82 根一级枝 × (sections×6×2) + 82×count×4      → children 64 + sections 7 + count 20 → ~10.7k
    ez-tree 用 Uint16Array 存索引 → 单网格顶点数必须 < 65535，脚本里有硬检查。 */
+
+/* 中心树（北京 ABF 青年社区的代表树）：比普通作品树高大浓密。
+   用 oak_medium 改：分枝层级 3、叶片更多更大、树干更粗。
+   页面里 createCenterTree 会把它缩放到约 7.4 高（普通树 4.2）。 */
+const CENTER_CFG = { preset: 'Oak Medium', tint: 0x3f7a4a, seed: 20261213, count: 30, size: 5.6, levels: 3 };
+
 const SPECIES = {
   oak: {
     preset: 'Oak Medium', bark: 'oak', leaf: 'oak', tint: '#4a7a3f', alphaCutoff: 0.3,
@@ -180,8 +186,9 @@ const SPECIES = {
         force: { strength: -0.13 },
         angle: { 1: 52, 2: 82, 3: 96 },
         sections: { 3: 3 },
+        children: { 2: 2 },   /* 预设 3 → 2：三角面 16,080 → ~13k，守住 15k 上限 */
       },
-      leaves: { count: 11, size: 3.1 },
+      leaves: { count: 12, size: 3.1 },
     },
   },
   pine: {
@@ -196,6 +203,22 @@ const SPECIES = {
       seed: 9042,
       branch: { angle: { 1: 50, 2: 52, 3: 30 } },
       leaves: { count: 14, size: 2.9 },
+    },
+  },
+  /* 中心树（北京 ABF 青年社区的代表树）：比普通作品树高大浓密。
+     页面 createCenterTree 会把它缩放到约 7.4 高（普通树 4.2）。
+     ⚠️ 三角面可以比普通树多（只有 1 棵），但仍守 15k 上限。 */
+  center: {
+    preset: 'Oak Medium', bark: 'oak', leaf: 'oak', tint: '#3f7a4a', alphaCutoff: 0.3,
+    overrides: {
+      seed: 20261213,
+      branch: {
+        levels: 3,
+        angle: { 1: 58, 2: 62, 3: 36 },
+        length: { 0: 42, 1: 14, 2: 13, 3: 8 },
+        radius: { 0: 1.9, 1: 1.0, 2: 0.72, 3: 1.15 },
+      },
+      leaves: { count: 18, size: 3.4 },
     },
   },
 };
